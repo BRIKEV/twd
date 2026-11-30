@@ -4,7 +4,7 @@ outline: deep
 
 # Writing Tests
 
-Once your project is configured with `/twd:setup`, you can start writing tests using the `/twd` skill. This is the core of the TWD + AI workflow — the agent writes tests, runs them against your real app, and iterates until they pass.
+Once your project is configured with `/twd:setup`, you can start writing tests using the `/twd` skill. This is the core of the TWD + AI workflow — the agent writes tests, runs them against your running app with `twd-cli`, and iterates until they pass. Only the APIs you don't own are mocked.
 
 ## How It Works
 

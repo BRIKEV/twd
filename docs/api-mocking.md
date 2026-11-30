@@ -5,7 +5,7 @@ description: "Mock HTTP requests with TWD's built-in service worker: setup, dyna
 
 # API Mocking
 
-TWD provides API mocking through its own mock service worker integration, allowing you to isolate your frontend from external systems and validate UI behavior against deterministic network boundaries.
+TWD mocks the APIs you don't own through its own service worker. `twd.mockRequest()` answers only the requests that match a rule you set. Requests you don't mock go to the network as usual, so the app you own stays real while those responses stay deterministic.
 
 <div class="concept-video">
   <DeferredVideo
@@ -17,7 +17,7 @@ TWD provides API mocking through its own mock service worker integration, allowi
 </div>
 
 ::: tip Cross-origin requests
-The mock service worker intercepts **all** requests made from the page, including cross-origin URLs (e.g., third-party APIs like payment providers or analytics services). You can mock any URL your frontend calls, regardless of domain.
+The mock service worker can see requests made from the page, including cross-origin URLs (e.g., third-party APIs like payment providers or analytics services). You can mock any URL your frontend calls, regardless of domain. It answers a request only when a `twd.mockRequest()` rule matches; requests you don't mock go to the network as usual.
 :::
 
 ## Setup

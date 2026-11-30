@@ -12,8 +12,9 @@
 </p>
 
 > **Frontend tests that run in the browser you develop in.**
+> *Test what you own. Mock what you don't.*
 
-A sidebar in your dev server runs component and flow tests against your real app: the same DOM, routes and state you are building. Your AI agent can drive the same loop headlessly, and every mock gets checked against the real API before you merge.
+TWD runs component and flow tests inside your real app on the dev server: your routes, components and state, nothing simulated. Only the APIs you don't own are mocked, and `twd-cli` checks every mock against your OpenAPI spec so it can't drift. Let your AI agent write, run and fix the tests, or press play in the sidebar yourself.
 
 **[Take the live tour →](https://try.twd.dev)** Run real TWD tests from the sidebar and watch them drive the page, in your browser, with nothing to install. Best on a laptop or desktop.
 
@@ -21,13 +22,14 @@ Open source under the MIT license.
 
 ## Why TWD
 
-- **Tests live where you build.** No second browser to keep open and no separate harness. Write a test next to your code and press play in the sidebar.
-- **Built for AI agents.** The agent writes a test, runs it headlessly against your real app, reads the failure, fixes it and re-runs until green. Results come back as structured text, not screenshots, so the loop stays cheap in tokens.
-- **Review AI pull requests with your eyes.** Put a `record` label on a pull request and CI posts one video per test the branch added, from the same run that turned the check green. No extra tokens, and it cannot drift from the code.
-- **Mocks that can't drift.** `twd-cli` validates every mocked response against your OpenAPI spec and points at the exact field that broke, so a renamed field shows up in CI instead of in production.
-- **Mistakes caught before the run.** `twd-lint` flags a missing `await`, a wrong runner import or a forgotten `it.only` in your editor and in CI.
+- **Built for AI agents.** Your agent writes a test, runs it headlessly against your running app with `twd-cli`, reads the failure, fixes it and re-runs until green. Results come back as structured text, not screenshots, so the loop stays cheap in tokens.
+- **Just as good by hand.** One package and one plugin. A sidebar appears next to your app; press play on any test and watch it drive the page you are building.
+- **Mocks that can't drift.** Mock the APIs you don't own with `twd.mockRequest()`. `twd-cli` validates every mock against your OpenAPI spec and points at the exact field that broke.
+- **Review AI pull requests with your eyes.** Add a `record` label and CI posts one video per new test, from the same run that turned the check green.
 
-TWD complements end-to-end tools like Playwright and Cypress: TWD gives fast, deterministic feedback on your UI with mocked boundaries while you develop, and end-to-end tests check that your systems work together.
+Requests you don't mock go to the network as usual, so you can also point tests at a local backend.
+
+TWD covers the middle of the testing trophy: integration tests of your real frontend, with the network you don't own mocked. Keep Vitest or Jest for pure functions and hooks in isolation, and Playwright or Cypress for end-to-end runs against the deployed system with its real backend. Each layer catches something different. TWD gives you the fast, deterministic one while you develop.
 
 ## Quick start
 

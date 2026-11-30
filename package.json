@@ -1,7 +1,7 @@
 {
   "name": "twd-js",
   "version": "1.14.0",
-  "description": "Test While Developing (TWD): in-browser test runner with a live sidebar UI. Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite, Webpack, or a CDN. Built-in API and component mocking.",
+  "description": "Test what you own, mock what you don't: frontend tests that run inside your real dev app. Write them by hand or let your AI agent write, run and fix them.",
   "type": "module",
   "license": "MIT",
   "author": "BRIKEV",
@@ -141,6 +141,9 @@
     "api-mocking",
     "request-mocking",
     "service-worker",
+    "ai-agents",
+    "contract-testing",
+    "openapi",
     "twd",
     "tdd",
     "typescript"

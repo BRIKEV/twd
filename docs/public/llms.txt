@@ -1,6 +1,6 @@
 # TWD (Test While Developing)
 
-> TWD runs frontend tests in the browser you develop in: a sidebar in your dev server runs component and flow tests against your real app, with API boundaries mocked by a service worker. AI agents write, run and fix those tests headlessly with twd-cli, and the same runner handles CI, pull-request video recordings and OpenAPI contract validation. Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite, Webpack or a CDN.
+> TWD runs frontend tests in the browser you develop in: component and flow tests inside your real app on the dev server, your routes, components and state, nothing simulated. Only the APIs you don't own are mocked, and twd-cli checks every mock against your OpenAPI spec. AI agents write, run and fix those tests headlessly with twd-cli, and the same runner handles CI and pull-request video recordings. Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite, Webpack or a CDN.
 
 Full documentation as a single file: https://twd.dev/llms-full.txt
 
@@ -11,7 +11,7 @@ How it fits together:
 - twd-relay (optional): watch an agent's test runs live in your own browser tab.
 
 Key features:
-- In-browser test execution with a sidebar UI, against the real app
+- In-browser test execution with a sidebar UI, inside your real app. Only the APIs you don't own are mocked
 - API mocking via a built-in service worker; component and module mocking
 - Testing Library queries, and component tests via Testing Library render() in the same session
 - Token-efficient agent loop: every run writes a JSON run report the agent reads, no screenshots, no Playwright

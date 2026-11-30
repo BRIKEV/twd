@@ -8,7 +8,7 @@ const agentLoopVideoLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
   name: 'TWD: the AI agent testing loop',
-  description: 'An AI agent writes a TWD test, runs it against the real app, reads the failure, fixes it, and re-runs until green. Results come back as structured text, not screenshots.',
+  description: "An AI agent writes a TWD test, runs it inside your real app with only the APIs you don't own mocked, reads the failure, fixes it, and re-runs until green. Results come back as structured text, not screenshots.",
   thumbnailUrl: 'https://twd.dev/images/twd-agent-loop-poster.jpg',
   uploadDate: '2026-07-24T00:00:00+02:00',
   duration: 'PT1M11S',
@@ -20,7 +20,7 @@ const agentLoopVideoLd = JSON.stringify({
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "TWD",
-  description: "In-browser frontend testing for React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS. Runs in your real browser via Vite, Webpack, or a CDN.",
+  description: "Frontend tests that run inside your real dev app. Test what you own, mock what you don't. Write them by hand or let your AI agent write, run and fix them.",
   base: '/',
   cleanUrls: true,
   sitemap: {
@@ -42,7 +42,7 @@ export default defineConfig({
     // Open Graph Tags
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
-    ['meta', { property: 'og:description', content: 'Component and flow tests that run in the browser you develop in, against your real app. Write them yourself or let your AI agent write, run and fix them, and every pull request can get a video per test.' }],
+    ['meta', { property: 'og:description', content: "Frontend tests that run in the browser you develop in: your real app, with only the APIs you don't own mocked. Write them yourself or let your AI agent write, run and fix them, and every pull request can get a video per test." }],
     // og:url is emitted per page in transformHead, next to the canonical link
     ['meta', { property: 'og:site_name', content: 'TWD' }],
     ['meta', { property: 'og:image', content: 'https://twd.dev/twd-og.png' }],
@@ -54,7 +54,7 @@ export default defineConfig({
     // Twitter Card Tags
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
-    ['meta', { name: 'twitter:description', content: 'Frontend tests that run in the browser you develop in. Write them yourself or let your AI agent do it, and every pull request can get a video per test.' }],
+    ['meta', { name: 'twitter:description', content: "Frontend tests that run in the browser you develop in: your real app, with only the APIs you don't own mocked. Write them yourself or let your AI agent write, run and fix them, and every pull request can get a video per test." }],
     ['meta', { name: 'twitter:image', content: 'https://twd.dev/twd-og.png' }],
     ['meta', { name: 'twitter:image:alt', content: 'TWD: frontend tests that run in the browser you develop in, with the TWD sidebar running tests next to the app' }],
 
@@ -72,7 +72,7 @@ export default defineConfig({
       name: 'TWD (Test While Developing)',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Web',
-      description: 'In-browser frontend testing for React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS. Runs in your real browser via Vite, Webpack, or a CDN.',
+      description: "Frontend tests that run inside your real dev app. Test what you own, mock what you don't. Write them by hand or let your AI agent write, run and fix them.",
       url: 'https://twd.dev/',
       author: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' },
       license: 'https://opensource.org/licenses/MIT',

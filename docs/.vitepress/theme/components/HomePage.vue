@@ -38,11 +38,11 @@ const faqs = [
   },
   {
     q: 'How is this different from Playwright or Cypress?',
-    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI.'
+    a: 'TWD covers the middle of the testing trophy: integration tests of your real frontend, with the network you don\'t own mocked. Keep Vitest or Jest for pure functions and hooks in isolation, and Playwright or Cypress for end-to-end runs against the deployed system with its real backend. Each layer catches something different. TWD gives you the fast, deterministic one while you develop.'
   },
   {
     q: 'How is this different from Vitest Browser Mode?',
-    a: 'Vitest Browser Mode mounts your component in a purpose-built harness page. TWD runs inside your actual dev server, so both styles are available: drive the whole app through its real routes, or call Testing Library render() to mount a single component. Either way the providers, router and network around it are the real ones, and both run in the same session under one coverage report.'
+    a: 'Vitest Browser Mode mounts your component in a purpose-built harness page. TWD runs inside your actual dev server, so both styles are available: drive the whole app through its real routes, or call Testing Library render() to mount a single component. Either way the providers and router around it are the real ones, your app\'s own fetch calls are answered by the mocks you set for APIs you don\'t own, and both run in the same session under one coverage report.'
   },
   {
     q: 'Do I have to drop my Vitest tests?',
@@ -58,7 +58,7 @@ const faqs = [
   },
   {
     q: 'Can AI actually write good tests?',
-    a: 'The twd-ai plugin does more than generate test files. It runs them, reads real failures and fixes them, and every skill is checked by evals that run it with and without the plugin. The tests execute in a real browser against your real app, so a pass means something. twd-cli runs them headlessly and prints one structured summary rather than screenshots or DOM snapshots, which keeps token usage well below tools like Playwright MCP.'
+    a: 'The twd-ai plugin does more than generate test files. It runs them, reads real failures and fixes them, and every skill is checked by evals that run it with and without the plugin. The tests execute in a real browser inside your real app, with only the APIs you don\'t own mocked, so a pass means something. twd-cli runs them headlessly and prints one structured summary rather than screenshots or DOM snapshots, which keeps token usage well below tools like Playwright MCP.'
   },
   {
     q: 'How does the record label work?',
@@ -104,9 +104,9 @@ const faqs = [
               <span class="hero-line hero-line--3">you develop in.</span>
             </h1>
             <p class="hero-sub">
-              A sidebar in your dev server runs component and flow tests against your real app.
-              Your AI agent can drive the same loop, and every mock gets checked against the real
-              API before you merge.
+              TWD runs component and flow tests inside your real app on the dev server: your
+              routes, components and state, nothing simulated. Only the APIs you don't own are
+              mocked, and twd-cli checks every mock against your OpenAPI spec so it can't drift.
             </p>
             <div class="hero-actions">
               <a href="/getting-started" class="btn btn-brand" data-umami-event="home_hero_get_started">
@@ -380,7 +380,7 @@ claude plugin install twd@twd-ai</code></pre>
           <div class="agent-intro">
             <h2 id="agent-loop-heading" class="section-title">Your agent writes the tests. TWD makes them run.</h2>
             <p class="section-sub">
-              The agent writes a test, runs it headlessly against your real app with twd-cli,
+              The agent writes a test, runs it headlessly against your running app with twd-cli,
               reads the failure, fixes it and re-runs until green. Results come back as
               structured text, not screenshots, so the loop stays cheap in tokens, and nobody
               has to keep a browser tab open. Want to watch it anyway? Add twd-relay and it runs

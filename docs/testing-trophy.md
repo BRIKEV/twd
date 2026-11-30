@@ -25,10 +25,10 @@ Kent's guiding principle for these tests:
 
 ## What TWD brings to the integration layer
 
-On the frontend, an integration test means rendering the real app (routes, providers, state, components) and mocking only the network. TWD does that in your browser:
+On the frontend, an integration test means rendering the real app (routes, providers, state, components) and mocking only the APIs you don't own. TWD does that in your browser:
 
 - **The browser you develop in.** Tests run in a sidebar next to your app, against your dev server. No simulated DOM, no separate test build.
-- **Mock what you don't own.** API calls are answered by a [service worker](/api-mocking), and [contract testing](/contract-testing-setup) checks every mock against your OpenAPI spec so the mocks don't drift from the real API.
+- **Mock what you don't own.** API calls you don't own are answered by a [service worker](/api-mocking) when a `twd.mockRequest()` rule matches, and [contract testing](/contract-testing-setup) checks every mock against your OpenAPI spec so the mocks don't drift from that spec. Requests you don't mock go to the network as usual.
 - **Tests that read like the user.** [Testing Library](/testing-library) queries find elements by role, label and text.
 - **The same tests everywhere.** [twd-cli](/ci-execution) runs them headlessly in CI, with [coverage](/coverage) and [video recordings](/recording) of each test, and your [AI agent](/ai-overview) can write, run and fix them.
 
@@ -39,7 +39,7 @@ TWD doesn't replace the rest of the trophy:
 | Layer | What it catches | Typical tools |
 | --- | --- | --- |
 | End to End | The deployed system, frontend and backend together | Playwright, Cypress |
-| Integration | Your app's behavior, with the network mocked | TWD |
+| Integration | Your app's behavior, with the APIs you don't own mocked | TWD |
 | Unit | One function, hook or component in isolation | Vitest, Jest |
 | Static | Typos, type errors, risky patterns | TypeScript, ESLint, [twd-lint](/linting) |
 

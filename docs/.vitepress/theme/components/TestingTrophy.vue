@@ -15,7 +15,7 @@ const layers = [
   {
     key: 'integration',
     name: 'Integration',
-    summary: 'Several units working together: your real app, its routes, providers and components, with only the network mocked. TWD runs these in the browser you develop in.',
+    summary: 'Several units working together: your real app, its routes, providers and components, with only the APIs you don\'t own mocked. TWD runs these in the browser you develop in.',
     note: 'Also here: Testing Library with jsdom in Vitest or Jest, the classic setup. Same idea, in a simulated DOM.',
     tools: [{ name: 'TWD', primary: true }],
   },

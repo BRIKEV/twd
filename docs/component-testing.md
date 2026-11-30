@@ -231,9 +231,10 @@ await screenDom.findByText("Add Item");
 
 ## Mocking
 
-`twd.mockRequest` still works and is still the right tool. It replaces the
-network, which is a boundary you do not own, and everything on your side of it
-still runs: component, hook, provider, router.
+`twd.mockRequest` still works and is still the right tool. It answers an API
+you don't own, and everything on your side of that boundary still runs:
+component, hook, provider, router. Requests you don't mock go to the network
+as usual.
 
 ```ts
 await twd.mockRequest("createCar", {
@@ -245,7 +246,7 @@ await twd.mockRequest("createCar", {
 ```
 
 The rule this follows: **mock at boundaries you do not own, and nowhere else.**
-The network, the clock, third-party services. When you stub a hook, a context, or
+APIs you don't own, the clock, third-party services. When you stub a hook, a context, or
 a component out of your own `src/`, the stub sits between the assertion and the
 behaviour you meant to check.
 
@@ -325,8 +326,9 @@ TWD already runs inside your app in the browser, so the real DOM is right there
 and `render()` uses it. The component is laid out on a screen, at a real size and
 a real position, with your CSS applied to it.
 
-It also means the providers and the network around your component are the real
-ones, so there is often nothing left to stand in for.
+It also means the providers and router around your component are the real
+ones. Your app's own fetch calls are answered by the mocks you set for APIs
+you don't own.
 
 ## Further reading
 

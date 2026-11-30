@@ -13,7 +13,7 @@ head:
 <LandingHero
   eyebrow="contract testing · for teams with backend separation"
   title="Your mocks lie. Catch them before production does."
-  subtitle="TWD collects every mockRequest from your test suite. twd-cli validates them against your OpenAPI specs — so drift between your mocks and the real API surfaces in CI, not from a user."
+  subtitle="TWD collects every mockRequest from your test suite. twd-cli validates them against your OpenAPI specs — so drift between your mocks and your OpenAPI spec surfaces in CI, not from a user."
   cta-label="Read the setup"
   cta-href="/contract-testing-setup"
 />
