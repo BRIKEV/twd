@@ -1,4 +1,5 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
+import { SITE_URL, isRedirectStub, seoHead } from './seo'
 
 // Structured data (VideoObject) for the AI agent-loop walkthrough. Emitted only
 // on the page that embeds the video (see transformHead), not site-wide, so Google
@@ -23,7 +24,9 @@ export default defineConfig({
   base: '/',
   cleanUrls: true,
   sitemap: {
-    hostname: 'https://twd.dev'
+    hostname: SITE_URL,
+    // Redirect stubs are not pages to index, so they stay out of the sitemap.
+    transformItems: (items) => items.filter((item) => !isRedirectStub(item.url))
   },
   appearance: { initialValue: 'dark' },
   head: [
@@ -40,7 +43,7 @@ export default defineConfig({
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
     ['meta', { property: 'og:description', content: 'Component and flow tests that run in the browser you develop in, against your real app. Write them yourself or let your AI agent write, run and fix them, and every pull request can get a video per test.' }],
-    ['meta', { property: 'og:url', content: 'https://twd.dev/' }],
+    // og:url is emitted per page in transformHead, next to the canonical link
     ['meta', { property: 'og:site_name', content: 'TWD' }],
     ['meta', { property: 'og:image', content: 'https://twd.dev/twd-og.png' }],
     ['meta', { property: 'og:image:type', content: 'image/png' }],
@@ -77,9 +80,12 @@ export default defineConfig({
     })]
   ],
   transformHead({ pageData }) {
+    // Canonical link + og:url for every page (see ./seo)
+    const head: HeadConfig[] = seoHead(pageData)
     if (pageData.relativePath === 'ai-overview.md') {
-      return [['script', { type: 'application/ld+json' }, agentLoopVideoLd]]
+      head.push(['script', { type: 'application/ld+json' }, agentLoopVideoLd])
     }
+    return head
   },
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
