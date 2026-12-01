@@ -34,7 +34,7 @@ const contactUrl = 'mailto:hello@twd.dev'
 const faqs = [
   {
     q: 'What does TWD cost?',
-    a: 'Nothing. twd-js, twd-relay, twd-cli and the twd-ai plugin are MIT licensed and free to use, for individuals and for companies, with no paid features and no usage limits. If your team wants a hand adopting it, or support with agreed response times, write to hello@twd.dev.'
+    a: 'Nothing. twd-js, twd-relay, twd-cli and the twd-ai skills are MIT licensed and free to use, for individuals and for companies, with no paid features and no usage limits. If your team wants a hand adopting it, or support with agreed response times, write to hello@twd.dev.'
   },
   {
     q: 'How is this different from Playwright or Cypress?',
@@ -58,7 +58,7 @@ const faqs = [
   },
   {
     q: 'Can AI actually write good tests?',
-    a: 'The twd-ai plugin does more than generate test files. It runs them, reads real failures and fixes them, and every skill is checked by evals that run it with and without the plugin. The tests execute in a real browser against your real app, so a pass means something. twd-cli runs them headlessly and prints one structured summary rather than screenshots or DOM snapshots, which keeps token usage well below tools like Playwright MCP.'
+    a: 'The twd-ai skills do more than generate test files. The agent runs them, reads real failures and fixes them, and every skill is checked by evals that run the same task with and without it. The tests execute in a real browser against your real app, so a pass means something. twd-cli runs them headlessly and prints one structured summary rather than screenshots or DOM snapshots, which keeps token usage well below tools like Playwright MCP.'
   },
   {
     q: 'How does the record label work?',
@@ -143,7 +143,7 @@ const faqs = [
             <h2 id="quick-start-heading" class="section-title">Up and running in three steps</h2>
             <p class="section-sub">
               Let your AI agent set TWD up and write the first tests, or do it by hand. Either
-              way it is one package and one plugin, with no second browser to keep open.
+              way it is one package and one set of skills, with no second browser to keep open.
             </p>
             <p class="quick-start-frameworks">
               Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite,
@@ -256,7 +256,8 @@ claude plugin install twd@twd-ai</code></pre>
                       <pre tabindex="0"><code>npx skills add BRIKEV/twd-ai</code></pre>
                     </div>
                     <p class="step-desc">
-                      Cursor, Copilot, Windsurf, Codex and any agent that reads Agent Skills.
+                      Cursor, Copilot, Windsurf, Codex and any agent that reads Agent Skills. Also listed in
+                      the <a href="https://grok-build.directory/plugins/twd-test-while-developing" target="_blank" rel="noopener">Grok Build Directory</a>.
                     </p>
                   </div>
                 </li>
@@ -269,7 +270,7 @@ claude plugin install twd@twd-ai</code></pre>
                     <h3 class="step-title">Run the setup skill</h3>
                     <div class="code-block code-block--compact">
                       <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">your agent</span></div>
-                      <pre tabindex="0"><code>Set up TWD for this project</code></pre>
+                      <pre tabindex="0"><code>/twd-setup</code></pre>
                     </div>
                     <p class="step-desc">
                       Detects your stack, installs twd-js and twd-cli, and wires the Vite plugin.
@@ -915,6 +916,12 @@ html.dark .qs-tab.is-active {
   line-height: 1.65;
   color: var(--vp-c-text-2);
   margin: 14px 0 0;
+}
+
+.step-desc a {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Code blocks with window chrome */
