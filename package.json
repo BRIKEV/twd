@@ -97,6 +97,13 @@
     "react": ">=17.0.0",
     "react-dom": ">=17.0.0"
   },
+  "compatiblePackages": {
+    "schemaVersion": 1,
+    "vite": {
+      "type": "compatible",
+      "versions": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0"
+    }
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@microsoft/api-extractor": "^7.60.1",
@@ -132,6 +139,7 @@
     "component-testing",
     "ui-testing",
     "frontend-testing",
+    "vite-plugin",
     "react",
     "react-testing",
     "vue",
