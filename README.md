@@ -46,7 +46,7 @@ claude plugin marketplace add BRIKEV/twd-ai
 claude plugin install twd@twd-ai
 ```
 
-Then ask your agent to set up TWD (`/twd:setup` in Claude Code). It detects your stack, installs `twd-js` and `twd-cli`, and wires the Vite plugin. Start `npm run dev` and ask for tests: *"Write tests for the checkout page"*.
+Then ask your agent to set up TWD (`/twd:twd-setup` in Claude Code, `/twd-setup` in other agents). It detects your stack, installs `twd-js` and `twd-cli`, and wires the Vite plugin. Start `npm run dev` and ask for tests: *"Write tests for the checkout page"*.
 
 → **[Get started with AI agents](https://twd.dev/ai-overview)**
 

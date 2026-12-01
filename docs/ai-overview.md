@@ -35,21 +35,30 @@ npx skills add BRIKEV/twd-ai
 
 :::
 
-Claude Code gets the full plugin: slash commands plus the `twd` skill it invokes on its
-own. Other agents get the same skills through the
-[Agent Skills CLI](https://github.com/vercel-labs/skills).
+Both install the same three skills: `twd-setup`, `twd-ci-setup` and `twd`. Claude Code
+prefixes them with the plugin name (`/twd:twd-setup`); other agents, which get them
+through the [Agent Skills CLI](https://github.com/vercel-labs/skills), use the bare
+name (`/twd-setup` in most of them).
 
 ## 2. Set up your project
 
-```plaintext
-/twd:setup
+::: code-group
+
+```plaintext [Claude Code]
+/twd:twd-setup
 ```
+
+```plaintext [Other agents]
+/twd-setup
+```
+
+:::
 
 It detects your framework, dev server and state libraries, asks what it can't detect
 (auth, third-party modules to mock), then installs `twd-js` and `twd-cli`, wires the
 Vite plugin, writes `twd.config.json` and a `test:ci` script, adds `.twd/` (the run
 report folder) to `.gitignore`, and generates
-`.claude/twd-patterns.md` — the file every future test is written against.
+`.agents/twd-patterns.md` — the file every future test is written against.
 [What setup does in detail](/twd-ai/setup)
 
 ## 3. Start your dev server and ask for tests
@@ -72,21 +81,29 @@ and closes with a full-suite run. [How the loop works](/twd-ai/writing-tests)
 
 ## 4. Put it in CI
 
-```plaintext
-/twd:ci-setup
+::: code-group
+
+```plaintext [Claude Code]
+/twd:twd-ci-setup
 ```
+
+```plaintext [Other agents]
+/twd-ci-setup
+```
+
+:::
 
 Generates a GitHub Actions workflow that runs the same `twd-cli` your agent used, with
 optional coverage, contract validation and a **record label**: tag a pull request and
 get one video per test the branch added. [CI setup](/twd-ai/ci-setup)
 
-## Everything the plugin gives you
+## Everything the skills give you
 
-| Command / skill | What it does |
+| Skill | What it does |
 |---|---|
-| `/twd:setup` | Configures TWD for your project and generates `.claude/twd-patterns.md` |
-| `twd` skill | Writes tests, runs them headlessly with twd-cli, fixes failures, re-runs until green |
-| `/twd:ci-setup` | GitHub Actions workflow, coverage, contract validation, PR recordings |
+| `twd-setup` | Configures TWD for your project and generates `.agents/twd-patterns.md` |
+| `twd` | Writes tests, runs them headlessly with twd-cli, fixes failures, re-runs until green |
+| `twd-ci-setup` | GitHub Actions workflow, coverage, contract validation, PR recordings |
 
 Every one of them is guarded by an eval that runs it without a human in the loop.
 [How the skills are tested](/twd-ai/evals)

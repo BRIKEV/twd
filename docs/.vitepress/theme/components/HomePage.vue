@@ -207,7 +207,7 @@ claude plugin install twd@twd-ai</code></pre>
                     <h3 class="step-title">Set up your project</h3>
                     <div class="code-block code-block--compact">
                       <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">claude code</span></div>
-                      <pre tabindex="0"><code>/twd:setup</code></pre>
+                      <pre tabindex="0"><code>/twd:twd-setup</code></pre>
                     </div>
                     <p class="step-desc">
                       Detects your stack, installs twd-js and twd-cli, and wires the Vite plugin.
