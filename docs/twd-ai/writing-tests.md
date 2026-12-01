@@ -4,7 +4,7 @@ outline: deep
 
 # Writing Tests
 
-Once your project is configured with `/twd:setup`, you can start writing tests using the `/twd` skill. This is the core of the TWD + AI workflow — the agent writes tests, runs them against your real app, and iterates until they pass.
+Once your project is configured with `twd-setup`, you can start writing tests using the `twd` skill. This is the core of the TWD + AI workflow — the agent writes tests, runs them against your real app, and iterates until they pass.
 
 ## How It Works
 
@@ -13,7 +13,7 @@ The `twd` skill doesn't just generate test code — it also **runs** the tests w
 server. Only the dev server has to be up; there is no tab for you to keep open.
 
 1. **Probes your dev server** with one `curl`. If nothing answers, it tells you the dev
-   command from `.claude/twd-patterns.md` and stops — it never asks you to open a tab.
+   command from `.agents/twd-patterns.md` and stops — it never asks you to open a tab.
 2. **Writes flow tests** that follow your project patterns.
 3. **Runs the new file first**, scoped with `npx twd-cli run --test "<describe>"`.
 4. **Fixes failures** one at a time, re-running only the failing test.

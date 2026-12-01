@@ -4,7 +4,7 @@ outline: deep
 
 # CI Setup
 
-Setting up CI early is one of the best things you can do for your project. The `/twd:ci-setup` skill automates the entire process — from detecting your project configuration to generating GitHub Actions workflows.
+Setting up CI early is one of the best things you can do for your project. The `twd-ci-setup` skill automates the entire process — from detecting your project configuration to generating GitHub Actions workflows.
 
 ## Why Set Up CI Early
 
@@ -18,11 +18,19 @@ Setting up CI right after your first tests means you catch these issues before t
 
 ## Running the Skill
 
-```plaintext
-/twd:ci-setup
+::: code-group
+
+```plaintext [Claude Code]
+/twd:twd-ci-setup
 ```
 
-Just like `/twd:setup`, this skill starts with a discovery phase. It detects your project configuration and asks whether you want to include code coverage:
+```plaintext [Other agents]
+/twd-ci-setup
+```
+
+:::
+
+Just like `twd-setup`, this skill starts with a discovery phase. It detects your project configuration and asks whether you want to include code coverage:
 
 ![TWD CI Setup - Questions](/images/tutorial/twd-ci-setup-questions.png)
 
@@ -43,7 +51,7 @@ It will ask about the dependencies to install, then generate all CI workflow fil
 - The environment variables and mock-API steps your app needs to start in CI
 - Configuration based on your detected dev server port and base path
 
-It installs `twd-cli` only if `/twd:setup` hasn't already, and merges into the
+It installs `twd-cli` only if `twd-setup` hasn't already, and merges into the
 `twd.config.json` setup wrote instead of replacing it.
 
 ## Recording pull requests

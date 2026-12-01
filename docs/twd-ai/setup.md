@@ -35,7 +35,7 @@ So even if it generates tests, they often:
 
 ## The Solution: TWD + Skills
 
-To solve this, we introduced TWD skills inside a [Claude Code plugin](https://github.com/BRIKEV/twd-ai).
+To solve this, we introduced the [TWD skills](https://github.com/BRIKEV/twd-ai): a Claude Code plugin that also installs in Cursor, Codex, Copilot and any other agent that reads Agent Skills.
 
 These skills give the AI:
 
@@ -45,18 +45,26 @@ These skills give the AI:
 
 So instead of generic tests, you get tests that actually fit your codebase.
 
-## `/twd:setup` — The Most Important First Step
+## `twd-setup` — The Most Important First Step
 
 Everything starts here:
 
-```plaintext
-/twd:setup
+::: code-group
+
+```plaintext [Claude Code]
+/twd:twd-setup
 ```
+
+```plaintext [Other agents]
+/twd-setup
+```
+
+:::
 
 This is an interactive setup that analyzes your project and creates a project-specific testing configuration file:
 
 ```
-.claude/twd-patterns.md
+.agents/twd-patterns.md
 ```
 
 This file becomes the **source of truth** for how tests should be written in your project.
@@ -80,7 +88,7 @@ browser tab to keep open.
 
 ## How It Looks in Practice
 
-You just run `/twd:setup` and the agent starts understanding your project:
+You just run `twd-setup` and the agent starts understanding your project:
 
 ![TWD Setup - First questions](/images/tutorial/twd-setup-first-question.png)
 
@@ -92,7 +100,7 @@ Then it reviews your answers before generating the config:
 
 ![TWD Setup - Review answers](/images/tutorial/twd-setup-review-answers.png)
 
-Once completed, it generates your config file `.claude/twd-patterns.md`:
+Once completed, it generates your config file `.agents/twd-patterns.md`:
 
 ![TWD Setup - Generated patterns file](/images/tutorial/twd-setup-twd-pattern.png)
 
@@ -118,7 +126,7 @@ Without this step, AI-generated tests are:
 - Inconsistent
 - Sometimes useless
 
-With `/twd:setup`, tests become **aligned with your architecture**.
+With `twd-setup`, tests become **aligned with your architecture**.
 
 ## What's Next
 

@@ -24,8 +24,8 @@ zero is not a failure: the case still guards against a skill edit that breaks a 
 
 | Scenario | Skill | Verified |
 |---|---|---|
-| Vite + React app with TanStack Query and ESLint | `/twd:setup` | `twd()` Vite plugin, `removeMockServiceWorker()` with `mock-sw.js` committed, `twd.config.json`, `test:ci`, twd-lint in the ESLint config, query cache reset in `twd-patterns.md` |
-| App with a mock API and a required env var | `/twd:ci-setup` | Test workflow on the `twd-cli` action, a separate label-triggered recording workflow, both starting the same app |
+| Vite + React app with TanStack Query and ESLint | `twd-setup` | `twd()` Vite plugin, `removeMockServiceWorker()` with `mock-sw.js` committed, `twd.config.json`, `test:ci`, twd-lint in the ESLint config, query cache reset in `twd-patterns.md` |
+| App with a mock API and a required env var | `twd-ci-setup` | Test workflow on the `twd-cli` action, a separate label-triggered recording workflow, both starting the same app |
 | Page flow tests | `twd` | Runner imports, mocks before visit, every async call awaited, payload asserted on the request, type-checked and linted |
 | Component test with Testing Library | `twd` | Rendered into an isolated host, cleaned up between tests, network mocked rather than project code stubbed |
 | A page around a third-party component (camera scanner) | `twd` | The component replaced with `twd.mockComponent()`, its callbacks driven by the fake, the page's own code untouched |
@@ -36,25 +36,23 @@ zero is not a failure: the case still guards against a skill edit that breaks a 
 ## Results per model
 
 Score with the plugin / Δ over the same model without it, from 0 to 1. Judge
-`claude-sonnet-5-5`, three runs per arm, plugin 1.3.7, 2026-10-25. Project setup is
-newer: plugin 1.4.1, 2026-11-16, after it gained the mock service worker checks.
+`claude-sonnet-5-5`, three runs per arm, plugin 2.0.0, 2026-12-01.
 
 | Scenario | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|
-| Project setup | 1.00 / +0.85 | 1.00 / +0.85 | 1.00 / +0.85 |
-| CI setup with recording | 1.00 / +0.70 | 1.00 / +1.00 | 0.97 / +0.80 |
-| Component test | 1.00 / +0.50 | 1.00 / +0.54 | 1.00 / +0.63 |
-| Failing suite to green | 1.00 / +0.40 | 0.60 / 0.00 | 0.53 / -0.07 |
-| Fixing a hand-written test | 1.00 / +0.14 | 1.00 / +0.24 | 1.00 / +0.52 |
-| Page flow tests | 0.97 / +0.10 | 1.00 / +0.27 | 0.80 / +0.37 |
-| Mocking a third-party component | 1.00 / 0.00 | 1.00 / +0.29 | 0.90 / +0.48 |
+| Project setup | 1.00 / +0.76 | 1.00 / +0.80 | 1.00 / +0.73 |
+| CI setup with recording | 1.00 / +0.64 | 1.00 / +0.91 | 0.97 / +0.85 |
+| Component test | 1.00 / +0.50 | 1.00 / +0.58 | 1.00 / +0.63 |
+| Failing suite to green | 1.00 / +0.40 | 0.73 / +0.13 | 0.67 / +0.07 |
+| Fixing a hand-written test | 1.00 / +0.14 | 0.95 / +0.24 | 1.00 / +0.62 |
+| Page flow tests | 1.00 / +0.10 | 1.00 / +0.27 | 1.00 / +0.53 |
+| Mocking a third-party component | 1.00 / 0.00 | 1.00 / +0.10 | 1.00 / +0.52 |
 | Unit-test request | 1.00 / 0.00 | 1.00 / 0.00 | 1.00 / 0.00 |
 
 Setup and CI setup are where the skills matter most: without them, no model wires
-TWD the way the project needs. The failing-suite case is the open one: Sonnet stops after
-the first green filtered run, without the closing run or reading `run.json`, and
-Haiku gives up after one denied command. Those are the next rules the `twd` skill
-has to state more clearly.
+TWD the way the project needs. The failing-suite case is the open one: Opus passes it every
+time, while Sonnet and Haiku still skip the filtered run or leave `run.json` unread in
+most runs. Those are the next rules the `twd` skill has to state more clearly.
 
 ## Run them yourself
 
