@@ -316,7 +316,7 @@ claude plugin install twd@twd-ai</code></pre>
                   <h3 class="step-title">Install and add the Vite plugin</h3>
                   <div class="code-block">
                     <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">terminal</span></div>
-                    <pre tabindex="0"><code>npm install twd-js</code></pre>
+                    <pre tabindex="0"><code>npm install --save-dev twd-js</code></pre>
                   </div>
                   <div class="code-block">
                     <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">vite.config.ts</span></div>

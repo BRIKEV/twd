@@ -2,7 +2,7 @@
 import { ref, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
-  command: { type: String, default: 'npm install twd-js' },
+  command: { type: String, default: 'npm install --save-dev twd-js' },
   umamiEvent: { type: String, default: '' },
 })
 
@@ -52,6 +52,8 @@ onBeforeUnmount(() => clearTimeout(timer))
   border-radius: 8px;
   border: 1px solid var(--vp-c-border);
   background: var(--vp-c-bg-soft);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .install-code {
@@ -59,6 +61,17 @@ onBeforeUnmount(() => clearTimeout(timer))
   font-size: 0.9375rem;
   color: var(--vp-c-text-1);
   white-space: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* The command is long for a phone: shrink it so it fits at 375px, and let it
+   scroll inside its box on anything narrower rather than widen the page. */
+@media (max-width: 420px) {
+  .install-code {
+    font-size: 0.8125rem;
+  }
 }
 
 .install-prompt {
