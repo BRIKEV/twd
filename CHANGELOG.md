@@ -1,3 +1,26 @@
+## <small>1.14.1 (2026-12-02)</small>
+
+* docs: add canonical URLs and keep redirect stubs out of the sitemap (#458) ([78a122d](https://github.com/BRIKEV/twd/commit/78a122dd8d774312fb7c0e595a43fba278caf2ec)), closes [#458](https://github.com/BRIKEV/twd/issues/458)
+* docs: align the README and landing install instructions (#464) ([e6fb56f](https://github.com/BRIKEV/twd/commit/e6fb56f670d40fb7fe7f34280c3b9e3557891ce1)), closes [#464](https://github.com/BRIKEV/twd/issues/464)
+* docs: describe twd-ai as agent-neutral skills on the landing (#463) ([dc42e44](https://github.com/BRIKEV/twd/commit/dc42e44457497743e3bf26d837588093f019a0ec)), closes [#463](https://github.com/BRIKEV/twd/issues/463)
+* docs(twd-ai): rename the setup skills and move the patterns file for 2.0 (#462) ([7236994](https://github.com/BRIKEV/twd/commit/72369949d20ce9b263301dc5d3bade45d23c8345)), closes [#462](https://github.com/BRIKEV/twd/issues/462)
+* chore: add Vite plugin registry metadata to package.json (#460) ([b48e28b](https://github.com/BRIKEV/twd/commit/b48e28b8a9f389aa5e168cbac39dfee6c5fe1556)), closes [#460](https://github.com/BRIKEV/twd/issues/460)
+* chore(deps-dev): bump @testing-library/jest-dom from 7.0.1 to 8.0.0 (#453) ([2b9bc5a](https://github.com/BRIKEV/twd/commit/2b9bc5aaac0e98abf561fc2183f4f57e180a62a7)), closes [#453](https://github.com/BRIKEV/twd/issues/453)
+* chore(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 (#461) ([4a17524](https://github.com/BRIKEV/twd/commit/4a1752424137dbdd33b1930637c9f4c5e959d283)), closes [#461](https://github.com/BRIKEV/twd/issues/461)
+* chore(deps-dev): bump eslint from 10.14.0 to 10.15.0 (#456) ([ea05777](https://github.com/BRIKEV/twd/commit/ea057777cd5389a77f0ff43fc6f6aaa47fc506a7)), closes [#456](https://github.com/BRIKEV/twd/issues/456)
+* chore(deps-dev): bump globals from 17.13.0 to 17.14.0 (#449) ([0118b49](https://github.com/BRIKEV/twd/commit/0118b49b9728f2cfd255b6f9072d6333df2eb3b2)), closes [#449](https://github.com/BRIKEV/twd/issues/449)
+* chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.1 (#450) ([b968ef5](https://github.com/BRIKEV/twd/commit/b968ef5157bc338577978caf47b710d36883d5dd)), closes [#450](https://github.com/BRIKEV/twd/issues/450)
+* chore(deps-dev): bump lint-staged from 17.6.1 to 17.6.2 (#454) ([556c7bd](https://github.com/BRIKEV/twd/commit/556c7bddb6fa0d2c35b8b092521571cef5871c74)), closes [#454](https://github.com/BRIKEV/twd/issues/454)
+* chore(deps-dev): bump prettier from 3.9.10 to 3.10.1 (#451) ([b2b560f](https://github.com/BRIKEV/twd/commit/b2b560fa8ca74163905d56ddd8daaea05c9262d6)), closes [#451](https://github.com/BRIKEV/twd/issues/451)
+* chore(deps-dev): bump the vitest group across 1 directory with 2 updates (#457) ([de32a1b](https://github.com/BRIKEV/twd/commit/de32a1b5bba936a1f728d72a9cac1682ff053867)), closes [#457](https://github.com/BRIKEV/twd/issues/457)
+* chore(deps-dev): bump the vitest group with 2 updates (#448) ([9aca9b5](https://github.com/BRIKEV/twd/commit/9aca9b5a0294fba5505995f51bdc0ba1db0a51ca)), closes [#448](https://github.com/BRIKEV/twd/issues/448)
+* chore(deps-dev): bump typescript-eslint from 8.72.2 to 8.73.0 (#452) ([b83eb1e](https://github.com/BRIKEV/twd/commit/b83eb1e6fe5a12facf16e3a38d3911395c8b1d39)), closes [#452](https://github.com/BRIKEV/twd/issues/452)
+* chore(deps): bump @testing-library/user-event from 14.6.8 to 14.6.13 (#455) ([85b08f9](https://github.com/BRIKEV/twd/commit/85b08f9b8ddaba5e2ad962b1d7043ce393fe3fd2)), closes [#455](https://github.com/BRIKEV/twd/issues/455)
+
+**Vite plugin registry.** `package.json` now carries the `vite-plugin` keyword and a `compatiblePackages` entry declaring Vite 5 to 8, so [registry.vite.dev](https://registry.vite.dev) can list the plugins exported from `twd-js/vite-plugin`. All four plugins were checked against the latest patch of each of those majors.
+
+**No runtime changes.** Nothing in the library's code changed since 1.14.0. The README on npm now uses the twd-ai 2.0 skill names (`/twd:twd-setup` in Claude Code, `/twd-setup` in other agents).
+
 ## <small>1.14.0 (2026-11-20)</small>
 
 * feat: responsive testing with named viewports and an overlay sidebar (#445) ([17bdaac](https://github.com/BRIKEV/twd/commit/17bdaac54599edc30ed73092cf4a640e0279086c)), closes [#444](https://github.com/BRIKEV/twd/issues/444)
