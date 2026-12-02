@@ -39,12 +39,14 @@ Install the TWD skills in your agent:
 npx skills add BRIKEV/twd-ai   # Cursor, Copilot, Windsurf, Codex and other agents
 ```
 
-On Claude Code, install the plugin instead to also get the slash commands:
+On Claude Code, install it as a plugin:
 
 ```bash
 claude plugin marketplace add BRIKEV/twd-ai
 claude plugin install twd@twd-ai
 ```
+
+The skills are also listed in the [Grok Build Directory](https://grok-build.directory/plugins/twd-test-while-developing).
 
 Then ask your agent to set up TWD (`/twd:twd-setup` in Claude Code, `/twd-setup` in other agents). It detects your stack, installs `twd-js` and `twd-cli`, and wires the Vite plugin. Start `npm run dev` and ask for tests: *"Write tests for the checkout page"*.
 
@@ -99,7 +101,7 @@ Start with `twd-js`. Add the rest when you need it. Everything is MIT licensed.
 | **[twd-js](https://twd.dev/twd-js)** | The core: the in-browser runner and sidebar, request mocking and assertions. |
 | **[twd-cli](https://twd.dev/ci-execution)** | Headless runs for CI and AI agents, with coverage, [OpenAPI contract validation](https://twd.dev/contract-testing) and [per-test video recording](https://twd.dev/recording). |
 | **[twd-lint](https://twd.dev/linting)** | Catches TWD test mistakes in the editor and in CI before a browser run. Works with `npx twd-lint` or as an ESLint plugin. |
-| **[twd-ai](https://twd.dev/ai-overview)** | Agent skills (and a Claude Code plugin) that set TWD up, write and run tests, and find gaps in your coverage. |
+| **[twd-ai](https://twd.dev/ai-overview)** | Agent skills (and a Claude Code plugin) that set TWD up, then write, run and fix your tests. |
 | **[twd-relay](https://twd.dev/twd-relay)** | Optional: watch your agent's test runs live in your own browser tab. |
 
 ## Examples
