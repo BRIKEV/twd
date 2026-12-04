@@ -42,6 +42,7 @@ Create `twd.config.json` in your repo to customize the runner:
 {
   "url": "http://localhost:5173",
   "timeout": 10000,
+  "navigationTimeout": 30000,
   "coverage": true,
   "coverageDir": "./coverage",
   "nycOutputDir": "./.nyc_output",
@@ -52,6 +53,7 @@ Create `twd.config.json` in your repo to customize the runner:
   "protocolTimeout": 300000,
   "maxFailures": 10,
   "chunkSize": 10,
+  "cpuThrottle": 1,
   "contracts": [],
   "report": { "dir": ".twd/report", "formats": ["html", "markdown"] }
 }
@@ -60,7 +62,8 @@ Create `twd.config.json` in your repo to customize the runner:
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `url` | string | `"http://localhost:5173"` | Dev server URL to open before running tests |
-| `timeout` | number | `10000` | Milliseconds to wait for the page/sidebar |
+| `timeout` | number | `10000` | Milliseconds to wait for the TWD sidebar to appear once the page has loaded |
+| `navigationTimeout` | number | `30000` | Upper limit in ms for the page load itself. It is a limit, not a wait: a page that loads in 2s still takes 2s. Raise it (e.g. `90000`) when a cold dev server on a slow CI runner needs longer. `0` means no timeout. |
 | `coverage` | boolean | `true` | Toggle code coverage collection |
 | `coverageDir` | string | `"./coverage"` | Output folder for coverage reports |
 | `nycOutputDir` | string | `"./.nyc_output"` | NYC temp folder |
@@ -71,6 +74,7 @@ Create `twd.config.json` in your repo to customize the runner:
 | `protocolTimeout` | number | `300000` | Puppeteer CDP `protocolTimeout` in ms (5 min). Tests run in chunks, so this bounds a **single chunk's browser call**, not the entire run. Raise it (e.g. `600000`) for slow CI or if individual chunks hang. `0` means no timeout. |
 | `maxFailures` | number | `10` | Stop the run once this many tests have failed in total. The CLI prints the results gathered so far and exits non-zero. Set `0` to disable and always run every test. Note this limit is **per shard** when [sharding](/sharding). |
 | `chunkSize` | number | `10` | How many tests run per browser call. Smaller values make the failure limit and timeouts more granular (less work lost if one chunk hangs), larger values reduce overhead. `0` runs everything in one call. |
+| `cpuThrottle` | number | `1` | How many times slower the browser's CPU runs, e.g. `4`. `1` is full speed. See [Hunting flaky tests](#hunting-flaky-tests) |
 | `contracts` | object[] | `[]` | OpenAPI contract validation specs. See [Contract Testing](/contract-testing) |
 | `report` | object \| `false` | `{ "dir": ".twd/report", "formats": ["html", "markdown"] }` | The [run report](#run-report) folder and the views written next to `run.json`. `false` disables it |
 | `record` | object | see [Recording Runs](/recording) | Video recording settings |
@@ -117,6 +121,7 @@ An AI agent or a script reads `run.json` rather than parsing the console output.
 ```json
 {
   "outcome": "failed",
+  "run": { "durationMs": 41700, "appReadyMs": 20300, "testsMs": 21400 },
   "summary": {
     "passed": 41, "failed": 1, "skipped": 0, "notRun": 0, "stoppedEarly": false,
     "contracts": { "passed": 12, "errors": 0, "warnings": 1, "skipped": 0 }
@@ -127,9 +132,10 @@ An AI agent or a script reads `run.json` rather than parsing the console output.
       "path": "Todo list > should create a todo",
       "status": "fail",
       "attempts": 3,
+      "durationMs": 9240,
       "error": "AssertionError: expected 3 rows to have length 4 (at http://localhost:5173/todos)"
     },
-    { "path": "Todo list > should filter completed", "status": "pass", "attempts": 2 }
+    { "path": "Todo list > should filter completed", "status": "pass", "attempts": 2, "durationMs": 310 }
   ]
 }
 ```
@@ -142,9 +148,39 @@ An AI agent or a script reads `run.json` rather than parsing the console output.
   crashed. `error.message` says what happened, `error.diagnostic` names the fix
   when there is one, and `tests` holds whatever finished first.
 - **`tests[]`** carries each test's `path` (the `"Suite > test"` string `--test`
-  matches), `status`, `attempts` and, for a failure, its `error`. A passing test
-  with `attempts` above 1 passed on a retry.
+  matches), `status`, `attempts`, `durationMs` and, for a failure, its `error`. A
+  passing test with `attempts` above 1 passed on a retry.
+- **`run`** holds the timings described in [Where the time went](#where-the-time-went).
 - **`summary`** holds the precomputed counts, contracts included.
+
+### Where the time went
+
+A run's duration is split in two, so a slow dev server is not read as slow tests:
+
+```
+--- Run complete ---
+  Passed: 42 | Failed: 0 | Skipped: 0
+  Duration: 41.7s
+  App ready: 20.3s | Tests: 21.4s
+```
+
+`App ready` is the time from the first navigation until the TWD sidebar
+appeared. `Tests` is the rest. `summary.md` and `index.html` show the same two
+numbers, and `run.json` has them as `run.appReadyMs` and `run.testsMs` next to
+`run.durationMs`.
+
+Each test also has its own `durationMs` in `run.json`, with its hooks and
+retries included, and `index.html` shows it next to the test in the "All tests"
+list. Compare it between a local run and CI, or between a test run alone and in
+the full suite, to find the tests that slow down.
+
+A few limits:
+
+- Skipped tests have no duration.
+- A [merged sharded report](/sharding) shows only the total duration. Each
+  shard's startup time is under `shards[].appReadyMs`.
+- Under `--repeat`, `App ready` includes every reload, and tests have no
+  individual duration.
 
 ### Printing a saved report
 
@@ -258,6 +294,68 @@ base commit, so there is nothing to diff against.
 This pairs with `--record`: one clip per test the branch added is the artifact a
 reviewer actually wants. See [Recording in CI](/recording#recording-in-ci).
 :::
+
+## Hunting flaky tests
+
+Two flags help you track down a test that passes most of the time. They are for
+debugging on your machine, not for a regular CI job.
+
+`--repeat <n>` runs the selected tests n times in one browser, reloading the page
+between rounds, and names the tests that did not pass every time:
+
+```bash
+npx twd-cli run --repeat 10 --test "checkout flow"
+```
+
+`--cpu-throttle <rate>` makes the browser's CPU that many times slower. A test
+that only fails in CI is often a race that a fast laptop always wins, and a
+slower browser gives it a chance to lose locally too:
+
+```bash
+npx twd-cli run --cpu-throttle 6 --test "checkout flow"
+```
+
+They work best together. Throttling raises the odds of hitting the race, and
+repeating tells you how often it happens:
+
+```bash
+npx twd-cli run --repeat 10 --cpu-throttle 6 --test "checkout flow"
+```
+
+A test that passed some rounds and failed others is listed under `Flaky`, with
+how many rounds it passed and its last error:
+
+```
+--- Run complete ---
+  Passed: 0 | Failed: 1 | Skipped: 0
+  Duration: 41.3s
+  App ready: 6.2s | Tests: 35.1s
+  CPU throttle: 6x
+  Repeat: 10x
+
+  Flaky (1):
+    ~ Checkout > checkout flow (8/10 passed)
+      Expected element [data-testid="total"] to have text "42.00"
+```
+
+Things to know:
+
+- **Any failed round exits `1`.** A flaky test fails the run. A test that failed
+  every round is listed under `Failed tests`, not `Flaky`.
+- **Retries are off while repeating.** A test that passes on its second attempt
+  is the flake you are looking for, so `--repeat` gives each round one attempt.
+- **`--repeat` skips coverage, contract validation and layout snapshots.**
+- **`--repeat` cannot be combined with `--shard`, `--record`,
+  `--update-snapshots` or `--ci`.** The run stops with an error before the
+  browser launches.
+- **Throttling slows only the browser.** The dev server runs at full speed. The
+  page load is throttled too, so a heavy app may need a higher `timeout` or
+  `navigationTimeout` at high rates.
+- **A throttled run does not fail every time.** It makes a race more likely, so
+  repeat before you conclude a test is fixed.
+
+To slow every run of a job, set `"cpuThrottle": 4` in `twd.config.json`. The flag
+overrides it, and `--cpu-throttle 1` runs at full speed.
 
 ## GitHub Action (Recommended)
 
