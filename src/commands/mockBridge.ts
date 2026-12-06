@@ -161,14 +161,11 @@ export const initRequestMocking = async (path?: string) => {
 
   if ('serviceWorker' in navigator) {
     initialized = true;
-    const workerPath = path ?? '/mock-sw.js';
-    await navigator.serviceWorker.register(`${workerPath}?v=${TWD_VERSION}`);
-    // Wait for the service worker to actually control the page
-    if (!navigator.serviceWorker.controller) {
-      await new Promise((resolve) => {
-        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-      });
-    }
+    // Listen before anything is awaited. `register()` checks the worker script
+    // for updates, which on a busy dev server takes seconds, while a worker
+    // that already controls the page answers mocked requests from the first
+    // millisecond. A hit reported before this listener exists is lost, and the
+    // test waits for a request that already happened.
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data?.type === 'EXECUTED') {
         const { alias, ruleId, request, hitCount } = event.data;
@@ -185,6 +182,14 @@ export const initRequestMocking = async (path?: string) => {
         state.counts[alias] = hitCount ?? (state.counts[alias] ?? 0) + 1;
       }
     });
+    const workerPath = path ?? '/mock-sw.js';
+    await navigator.serviceWorker.register(`${workerPath}?v=${TWD_VERSION}`);
+    // Wait for the service worker to actually control the page
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+      });
+    }
   }
 };
 

@@ -127,6 +127,29 @@ describe('initRequestMocking', () => {
     });
   });
 
+  // register() checks the worker script for updates, and on a busy dev server that can take
+  // seconds. A test can run, and its mocked request be answered, long before it resolves.
+  it('hears a hit that arrives while the service worker is still registering', async () => {
+    let finishRegistering: () => void = () => {};
+    fakeSW.register = () =>
+      new Promise<void>((resolve) => {
+        finishRegistering = resolve;
+      });
+
+    const initializing = initRequestMocking();
+    await mockRequest('getUser', { method: 'GET', url: '/api/user', response: { id: 1 } });
+    const [rule] = getRequestMockRules();
+    fakeSW.dispatchMessage({ type: 'EXECUTED', alias: 'getUser', ruleId: rule.id, hitCount: 1 });
+
+    await expect(waitForRequest('getUser', 3, 10)).resolves.toMatchObject({
+      alias: 'getUser',
+      executed: true,
+    });
+
+    finishRegistering();
+    await initializing;
+  });
+
   it('handles first install when no version is stored', async () => {
     const registerMock = vi.fn().mockResolvedValue({});
     const addEventListenerMock = vi.fn();
