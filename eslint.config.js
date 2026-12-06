@@ -63,6 +63,7 @@ export default defineConfig(
       'src/ui/utils/screenReaderMessages.ts',
       'src/utils/waitFor.ts',
       'src/plugin/removeMockServiceWorker.ts',
+      'src/plugin/twd.ts',
       'src/plugin/twdHmr.ts',
       'src/plugin/twdSnapshot.ts',
       'src/bundled.tsx',
