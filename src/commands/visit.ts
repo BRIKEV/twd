@@ -39,6 +39,22 @@ const resolveUrl = (url: string): string => {
 };
 
 /**
+ * A route no app defines. A hash router reads its route from the hash and
+ * ignores the path, so for it the route goes in the hash: on a plain path it
+ * would see its root route, render that screen in passing, and unmount
+ * nothing at all when the root is the screen being visited.
+ */
+const throwawayRoute = (target: string): string => {
+  const name = `__dummy_${Math.random().toString(36).slice(2)}`;
+  const usesHashRoutes =
+    window.location.hash.startsWith('#/') ||
+    new URL(target, window.location.href).hash.startsWith('#/');
+  return usesHashRoutes
+    ? `${window.location.pathname}${window.location.search}#/${name}`
+    : `/${name}`;
+};
+
+/**
  * Resolves `true` once something outside the TWD sidebar changed in the DOM,
  * or `false` after `timeout`. A router that renders in a low-priority transition can
  * take several frames to leave the current screen on a busy machine, so a
@@ -72,8 +88,7 @@ export const visit = async (url: string, reload?: boolean): Promise<void> => {
   const target = resolveUrl(url);
   const needsDetour = target === currentUrl() || reload;
   if (needsDetour) {
-    const dummy = `/__dummy_${Math.random().toString(36).slice(2)}`;
-    window.history.pushState({}, '', dummy);
+    window.history.pushState({}, '', throwawayRoute(target));
     window.dispatchEvent(new PopStateEvent('popstate'));
     // Until the app has actually left the screen. If the second navigation
     // arrives first, the two cancel out and nothing is unmounted.

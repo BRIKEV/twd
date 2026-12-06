@@ -264,4 +264,32 @@ describe('twd visit to the URL the page is already on', () => {
     expect(slow.seen[1]).toEqual({ path: '/orders', screenWasGone: true });
     slow.unmount();
   });
+
+  // A hash router reads its route from the hash and ignores the path: on a plain throwaway
+  // path it sees its root route, so the root screen was never unmounted.
+  it('puts the throwaway route in the hash for an app with hash routes', async () => {
+    window.history.replaceState({}, '', '/app/?lang=es#/orders');
+    const visited: string[] = [];
+    const onPopState = () => visited.push(window.location.href.replace(window.location.origin, ''));
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/app/?lang=es#/orders');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(visited[0]).toMatch(/^\/app\/\?lang=es#\/__dummy_/);
+    expect(visited[1]).toBe('/app/?lang=es#/orders');
+  });
+
+  it('keeps the throwaway route in the path when the hash is an anchor', async () => {
+    window.history.replaceState({}, '', '/docs#install');
+    const visited: string[] = [];
+    const onPopState = () => visited.push(window.location.href.replace(window.location.origin, ''));
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/docs#install');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(visited[0]).toMatch(/^\/__dummy_/);
+    expect(visited[1]).toBe('/docs#install');
+  });
 });
