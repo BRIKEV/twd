@@ -1,10 +1,12 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { twd } from '../..';
+import { resetVisitState } from '../../commands/visit';
 
 describe('twd visit command', () => {
   beforeEach(() => {
     // Reset to root path before each test
     window.history.replaceState({}, '', '/');
+    resetVisitState();
   });
 
   it('should change the URL when visiting a new page', async () => {
@@ -134,5 +136,160 @@ describe('twd visit command', () => {
     // Visit same page again (this tests the dummy route logic)
     await twd.visit(targetPage);
     expect(window.location.pathname).toBe(targetPage);
+  });
+});
+
+describe('twd visit to the URL the page is already on', () => {
+  // Stands in for an app with a router: it leaves the current screen some time after a
+  // navigation, the way a router that renders in a low-priority transition does.
+  const mountApp = (reactsAfterMs: number | null) => {
+    const screen = document.createElement('div');
+    screen.textContent = 'screen';
+    document.body.appendChild(screen);
+    const seen: { path: string; screenWasGone: boolean }[] = [];
+    const onPopState = () => {
+      const path = window.location.pathname + window.location.search;
+      seen.push({ path, screenWasGone: !screen.isConnected });
+      if (path.startsWith('/__dummy_') && reactsAfterMs !== null) {
+        setTimeout(() => screen.remove(), reactsAfterMs);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return {
+      seen,
+      unmount: () => {
+        window.removeEventListener('popstate', onPopState);
+        screen.remove();
+      },
+    };
+  };
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    resetVisitState();
+  });
+
+  it('goes through a throwaway route when the URL has a query string', async () => {
+    window.history.replaceState({}, '', '/customers/1?tab=refunds');
+    const app = mountApp(0);
+
+    await twd.visit('/customers/1?tab=refunds');
+
+    expect(app.seen).toHaveLength(2);
+    expect(app.seen[0].path).toMatch(/^\/__dummy_/);
+    expect(app.seen[1].path).toBe('/customers/1?tab=refunds');
+    app.unmount();
+  });
+
+  it('goes straight to the target when only the query string differs', async () => {
+    window.history.replaceState({}, '', '/customers/1?tab=orders');
+    const app = mountApp(0);
+
+    await twd.visit('/customers/1?tab=refunds');
+
+    expect(app.seen.map((entry) => entry.path)).toEqual(['/customers/1?tab=refunds']);
+    app.unmount();
+  });
+
+  // 10ms used to be the whole wait. An app that had not left the screen by then saw two
+  // navigations ending where it started, kept the screen mounted and never asked for its data.
+  it('waits on the throwaway route until the app has left the screen', async () => {
+    window.history.replaceState({}, '', '/orders');
+    const app = mountApp(60);
+
+    await twd.visit('/orders');
+
+    expect(app.seen[1]).toEqual({ path: '/orders', screenWasGone: true });
+    app.unmount();
+  });
+
+  it('ignores what changes inside the TWD sidebar while it waits', async () => {
+    window.history.replaceState({}, '', '/orders');
+    const sidebar = document.createElement('div');
+    sidebar.id = 'twd-sidebar-root';
+    document.body.appendChild(sidebar);
+    const app = mountApp(60);
+    setTimeout(() => sidebar.appendChild(document.createElement('p')), 5);
+
+    await twd.visit('/orders');
+
+    expect(app.seen[1]).toEqual({ path: '/orders', screenWasGone: true });
+    app.unmount();
+  });
+
+  it('does not wait for ever on an app that never reacts', async () => {
+    window.history.replaceState({}, '', '/orders');
+    const app = mountApp(null);
+    const startedAt = Date.now();
+
+    await twd.visit('/orders');
+
+    expect(Date.now() - startedAt).toBeLessThan(1500);
+    expect(app.seen.map((entry) => entry.path)[1]).toBe('/orders');
+    app.unmount();
+  });
+
+  // An app with no router: every test visiting '/' would otherwise pay the whole timeout.
+  it('stops waiting for an app that has never reacted', async () => {
+    window.history.replaceState({}, '', '/');
+    const app = mountApp(null);
+    await twd.visit('/');
+    await twd.visit('/');
+    const startedAt = Date.now();
+
+    await twd.visit('/');
+
+    expect(Date.now() - startedAt).toBeLessThan(400);
+    expect(app.seen.slice(-2).map((entry) => entry.path)).toEqual([
+      expect.stringMatching(/^\/__dummy_/),
+      '/',
+    ]);
+    app.unmount();
+  });
+
+  it('keeps waiting for an app that reacted once, however slow it is later', async () => {
+    window.history.replaceState({}, '', '/orders');
+    const fast = mountApp(0);
+    await twd.visit('/orders');
+    fast.unmount();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const silent = mountApp(null);
+      await twd.visit('/orders');
+      silent.unmount();
+    }
+    const slow = mountApp(60);
+
+    await twd.visit('/orders');
+
+    expect(slow.seen[1]).toEqual({ path: '/orders', screenWasGone: true });
+    slow.unmount();
+  });
+
+  // A hash router reads its route from the hash and ignores the path: on a plain throwaway
+  // path it sees its root route, so the root screen was never unmounted.
+  it('puts the throwaway route in the hash for an app with hash routes', async () => {
+    window.history.replaceState({}, '', '/app/?lang=es#/orders');
+    const visited: string[] = [];
+    const onPopState = () => visited.push(window.location.href.replace(window.location.origin, ''));
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/app/?lang=es#/orders');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(visited[0]).toMatch(/^\/app\/\?lang=es#\/__dummy_/);
+    expect(visited[1]).toBe('/app/?lang=es#/orders');
+  });
+
+  it('keeps the throwaway route in the path when the hash is an anchor', async () => {
+    window.history.replaceState({}, '', '/docs#install');
+    const visited: string[] = [];
+    const onPopState = () => visited.push(window.location.href.replace(window.location.origin, ''));
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/docs#install');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(visited[0]).toMatch(/^\/__dummy_/);
+    expect(visited[1]).toBe('/docs#install');
   });
 });
