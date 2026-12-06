@@ -1,4 +1,6 @@
-import type { Plugin, ResolvedConfig } from 'vite';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { init, parse } from 'es-module-lexer';
+import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
 import type { TWDTheme } from '../ui/utils/theme';
 
 /**
@@ -93,6 +95,35 @@ const DEFAULT_INIT_OPTIONS = {
 const SCANNER_BLIND_SPOTS = ['twd-js', 'twd-js/bundled', 'twd-js/runner'];
 
 /**
+ * Where the plugin serves the app's lazy entries, under the resolved `base`.
+ * The path and the `{ entries: string[] }` response are a contract with
+ * twd-cli, which warms those modules up before a run.
+ */
+const LAZY_ENTRIES_PATH = '__twd/lazy-entries';
+
+const withoutQuery = (id: string) => id.split('?')[0];
+const hasQuery = (id: string) => id.includes('?');
+const isDependency = (file: string) => file.includes('/node_modules/');
+const toPosix = (file: string) => file.split('\\').join('/');
+
+/**
+ * The constant specifiers of a module's dynamic `import()` calls. Code the
+ * lexer cannot parse yields none: a warm-up list is not worth a failed
+ * transform.
+ */
+async function findDynamicImports(code: string): Promise<string[]> {
+  await init();
+  try {
+    const [imports] = parse(code);
+    return imports.flatMap(({ type, specifier }) =>
+      type === 'dynamic' && specifier ? [specifier] : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Vite plugin that auto-wires TWD into a dev server.
  * It exposes a virtual module that calls `initTWD` with a glob of test files
  * and injects a `<script type="module">` tag into `index.html` via
@@ -145,6 +176,20 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
   // with "/" (default "/"). Used to prefix dev-server-relative URLs so
   // the plugin works under non-root `base` configs (e.g. "/platform-admin/").
   let resolvedBase = '/';
+  // Set in configResolved; Vite always resolves a root.
+  let resolvedRoot = '';
+
+  // The app's lazy entries, by the module that imports them. A module that
+  // is transformed again replaces its own set, so an edit that removes a lazy
+  // import removes its entry.
+  const lazyEntriesByImporter = new Map<string, Set<string>>();
+
+  // The URL the browser imports a file from: under `base`, relative to the
+  // root, or through /@fs/ for a file outside it.
+  const toBrowserUrl = (file: string) =>
+    file.startsWith(`${resolvedRoot}/`)
+      ? `${resolvedBase}${file.slice(resolvedRoot.length + 1)}`
+      : `${resolvedBase}@fs${file.startsWith('/') ? '' : '/'}${file}`;
 
   return {
     name: 'twd',
@@ -155,6 +200,7 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
     },
     configResolved(config: ResolvedConfig) {
       resolvedBase = config.base;
+      if (config.root) resolvedRoot = toPosix(config.root).replace(/\/$/, '');
       // If the user didn't override serviceWorkerUrl, prefix the default
       // with the resolved base so the SW resolves under non-root deployments.
       if (!userSetServiceWorkerUrl && resolvedBase !== '/') {
@@ -177,6 +223,47 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
         `const tests = import.meta.glob(${patternLiteral});`,
         `initTWD(tests, ${optionsLiteral});`,
       ].join('\n');
+    },
+    // Every transformed module is scanned for dynamic import() calls: those
+    // are the app's lazy screens, the ones a dev server compiles on a test's
+    // first visit. Vite's module graph cannot say which imports are dynamic
+    // (`staticImportedUrls` holds both kinds), so the code is read instead.
+    // `post` because the code must be JavaScript by the time it is scanned.
+    transform: {
+      order: 'post',
+      async handler(code, id) {
+        // The virtual module's dynamic imports are the test files, and
+        // importing one again would register its tests twice.
+        if (id === RESOLVED_VIRTUAL_ID) return null;
+        const importer = toPosix(withoutQuery(id));
+        if (isDependency(importer)) return null;
+        if (!code.includes('import(')) {
+          lazyEntriesByImporter.delete(importer);
+          return null;
+        }
+
+        const entries = new Set<string>();
+        for (const specifier of await findDynamicImports(code)) {
+          const resolved = await this.resolve(specifier, id);
+          if (!resolved || hasQuery(resolved.id) || resolved.id.startsWith('\0')) continue;
+          const target = toPosix(resolved.id);
+          if (!isDependency(target)) entries.add(toBrowserUrl(target));
+        }
+        lazyEntriesByImporter.set(importer, entries);
+        return null;
+      },
+    },
+    configureServer(server: ViteDevServer) {
+      const route = `${resolvedBase}${LAZY_ENTRIES_PATH}`;
+      server.middlewares.use(route, (_request: IncomingMessage, response: ServerResponse) => {
+        const entries = new Set<string>();
+        lazyEntriesByImporter.forEach((ofImporter) =>
+          ofImporter.forEach((entry) => entries.add(entry)),
+        );
+        response.setHeader('Content-Type', 'application/json');
+        response.setHeader('Cache-Control', 'no-store');
+        response.end(JSON.stringify({ entries: [...entries].sort() }));
+      });
     },
     transformIndexHtml() {
       return [
