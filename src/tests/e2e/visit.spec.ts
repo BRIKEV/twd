@@ -1,10 +1,12 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { twd } from '../..';
+import { resetVisitState } from '../../commands/visit';
 
 describe('twd visit command', () => {
   beforeEach(() => {
     // Reset to root path before each test
     window.history.replaceState({}, '', '/');
+    resetVisitState();
   });
 
   it('should change the URL when visiting a new page', async () => {
@@ -164,6 +166,7 @@ describe('twd visit to the URL the page is already on', () => {
 
   beforeEach(() => {
     document.body.innerHTML = '';
+    resetVisitState();
   });
 
   it('goes through a throwaway route when the URL has a query string', async () => {
@@ -224,5 +227,41 @@ describe('twd visit to the URL the page is already on', () => {
     expect(Date.now() - startedAt).toBeLessThan(1500);
     expect(app.seen.map((entry) => entry.path)[1]).toBe('/orders');
     app.unmount();
+  });
+
+  // An app with no router: every test visiting '/' would otherwise pay the whole timeout.
+  it('stops waiting for an app that has never reacted', async () => {
+    window.history.replaceState({}, '', '/');
+    const app = mountApp(null);
+    await twd.visit('/');
+    await twd.visit('/');
+    const startedAt = Date.now();
+
+    await twd.visit('/');
+
+    expect(Date.now() - startedAt).toBeLessThan(400);
+    expect(app.seen.slice(-2).map((entry) => entry.path)).toEqual([
+      expect.stringMatching(/^\/__dummy_/),
+      '/',
+    ]);
+    app.unmount();
+  });
+
+  it('keeps waiting for an app that reacted once, however slow it is later', async () => {
+    window.history.replaceState({}, '', '/orders');
+    const fast = mountApp(0);
+    await twd.visit('/orders');
+    fast.unmount();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const silent = mountApp(null);
+      await twd.visit('/orders');
+      silent.unmount();
+    }
+    const slow = mountApp(60);
+
+    await twd.visit('/orders');
+
+    expect(slow.seen[1]).toEqual({ path: '/orders', screenWasGone: true });
+    slow.unmount();
   });
 });

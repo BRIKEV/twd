@@ -10,6 +10,23 @@ const SIDEBAR_ROOT_ID = 'twd-sidebar-root';
  * an unknown route would otherwise hold every such visit for ever.
  */
 const APP_REACTION_TIMEOUT = 500;
+/**
+ * An app with no router changes nothing for the throwaway route, so each of
+ * its visits to the current URL would wait the whole timeout. After this many
+ * unanswered waits, and none answered, the wait is skipped until the page
+ * reloads. One answer is enough to keep waiting for good: an app that has a
+ * router does not stop having one.
+ */
+const UNANSWERED_LIMIT = 2;
+
+let appHasReacted = false;
+let unansweredWaits = 0;
+
+/** For tests: forget what earlier visits learned about the app. */
+export const resetVisitState = (): void => {
+  appHasReacted = false;
+  unansweredWaits = 0;
+};
 
 /** Path, query string and hash of the page as it is now. */
 const currentUrl = (): string =>
@@ -22,24 +39,24 @@ const resolveUrl = (url: string): string => {
 };
 
 /**
- * Resolves once something outside the TWD sidebar changed in the DOM, or
- * after `timeout`. A router that renders in a low-priority transition can
+ * Resolves `true` once something outside the TWD sidebar changed in the DOM,
+ * or `false` after `timeout`. A router that renders in a low-priority transition can
  * take several frames to leave the current screen on a busy machine, so a
  * fixed short delay is not a wait for it.
  */
-const waitForAppReaction = (timeout: number): Promise<void> =>
+const waitForAppReaction = (timeout: number): Promise<boolean> =>
   new Promise((resolve) => {
     const sidebar = document.getElementById(SIDEBAR_ROOT_ID);
-    const finish = () => {
+    const finish = (reacted: boolean) => {
       observer.disconnect();
       clearTimeout(timer);
-      resolve();
+      resolve(reacted);
     };
     const observer = new MutationObserver((records) => {
-      if (records.some((record) => !sidebar?.contains(record.target))) finish();
+      if (records.some((record) => !sidebar?.contains(record.target))) finish(true);
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    const timer = setTimeout(finish, timeout);
+    const timer = setTimeout(() => finish(false), timeout);
   });
 
 export const visit = async (url: string, reload?: boolean): Promise<void> => {
@@ -60,7 +77,10 @@ export const visit = async (url: string, reload?: boolean): Promise<void> => {
     window.dispatchEvent(new PopStateEvent('popstate'));
     // Until the app has actually left the screen. If the second navigation
     // arrives first, the two cancel out and nothing is unmounted.
-    await waitForAppReaction(APP_REACTION_TIMEOUT);
+    if (appHasReacted || unansweredWaits < UNANSWERED_LIMIT) {
+      if (await waitForAppReaction(APP_REACTION_TIMEOUT)) appHasReacted = true;
+      else unansweredWaits += 1;
+    }
     await settle();
   }
 
