@@ -1,3 +1,14 @@
+## <small>1.15.1 (2026-12-06)</small>
+
+* docs: CI troubleshooting page with the warm-up, and a shorter CI execution page (#469) ([3084068](https://github.com/BRIKEV/twd/commit/3084068f775cbd377bb2a92058001d2a57c14c5d)), closes [#469](https://github.com/BRIKEV/twd/issues/469)
+* fix(mocking): listen for hits before the service worker finishes registering (#470) ([3cf7a58](https://github.com/BRIKEV/twd/commit/3cf7a58754aff3f0c87ee3abee996e8fc1415ecc)), closes [#470](https://github.com/BRIKEV/twd/issues/470)
+
+**A hit that happened before TWD was listening.** `waitForRequest` could time out on a request that had already been mocked and answered, when a test ran right after a page load. TWD attached its listener for the service worker's messages only after `serviceWorker.register()` resolved, and that call checks the worker script for updates, which takes a while on a busy dev server. A worker that already controls the page answers mocked requests straight away, so its "rule executed" message could arrive before anyone was listening. The app got its mocked data and the test still failed with `Rule "..." was not executed within 3000ms`.
+
+The listener is now attached before anything is awaited. It affected the first test after any page load: the first test of a run, the first one after twd-cli's warm-up reload, and every round of `--repeat`. With retries on it showed up as a test that passed on its second attempt.
+
+**Nothing else changes.** No API, option or default is different, and the service worker script is the same apart from its version number.
+
 ## <small>1.15.0 (2026-12-06)</small>
 
 * feat(vite-plugin): serve the app's lazy entries for a warm-up (#467) ([40d506a](https://github.com/BRIKEV/twd/commit/40d506af419e4d0ea8b580d50ff4f6e55ec8daec)), closes [#467](https://github.com/BRIKEV/twd/issues/467)
