@@ -1,3 +1,14 @@
+## <small>1.15.0 (2026-12-06)</small>
+
+* feat(vite-plugin): serve the app's lazy entries for a warm-up (#467) ([40d506a](https://github.com/BRIKEV/twd/commit/40d506af419e4d0ea8b580d50ff4f6e55ec8daec)), closes [#467](https://github.com/BRIKEV/twd/issues/467)
+* docs: hunting flaky tests, navigationTimeout and run timings for twd-cli (#466) ([adbc992](https://github.com/BRIKEV/twd/commit/adbc992673a15ab7474548e25d4c70afda40e4d2)), closes [#466](https://github.com/BRIKEV/twd/issues/466)
+
+**Lazy entries for a warm-up.** The `twd()` plugin now finds the app's lazy screens and serves them at `<base>__twd/lazy-entries`, as `{ "entries": ["/src/pages/orders.tsx", ...] }`. It scans each module the dev server transforms for dynamic `import()` calls and resolves them the way Vite does, aliases included, so nobody has to list them and a route added later is picked up by itself. The test files, dependencies and imports with a query are left out.
+
+This is what lets a runner load every lazy screen before a run. A dev server compiles a module the first time it is requested, so on a small CI runner the first test to visit a lazy screen can take longer than the 3 seconds it waits for its first request. `twd-cli` uses the endpoint for its `"warmup": true` option.
+
+**Nothing changes unless something asks.** The endpoint only answers when it is requested, the plugin still applies to the dev server alone, and the package's runtime dependencies are the same: `es-module-lexer` is bundled into `twd-js/vite-plugin`.
+
 ## <small>1.14.1 (2026-12-02)</small>
 
 * docs: add canonical URLs and keep redirect stubs out of the sitemap (#458) ([78a122d](https://github.com/BRIKEV/twd/commit/78a122dd8d774312fb7c0e595a43fba278caf2ec)), closes [#458](https://github.com/BRIKEV/twd/issues/458)
