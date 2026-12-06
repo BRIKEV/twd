@@ -31,6 +31,7 @@ Key features:
 - [Linting](https://twd.dev/linting): twd-lint catches missing awaits, wrong runner imports, rule.request.body and it.only before a browser run; `npx twd-lint` with no setup, or an ESLint plugin
 - [Theming](https://twd.dev/theming): Customizing the TWD sidebar
 - [CI Execution](https://twd.dev/ci-execution): twd-cli setup, the .twd/report run report (run.json, summary.md, index.html), filtering with --test and --changed-since, GitHub Actions
+- [CI Troubleshooting](https://twd.dev/ci-troubleshooting): runs that pass locally and fail in CI, the warmup option for cold dev servers with lazy routes, navigationTimeout and timeout, reproducing flaky tests with --repeat and --cpu-throttle
 - [Recording Runs](https://twd.dev/recording): Record tests to video with twd-cli, and the record action for pull requests
 - [Coverage](https://twd.dev/coverage): Code coverage reporting
 - [Contract Testing Setup](https://twd.dev/contract-testing-setup): OpenAPI validation setup, contract options, supported validations, PR reports
