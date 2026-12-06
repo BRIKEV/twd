@@ -111,6 +111,7 @@ export default defineConfig({
           { text: 'Linting', link: '/linting' },
           { text: 'Theming', link: '/theming' },
           { text: 'CI Execution', link: '/ci-execution' },
+          { text: 'CI Troubleshooting', link: '/ci-troubleshooting' },
           { text: 'Recording Runs', link: '/recording' },
           { text: 'Coverage', link: '/coverage' },
           { text: 'Contract Testing Setup', link: '/contract-testing-setup' },
