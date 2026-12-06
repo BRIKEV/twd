@@ -1,11 +1,20 @@
 ## <small>1.15.1 (2026-12-06)</small>
 
 * docs: CI troubleshooting page with the warm-up, and a shorter CI execution page (#469) ([3084068](https://github.com/BRIKEV/twd/commit/3084068f775cbd377bb2a92058001d2a57c14c5d)), closes [#469](https://github.com/BRIKEV/twd/issues/469)
+* fix(visit): unmount the screen when visiting the URL the page is already on (#472) ([3053003](https://github.com/BRIKEV/twd/commit/30530037264a378076a111963a7b8f41c509bd13)), closes [#472](https://github.com/BRIKEV/twd/issues/472)
 * fix(mocking): listen for hits before the service worker finishes registering (#470) ([3cf7a58](https://github.com/BRIKEV/twd/commit/3cf7a58754aff3f0c87ee3abee996e8fc1415ecc)), closes [#470](https://github.com/BRIKEV/twd/issues/470)
 
 **A hit that happened before TWD was listening.** `waitForRequest` could time out on a request that had already been mocked and answered, when a test ran right after a page load. TWD attached its listener for the service worker's messages only after `serviceWorker.register()` resolved, and that call checks the worker script for updates, which takes a while on a busy dev server. A worker that already controls the page answers mocked requests straight away, so its "rule executed" message could arrive before anyone was listening. The app got its mocked data and the test still failed with `Rule "..." was not executed within 3000ms`.
 
 The listener is now attached before anything is awaited. It affected the first test after any page load: the first test of a run, the first one after twd-cli's warm-up reload, and every round of `--repeat`. With retries on it showed up as a test that passed on its second attempt.
+
+**A visit to the current URL that reset nothing.** `twd.visit` to the URL the page is already on goes through a route that does not exist first, so the router unmounts the screen and the next test starts clean. It waited a fixed 10 ms there. On a busy machine a router can take longer than that to leave the screen, the two navigations cancelled out, and the screen stayed mounted with the previous test's state and never asked for its data again. The test then waited the whole timeout for a request that was never made.
+
+The visit now waits until the app has changed something in the DOM, up to 500 ms, then two frames. That adds about 33 ms to a visit to the current URL and nothing to any other visit. An app that never reacts, typically one with no router, stops being waited for after two visits, so it pays about one second per page load in total.
+
+**URLs with a query string or a hash count as the same URL now.** Only the path was compared, so `visit('/customers/1?tab=refunds')` while on that URL never got the detour. The whole URL is compared now.
+
+**Hash routers: a change in behaviour.** For the same reason, an app with hash routes (`/#/orders`) never had its screen unmounted on a visit to the current URL. Now it does, like any other app, and the throwaway route goes in the hash so the router sees it. A test that relied on state surviving such a visit will see a fresh screen instead.
 
 **Nothing else changes.** No API, option or default is different, and the service worker script is the same apart from its version number.
 
