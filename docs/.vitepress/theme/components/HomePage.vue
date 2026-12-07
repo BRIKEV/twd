@@ -127,7 +127,6 @@ const faqs = [
               <InstallCommand umami-event="home_hero_copy_install" />
             </div>
             <p class="hero-note">
-              Open source under the MIT license.
               <a href="https://try.twd.dev" class="hero-note-link" data-umami-event="home_hero_live_tour">
                 See it run: take the live tour →
               </a>
@@ -811,7 +810,6 @@ html.dark .hero-oss:hover {
 }
 
 .hero-note-link {
-  margin-left: 6px;
   font-weight: 600;
   color: var(--vp-c-brand-1);
   text-decoration: none;
