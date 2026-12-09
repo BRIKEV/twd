@@ -1,6 +1,6 @@
 ---
-title: Framework Integration
-description: Set up TWD with React, Vue, Angular, Solid, Astro, React Router, Nuxt, Create React App, HTMX, and vanilla JS
+title: Browser testing for React, Vue, Angular, Nuxt and HTMX apps
+description: Run integration tests in the real browser for React, Vue, Angular, Nuxt and HTMX apps, on Vite, Webpack or a CDN. Setup guide for each framework with TWD.
 ---
 
 # Framework Integration
