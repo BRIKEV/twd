@@ -1,6 +1,6 @@
 ---
-title: Where TWD Fits - The Testing Trophy
-description: TWD mapped onto Kent C. Dodds' Testing Trophy. TWD covers the integration layer for frontend apps, in the browser you develop in, next to static checks, unit tests and end-to-end tests.
+title: "The Testing Trophy explained: where integration tests fit"
+description: "Kent C. Dodds' Testing Trophy explained: static checks, unit, integration and end-to-end tests, and how TWD covers frontend integration tests in the browser."
 ---
 
 # Where TWD Fits: The Testing Trophy
