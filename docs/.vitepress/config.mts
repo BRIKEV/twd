@@ -17,6 +17,19 @@ const agentLoopVideoLd = JSON.stringify({
   publisher: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' }
 })
 
+// Structured data (VideoObject) for the UI mode run in the tool comparison.
+const comparisonVideoLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: 'TWD vs Cypress vs Playwright: the same 209 tests run from each UI',
+  description: 'TWD, Cypress and Playwright run the same 209 integration tests of a back-office app from their UI, side by side. TWD finishes in 1 min 03 s, Cypress in 2 min 21 s and Playwright in 2 min 57 s.',
+  thumbnailUrl: 'https://twd.dev/images/twd-vs-playwright-cypress-ui-mode-poster.jpg',
+  uploadDate: '2026-12-10T00:00:00+01:00',
+  duration: 'PT1M',
+  contentUrl: 'https://twd.dev/videos/twd-vs-playwright-cypress-ui-mode.mp4',
+  publisher: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' }
+})
+
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "TWD",
@@ -85,6 +98,9 @@ export default defineConfig({
     if (pageData.relativePath === 'ai-overview.md') {
       head.push(['script', { type: 'application/ld+json' }, agentLoopVideoLd])
     }
+    if (pageData.relativePath === 'twd-vs-playwright-cypress-vitest.md') {
+      head.push(['script', { type: 'application/ld+json' }, comparisonVideoLd])
+    }
     return head
   },
   themeConfig: {
@@ -139,6 +155,7 @@ export default defineConfig({
           { text: 'TWD Manifesto', link: '/twd-manifesto' },
           { text: 'Why Test While Developing', link: '/motivation' },
           { text: 'Where TWD Fits', link: '/testing-trophy' },
+          { text: 'TWD vs Playwright, Cypress, Vitest', link: '/twd-vs-playwright-cypress-vitest' },
         ]
       },
       {

@@ -28,6 +28,15 @@ onMounted(() => {
   requestAnimationFrame(() => { loaded.value = true })
 })
 
+// CI test step for the 209 tests of twd-backoffice-example, median of every run.
+// Source: /twd-vs-playwright-cypress-vitest (bars relative to the slowest).
+const benchRows = [
+  { tool: 'Vitest', time: '44 s', pct: 12, note: 'jsdom, 204 of 209 cases' },
+  { tool: 'TWD', time: '57 s', pct: 15, note: 'Chrome, all 209' },
+  { tool: 'Cypress', time: '4 min 49 s', pct: 78, note: 'Chrome, all 209' },
+  { tool: 'Playwright', time: '6 min 11 s', pct: 100, note: 'Chrome, all 209' },
+]
+
 const youtubeWatchUrl = 'https://www.youtube.com/watch?v=0G6xunet-HI'
 const contactUrl = 'mailto:hello@twd.dev'
 
@@ -38,7 +47,11 @@ const faqs = [
   },
   {
     q: 'How is this different from Playwright or Cypress?',
-    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI.'
+    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI. In a public benchmark with the same 209 integration tests on one app, TWD ran them in about a minute in CI and Playwright and Cypress in 5 to 6, with the same coverage. The full comparison is at twd.dev/twd-vs-playwright-cypress-vitest.'
+  },
+  {
+    q: 'Is TWD fast enough for a large suite?',
+    a: 'In the public benchmark, 209 integration tests of a back-office app run in 57 s in GitHub Actions and 51 s on a laptop, in a real Chrome. Vitest with jsdom was faster, 44 s in CI, but it never opens a browser and could not run the 5 cases that need real layout or a canvas. TWD runs the tests inside the app that is already loaded, so the app boots once instead of once per test.'
   },
   {
     q: 'How is this different from Vitest Browser Mode?',
@@ -438,6 +451,44 @@ claude plugin install twd@twd-ai</code></pre>
 
         <ul class="link-list">
           <li><a href="/recording#recording-in-ci" data-umami-event="home_review_record_docs">Set up the record job in CI</a></li>
+        </ul>
+      </section>
+
+      <!-- Benchmark -->
+      <section class="bench hp-container" aria-labelledby="bench-heading">
+        <h2 id="bench-heading" class="section-title">The same 209 tests in four tools.</h2>
+        <p class="section-sub">
+          One back-office app, every case ported one to one to TWD, Playwright, Cypress and Vitest,
+          with the API mocked and no retries. CI test step, median of every run:
+        </p>
+
+        <ul class="bench-bars" aria-label="CI test step for the 209 tests">
+          <li v-for="row in benchRows" :key="row.tool" class="bench-row" :class="{ 'is-twd': row.tool === 'TWD' }">
+            <span class="bench-tool">{{ row.tool }}</span>
+            <span class="bench-track"><span class="bench-bar" :style="{ width: row.pct + '%' }"></span></span>
+            <span class="bench-time">{{ row.time }}</span>
+            <span class="bench-note">{{ row.note }}</span>
+          </li>
+        </ul>
+
+        <div class="review-points">
+          <p>
+            <strong>A real browser in about a minute.</strong> Every case runs in Chrome against the
+            real app, and you can watch or replay any of them from the sidebar.
+          </p>
+          <p>
+            <strong>Same coverage, no extra setup.</strong> 97.9 % of lines, with coverage, role
+            queries and component and module mocking built in.
+          </p>
+          <p>
+            <strong>Every line is public.</strong> The app, the four suites and the CI workflows are
+            on GitHub, ready for anyone to review or improve.
+          </p>
+        </div>
+
+        <ul class="link-list">
+          <li><a href="/twd-vs-playwright-cypress-vitest" data-umami-event="home_bench_comparison">Read the full comparison</a></li>
+          <li><a href="https://github.com/BRIKEV/twd-backoffice-example" target="_blank" rel="noopener" data-umami-event="home_bench_repo">See the repo<span class="visually-hidden"> (opens in new tab)</span></a></li>
         </ul>
       </section>
 
@@ -1013,6 +1064,62 @@ html.dark .qs-tab.is-active {
   margin-top: 40px;
 }
 
+.bench {
+  padding-bottom: var(--hp-section-gap);
+}
+
+.bench-bars {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  max-width: 1000px;
+  display: grid;
+  gap: 14px;
+}
+
+.bench-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 110px 190px;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.9375rem;
+  color: var(--vp-c-text-2);
+}
+
+.bench-tool {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.bench-track {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--hp-surface);
+}
+
+.bench-bar {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--vp-c-text-3);
+}
+
+.bench-row.is-twd .bench-bar {
+  background: var(--vp-c-brand-1);
+}
+
+.bench-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  text-align: right;
+}
+
+.bench-row.is-twd .bench-tool,
+.bench-row.is-twd .bench-time {
+  color: var(--vp-c-brand-1);
+}
+
 .review-points {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1262,6 +1369,16 @@ details[open] .faq-marker::after {
    Responsive
    ============================================ */
 @media (max-width: 900px) {
+  .bench-row {
+    grid-template-columns: 90px minmax(0, 1fr) 96px;
+  }
+
+  .bench-note {
+    grid-column: 2 / -1;
+    margin-top: -8px;
+    font-size: 0.8125rem;
+  }
+
   .hero-grid,
   .quick-start-grid,
   .agent-grid,

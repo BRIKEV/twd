@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Where each tool sits: Vitest is fastest without a browser, Playwright and Cypress run in a real browser in minutes, TWD runs in a real browser in about a minute">
+<rect width="880" height="420" fill="#ffffff" rx="8"/>
+<text x="24" y="38" font-size="20" font-weight="600" fill="#191919">What each tool runs the tests on, and how long it takes</text>
+<text x="24" y="62" font-size="14" fill="#666666">The same 209 integration tests. CI test step, median of every run.</text>
+<rect x="60" y="80" width="760" height="100" fill="#f5f7fa" rx="6"/>
+<rect x="60" y="250" width="760" height="90" fill="#f5f7fa" rx="6"/>
+<text x="806" y="102" font-size="12" font-weight="600" fill="#666666" text-anchor="end">REAL BROWSER: layout, canvas, the app as users see it</text>
+<text x="806" y="272" font-size="12" font-weight="600" fill="#666666" text-anchor="end">JSDOM: no layout, no canvas, nothing painted</text>
+<rect x="76.0" y="72" width="152.6" height="276" fill="#257de0" fill-opacity="0.08" rx="8"/>
+<text x="152.3" y="366" font-size="12" fill="#257de0" text-anchor="middle" font-weight="600">about a minute</text>
+<circle cx="197.7" cy="140" r="8" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="209.7" y="128" font-size="15" font-weight="600" fill="#191919" text-anchor="start">TWD</text>
+<text x="209.7" y="162" font-size="13" fill="#666666" text-anchor="start">57 s · watch and replay in the sidebar</text>
+<circle cx="595.4" cy="140" r="8" fill="#8fa3b8" stroke="#ffffff" stroke-width="2"/>
+<text x="583.4" y="128" font-size="15" font-weight="600" fill="#191919" text-anchor="end">Cypress</text>
+<text x="583.4" y="162" font-size="13" fill="#666666" text-anchor="end">4 min 49 s</text>
+<circle cx="736.0" cy="140" r="8" fill="#8fa3b8" stroke="#ffffff" stroke-width="2"/>
+<text x="724.0" y="128" font-size="15" font-weight="600" fill="#191919" text-anchor="end">Playwright</text>
+<text x="724.0" y="162" font-size="13" fill="#666666" text-anchor="end">6 min 11 s</text>
+<circle cx="175.4" cy="302" r="8" fill="#8fa3b8" stroke="#ffffff" stroke-width="2"/>
+<text x="187.4" y="290" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Vitest</text>
+<text x="187.4" y="324" font-size="13" fill="#666666" text-anchor="start">44 s · 204 of 209 cases</text>
+<line x1="100.0" y1="384" x2="820.0" y2="384" stroke="#999999"/>
+<text x="100.0" y="402" font-size="12" fill="#666666" text-anchor="middle">0 min</text>
+<text x="202.9" y="402" font-size="12" fill="#666666" text-anchor="middle">1 min</text>
+<text x="305.7" y="402" font-size="12" fill="#666666" text-anchor="middle">2 min</text>
+<text x="408.6" y="402" font-size="12" fill="#666666" text-anchor="middle">3 min</text>
+<text x="511.4" y="402" font-size="12" fill="#666666" text-anchor="middle">4 min</text>
+<text x="614.3" y="402" font-size="12" fill="#666666" text-anchor="middle">5 min</text>
+<text x="717.1" y="402" font-size="12" fill="#666666" text-anchor="middle">6 min</text>
+<text x="820.0" y="402" font-size="12" fill="#666666" text-anchor="middle">7 min</text>
+</svg>
