@@ -1,6 +1,8 @@
 ---
 title: TWD vs Playwright vs Cypress vs Vitest - Integration Testing Benchmark
 description: The same 209 integration tests on one React app, ported one to one to TWD, Playwright, Cypress and Vitest with the API mocked and no retries. CI times, coverage, setup and the run from each tool's UI.
+ogImage: /twd-vs-playwright-cypress-vitest-og.png
+ogImageAlt: '209 integration tests in CI, median time of the test step: Vitest 44 s, TWD 57 s, Cypress 4 min 49 s, Playwright 6 min 11 s'
 ---
 
 # TWD vs Playwright vs Cypress vs Vitest
@@ -120,12 +122,13 @@ None of that is exotic: it is each tool's own way of doing things. It adds up ac
 
 ## Which one to use
 
-They do not compete for the same spot:
-
-- **Vitest** for logic: pure functions, reducers, hooks in isolation. When the browser itself does
-  not matter, nothing here runs faster.
 - **TWD** for covering the app case by case with its API mocked, in a real browser, while you
-  develop. See [Where TWD fits](/testing-trophy).
+  develop. Your unit tests can live there too: a test for a pure function or a reducer needs no
+  browser, but it runs fine in one, next to the rest, and TWD replaces modules with Sinon rather than
+  `vi.mock` (see [Module Mocking](/module-mocking)). One runner and one sidebar for the whole
+  frontend. See [Where TWD fits](/testing-trophy).
+- **Vitest** for code that never runs in a browser, such as Node scripts and server code, or for a
+  suite already built around `vi.mock`.
 - **Playwright or Cypress** for a small suite of critical flows end to end, against a real backend
   and across browsers, where their isolation and debugging tools are hard to beat.
 

@@ -37,7 +37,6 @@ const benchRows = [
   { tool: 'Playwright', time: '6 min 11 s', pct: 100, note: 'Chrome, all 209' },
 ]
 
-const youtubeWatchUrl = 'https://www.youtube.com/watch?v=0G6xunet-HI'
 const contactUrl = 'mailto:hello@twd.dev'
 
 const faqs = [
@@ -59,7 +58,7 @@ const faqs = [
   },
   {
     q: 'Do I have to drop my Vitest tests?',
-    a: 'No. Pure functions, reducers, formatters and hooks tested in isolation are fine in jsdom, and moving them buys you nothing. The ones worth moving are the component tests where you had to mock a hook, a context or a component from your own src/ just to get the component to render, because there the stub sits between your assertion and the behaviour you meant to check.'
+    a: 'No, but you can. A test for a pure function, a reducer or a formatter runs in TWD too, so the whole frontend can live in one runner and one sidebar. Moving one means switching to TWD\'s describe, it and expect, and replacing any vi.mock with Sinon. The ones worth moving first are the component tests where you had to mock a hook, a context or a component from your own src/ just to get the component to render, because there the stub sits between your assertion and the behaviour you meant to check.'
   },
   {
     q: 'Does this replace Testing Library?',
@@ -407,24 +406,18 @@ claude plugin install twd@twd-ai</code></pre>
               The agent writes a test, runs it headlessly against your real app with twd-cli,
               reads the failure, fixes it and re-runs until green. Results come back as
               structured text, not screenshots, so the loop stays cheap in tokens, and nobody
-              has to keep a browser tab open. Want to watch it anyway? Add twd-relay and it runs
-              in your own tab.
+              has to keep a browser tab open. The same command runs the suite in CI.
             </p>
             <ul class="link-list">
-              <li>
-                <a :href="youtubeWatchUrl" target="_blank" rel="noopener" data-umami-event="home_agent_youtube">
-                  Watch the narrated walkthrough on YouTube<span class="visually-hidden"> (opens in new tab)</span>
-                </a>
-              </li>
               <li><a href="/ai-overview">Get started with AI agents</a></li>
-              <li><a href="/twd-relay">Watch your agent live with twd-relay</a></li>
+              <li><a href="/ci-execution">Run the suite headlessly with twd-cli</a></li>
             </ul>
           </div>
           <div class="agent-visual">
             <DeferredVideo
-              src="/videos/twd-agent-loop.mp4"
-              poster="/images/twd-agent-loop-poster.jpg"
-              label="An AI agent writes a TWD test, runs it in a real browser, reads the failure, fixes it, and re-runs until all tests pass"
+              src="/videos/twd-concept-agent.mp4"
+              poster="/images/twd-concept-agent-poster.jpg"
+              label="An AI agent writes a test for an empty card number and runs it headless with twd-cli. The test fails with expected and received values, the agent fixes the test, reruns, and both tests pass. twd-relay is shown at the end as the opt-in way to watch runs in your own tab."
               name="AI loop animation"
             />
           </div>

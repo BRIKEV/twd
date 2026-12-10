@@ -54,22 +54,15 @@ export default defineConfig({
 
     // Open Graph Tags
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
-    ['meta', { property: 'og:description', content: 'Component and flow tests that run in the browser you develop in, against your real app. Write them yourself or let your AI agent write, run and fix them, and every pull request can get a video per test.' }],
-    // og:url is emitted per page in transformHead, next to the canonical link
+    // og:url, og:title, og:description and og:image (and their twitter: twins)
+    // are emitted per page in transformHead, see ./seo
     ['meta', { property: 'og:site_name', content: 'TWD' }],
-    ['meta', { property: 'og:image', content: 'https://twd.dev/twd-og.png' }],
     ['meta', { property: 'og:image:type', content: 'image/png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'TWD: frontend tests that run in the browser you develop in, with the TWD sidebar running tests next to the app' }],
 
     // Twitter Card Tags
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
-    ['meta', { name: 'twitter:description', content: 'Frontend tests that run in the browser you develop in. Write them yourself or let your AI agent do it, and every pull request can get a video per test.' }],
-    ['meta', { name: 'twitter:image', content: 'https://twd.dev/twd-og.png' }],
-    ['meta', { name: 'twitter:image:alt', content: 'TWD: frontend tests that run in the browser you develop in, with the TWD sidebar running tests next to the app' }],
 
     // Additional Meta Tags (TWD brand: darker teal for light theme)
     ['meta', { name: 'theme-color', content: '#123956' }],
