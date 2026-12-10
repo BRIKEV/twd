@@ -111,6 +111,17 @@ const faqs = [
       <section class="hero hp-container">
         <div class="hero-grid">
           <div class="hero-content">
+            <a
+              href="https://github.com/BRIKEV/twd"
+              target="_blank"
+              rel="noopener"
+              class="hero-oss"
+              data-umami-event="home_hero_open_source"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              <span>Open source, MIT license</span>
+              <span class="visually-hidden">(opens in new tab)</span>
+            </a>
             <h1 class="hero-headline">
               <span class="hero-line hero-line--1">Frontend tests that</span>
               <span class="hero-line hero-line--2">run in the browser</span>
@@ -129,7 +140,6 @@ const faqs = [
               <InstallCommand umami-event="home_hero_copy_install" />
             </div>
             <p class="hero-note">
-              Open source under the MIT license.
               <a href="https://try.twd.dev" class="hero-note-link" data-umami-event="home_hero_live_tour">
                 See it run: take the live tour →
               </a>
@@ -591,15 +601,17 @@ claude plugin install twd@twd-ai</code></pre>
 /* ============================================
    Entrance animation (hero only, one moment)
    ============================================ */
+.hero-oss,
 .hero-line,
 .hero-sub,
 .hero-actions,
 .hero-note {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.6s ease, transform 0.6s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
+.home-page.is-loaded .hero-oss,
 .home-page.is-loaded .hero-line,
 .home-page.is-loaded .hero-sub,
 .home-page.is-loaded .hero-actions,
@@ -608,6 +620,7 @@ claude plugin install twd@twd-ai</code></pre>
   transform: translateY(0);
 }
 
+.hero-oss { transition-delay: 0s; }
 .hero-line--1 { transition-delay: 0.04s; }
 .hero-line--2 { transition-delay: 0.1s; }
 .hero-line--3 { transition-delay: 0.16s; }
@@ -616,6 +629,7 @@ claude plugin install twd@twd-ai</code></pre>
 .hero-note { transition-delay: 0.44s; }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-oss,
   .hero-line,
   .hero-sub,
   .hero-actions,
@@ -779,6 +793,38 @@ claude plugin install twd@twd-ai</code></pre>
   align-items: center;
 }
 
+.hero-oss {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 18px;
+  padding: 5px 12px 5px 10px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--hp-border);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.hero-oss:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* brand-1 on brand-soft is short of AA on the dark surface; brand-2 clears it. */
+html.dark .hero-oss {
+  color: var(--vp-c-brand-2);
+}
+
+html.dark .hero-oss:hover {
+  border-color: var(--vp-c-brand-2);
+}
+
 .hero-headline {
   font-size: 3rem;
   line-height: 1.05;
@@ -815,7 +861,6 @@ claude plugin install twd@twd-ai</code></pre>
 }
 
 .hero-note-link {
-  margin-left: 6px;
   font-weight: 600;
   color: var(--vp-c-brand-1);
   text-decoration: none;
