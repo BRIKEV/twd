@@ -45,6 +45,8 @@ TWD doesn't replace the rest of the trophy:
 
 Keep a few end-to-end tests for the critical paths, use unit tests for logic that is easier to check on its own, and let integration tests carry most of the weight.
 
+To see how the layers compare on one app, the [TWD vs Playwright, Cypress and Vitest benchmark](/twd-vs-playwright-cypress-vitest) runs the same 209 integration tests in all four.
+
 ## A map, not a ritual
 
 TWD doesn't ask you to pick a layer before you write a test. As [Why Test While Developing](/motivation) puts it, you automate the check you were already doing by hand. The trophy shows where those checks usually end up: most of them in the middle.

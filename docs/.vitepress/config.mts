@@ -17,6 +17,19 @@ const agentLoopVideoLd = JSON.stringify({
   publisher: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' }
 })
 
+// Structured data (VideoObject) for the UI mode run in the tool comparison.
+const comparisonVideoLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: 'TWD vs Cypress vs Playwright: the same 209 tests run from each UI',
+  description: 'TWD, Cypress and Playwright run the same 209 integration tests of a back-office app from their UI, side by side. TWD finishes in 1 min 03 s, Cypress in 2 min 21 s and Playwright in 2 min 57 s.',
+  thumbnailUrl: 'https://twd.dev/images/twd-vs-playwright-cypress-ui-mode-poster.jpg',
+  uploadDate: '2026-12-10T00:00:00+01:00',
+  duration: 'PT1M',
+  contentUrl: 'https://twd.dev/videos/twd-vs-playwright-cypress-ui-mode.mp4',
+  publisher: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' }
+})
+
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "TWD",
@@ -41,22 +54,15 @@ export default defineConfig({
 
     // Open Graph Tags
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
-    ['meta', { property: 'og:description', content: 'Component and flow tests that run in the browser you develop in, against your real app. Write them yourself or let your AI agent write, run and fix them, and every pull request can get a video per test.' }],
-    // og:url is emitted per page in transformHead, next to the canonical link
+    // og:url, og:title, og:description and og:image (and their twitter: twins)
+    // are emitted per page in transformHead, see ./seo
     ['meta', { property: 'og:site_name', content: 'TWD' }],
-    ['meta', { property: 'og:image', content: 'https://twd.dev/twd-og.png' }],
     ['meta', { property: 'og:image:type', content: 'image/png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'TWD: frontend tests that run in the browser you develop in, with the TWD sidebar running tests next to the app' }],
 
     // Twitter Card Tags
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'TWD — Frontend tests that run in the browser you develop in' }],
-    ['meta', { name: 'twitter:description', content: 'Frontend tests that run in the browser you develop in. Write them yourself or let your AI agent do it, and every pull request can get a video per test.' }],
-    ['meta', { name: 'twitter:image', content: 'https://twd.dev/twd-og.png' }],
-    ['meta', { name: 'twitter:image:alt', content: 'TWD: frontend tests that run in the browser you develop in, with the TWD sidebar running tests next to the app' }],
 
     // Additional Meta Tags (TWD brand: darker teal for light theme)
     ['meta', { name: 'theme-color', content: '#123956' }],
@@ -84,6 +90,9 @@ export default defineConfig({
     const head: HeadConfig[] = seoHead(pageData)
     if (pageData.relativePath === 'ai-overview.md') {
       head.push(['script', { type: 'application/ld+json' }, agentLoopVideoLd])
+    }
+    if (pageData.relativePath === 'twd-vs-playwright-cypress-vitest.md') {
+      head.push(['script', { type: 'application/ld+json' }, comparisonVideoLd])
     }
     return head
   },
@@ -139,6 +148,7 @@ export default defineConfig({
           { text: 'TWD Manifesto', link: '/twd-manifesto' },
           { text: 'Why Test While Developing', link: '/motivation' },
           { text: 'Where TWD Fits', link: '/testing-trophy' },
+          { text: 'TWD vs Playwright, Cypress, Vitest', link: '/twd-vs-playwright-cypress-vitest' },
         ]
       },
       {
