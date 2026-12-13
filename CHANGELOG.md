@@ -1,3 +1,11 @@
+## <small>1.16.1 (2026-12-13)</small>
+
+* fix: expose within and attribute queries on window.TWD (#489) ([2bfafbb](https://github.com/BRIKEV/twd/commit/2bfafbb7ac8a7029bf1aed35cf15536ca1e4c3bf)), closes [#489](https://github.com/BRIKEV/twd/issues/489)
+
+**The new queries on `window.TWD`.** 1.16.0 added `within`, `queryByAttribute`, `queryAllByAttribute` and `logRoles` to the `twd-js` package, but not to the global build in `dist/twd.global.js`, so a page loading TWD with a classic `<script>` tag could not use them. They are on `window.TWD` now, together with `configureScreenDom`, which was missing there from before.
+
+**Nothing else changes.** The ESM entries and the service worker script are the same apart from the version number. The global build grows by about 320 bytes gzipped.
+
 ## <small>1.16.0 (2026-12-13)</small>
 
 * feat: export within and attribute queries from twd-js (#487) ([cdd3e5b](https://github.com/BRIKEV/twd/commit/cdd3e5bae1edcf4d0d3c2890e5fe43f5f6c0ea00)), closes [#487](https://github.com/BRIKEV/twd/issues/487)
