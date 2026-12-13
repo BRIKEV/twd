@@ -45,7 +45,7 @@ TWD doesn't replace the rest of the trophy:
 
 Keep a few end-to-end tests for the critical paths, use unit tests for logic that is easier to check on its own, and let integration tests carry most of the weight.
 
-To see how the layers compare on one app, the [TWD vs Playwright, Cypress and Vitest benchmark](/twd-vs-playwright-cypress-vitest) runs the same 209 integration tests in all four.
+To see how the layers compare on one app, the [TWD vs Playwright, Cypress and Vitest benchmark](/twd-vs-playwright-cypress-vitest) runs the same 209 integration tests in all of them, Vitest Browser Mode included.
 
 ## A map, not a ritual
 
