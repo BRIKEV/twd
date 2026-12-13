@@ -54,7 +54,10 @@ twd-js/bundled   → Framework-agnostic Preact bundle
 twd-js/runner-ci → CI execution
 twd-js/vite-plugin → Vite plugin
 twd-js/ui        → UI components (includes MockedComponent)
+dist/twd.global.js → IIFE build exposing window.TWD (entry: src/browser-global.ts)
 ```
+
+When adding a public export to `src/index.ts`, also export it from `src/browser-global.ts` so `window.TWD` gets it. `src/tests/global/browser-global.spec.ts` fails otherwise; add a name to its `NOT_IN_GLOBAL` list only when it makes no sense without React (like `TWDSidebar`).
 
 ## Key Concepts
 
