@@ -59,6 +59,10 @@ describe('domMessage', () => {
     expect(domMessage('screen', 'prettyDOM', [])).toBe('debug: prettyDOM called');
   });
 
+  it('should return debug message for logRoles', () => {
+    expect(domMessage('dom', 'logRoles', [])).toBe('debug: logRoles called');
+  });
+
   it('should return debug message for logDOM', () => {
     expect(domMessage('screen', 'logDOM', [])).toBe('debug: logDOM called');
   });

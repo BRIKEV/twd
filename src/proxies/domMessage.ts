@@ -15,7 +15,7 @@ export function domMessage(prefix: string, prop: PropertyKey, args: any[]): stri
   }
 
   // prettyDOM / logDOM utilities
-  if (fn === 'prettyDOM' || fn === 'logDOM') {
+  if (fn === 'prettyDOM' || fn === 'logDOM' || fn === 'logRoles') {
     return `debug: ${fn} called`;
   }
 
