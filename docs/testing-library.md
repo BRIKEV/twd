@@ -38,7 +38,7 @@ TWD provides two screen query APIs that give you access to all query methods fro
 ### Import
 
 ```ts
-import { screenDom, screenDomGlobal } from "twd-js";
+import { screenDom, screenDomGlobal, within } from "twd-js";
 ```
 
 ## screenDom (Scoped Queries)
@@ -122,6 +122,21 @@ const modalTitle = await screenDomGlobal.findByText('Are you sure?');
 const button = await screenDomGlobal.findByRole('button'); // Could match sidebar buttons!
 const text = await screenDomGlobal.findByText('Submit'); // Could match sidebar text!
 ```
+
+### Scoping queries with `within`
+
+`within(element)` runs any Testing Library query inside a single element. Use it when the same text or role appears more than once on the page, for example a "Save" button in both the page and a dialog:
+
+```ts
+import { screenDomGlobal, userEvent, within, twd } from "twd-js";
+
+const drawer = await screenDomGlobal.findByRole("dialog", { name: "New task" });
+const save = await within(drawer).findByRole("button", { name: "Save" });
+await userEvent.click(save);
+twd.should(await within(drawer).findByText("Saved"), "be.visible");
+```
+
+Import `within` from `twd-js`, not from `@testing-library/dom`. The TWD export logs every query in the sidebar and uses the same configuration as `screenDom` (for example a custom `testIdAttribute`). Importing `@testing-library/dom` directly only works when your package manager happens to hoist it, and may load a second copy that ignores `configureScreenDom`.
 
 ### Query Methods
 
@@ -419,6 +434,41 @@ const page = await screenDom.findByRole("button", { name: "2" });
 const page = await screenDom.findByRole("button", { name: "2", current: "page" });
 ```
 
+### Apps without good accessibility
+
+In apps with missing roles and labels, `findByRole` often has nothing to match. Before falling back to CSS, go down this list:
+
+1. **Role with an accessible name**, even if only some elements have one. Narrow the rest with `within`.
+2. **Test ids with the attribute the app already uses.** If the app has `data-qa` or `data-cy` instead of `data-testid`, point the queries at it once in your setup:
+   ```ts
+   import { configureScreenDom } from "twd-js";
+
+   configureScreenDom({ testIdAttribute: "data-qa" });
+   const total = await screenDom.findByTestId("order-total");
+   ```
+3. **Scope with `within`, then query by text.** Find the closest container you can reach, such as a dialog, a region or a test id, and look inside it:
+   ```ts
+   const footer = await screenDom.findByTestId("drawer-footer");
+   await userEvent.click(await within(footer).findByText("Save"));
+   ```
+4. **Any other attribute** with `queryByAttribute` / `queryAllByAttribute`, for example `formcontrolname` in Angular or `name` in plain forms. They take the attribute, a container and the value:
+   ```ts
+   import { queryByAttribute, queryAllByAttribute } from "twd-js";
+
+   const drawer = await screenDomGlobal.findByRole("dialog", { name: "New task" });
+   const email = queryByAttribute("formcontrolname", drawer, "email");
+   const fields = queryAllByAttribute("formcontrolname", drawer, /.+/);
+   ```
+   They are synchronous, so call them after the container is on screen, or inside `twd.waitFor` if the element appears later.
+
+To see which roles and accessible names an element really exposes, print them with `logRoles`. The output goes to the browser console:
+
+```ts
+import { logRoles } from "twd-js";
+
+logRoles(await screenDomGlobal.findByRole("dialog"));
+```
+
 ### When `twd.get()` is the right call
 
 Only when no Testing Library query reaches the element: a third-party widget that renders bare `<div>`s or a `<canvas>`, or markup you don't own and can't add a role, label or `data-testid` to. If you are reaching for `twd.get()` on your own components, that usually means they are missing an accessible name, which is worth fixing in the component.
@@ -470,6 +520,7 @@ twd.should(input, "be.visible");
 All Testing Library queries and user events are automatically logged in the TWD sidebar, making it easy to see what your tests are doing:
 
 - Query operations show as `query: findByRole("button")`
+- Scoped queries also show `helper: within(<div>) called`
 - User events show as `Event fired: Clicked element`
 - All operations are visible in the test sidebar
 
