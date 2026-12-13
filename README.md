@@ -88,7 +88,7 @@ describe('App', () => {
 
 Run `npm run dev` and open the app. The sidebar appears next to it; press play on any test and watch it run against the page you are building.
 
-Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite, Webpack or a CDN. TWD code is guarded by `import.meta.env.DEV`, so nothing reaches your production bundle.
+Works with React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS, on Vite, Webpack or a CDN. TWD code is guarded by `import.meta.env.DEV`, so nothing reaches your production bundle.
 
 → **[Full setup guide](https://twd.dev/getting-started)** · **[Framework integration](https://twd.dev/frameworks)**
 
