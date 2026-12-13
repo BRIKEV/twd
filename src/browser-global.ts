@@ -3,5 +3,16 @@
 // One file covers what twd-js/bundled, twd-js and twd-js/runner cover as ESM,
 // and sharing one module graph keeps the runner and the sidebar on the same state.
 export { initTWD } from './bundled';
-export { twd, userEvent, screenDom, screenDomGlobal, expect } from './index';
+export {
+  twd,
+  userEvent,
+  screenDom,
+  screenDomGlobal,
+  configureScreenDom,
+  within,
+  queryByAttribute,
+  queryAllByAttribute,
+  logRoles,
+  expect,
+} from './index';
 export { describe, it, beforeEach, afterEach } from './runner';
