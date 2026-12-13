@@ -31,10 +31,11 @@ onMounted(() => {
 // CI test step for the 209 tests of twd-backoffice-example, median of every run.
 // Source: /twd-vs-playwright-cypress-vitest (bars relative to the slowest).
 const benchRows = [
-  { tool: 'Vitest', time: '44 s', pct: 12, note: 'jsdom, 204 of 209 cases' },
-  { tool: 'TWD', time: '57 s', pct: 15, note: 'Chrome, all 209' },
-  { tool: 'Cypress', time: '4 min 49 s', pct: 78, note: 'Chrome, all 209' },
-  { tool: 'Playwright', time: '6 min 11 s', pct: 100, note: 'Chrome, all 209' },
+  { tool: 'Vitest', time: '36 s', pct: 9, note: 'jsdom, 204 of 209 cases' },
+  { tool: 'Vitest Browser Mode', time: '50 s', pct: 12, note: 'Chromium, all 209' },
+  { tool: 'TWD', time: '57 s', pct: 14, note: 'Chrome, all 209' },
+  { tool: 'Cypress', time: '4 min 47 s', pct: 70, note: 'Chrome, all 209' },
+  { tool: 'Playwright', time: '6 min 48 s', pct: 100, note: 'Chrome, all 209' },
 ]
 
 const contactUrl = 'mailto:hello@twd.dev'
@@ -46,15 +47,15 @@ const faqs = [
   },
   {
     q: 'How is this different from Playwright or Cypress?',
-    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI. In a public benchmark with the same 209 integration tests on one app, TWD ran them in about a minute in CI and Playwright and Cypress in 5 to 6, with the same coverage. The full comparison is at twd.dev/twd-vs-playwright-cypress-vitest.'
+    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI. In a public benchmark with the same 209 integration tests on one app, TWD ran them in about a minute in CI and Playwright and Cypress in 5 to 7, with the same coverage. The full comparison is at twd.dev/twd-vs-playwright-cypress-vitest.'
   },
   {
     q: 'Is TWD fast enough for a large suite?',
-    a: 'In the public benchmark, 209 integration tests of a back-office app run in 57 s in GitHub Actions and 51 s on a laptop, in a real Chrome. Vitest with jsdom was faster, 44 s in CI, but it never opens a browser and could not run the 5 cases that need real layout or a canvas. TWD runs the tests inside the app that is already loaded, so the app boots once instead of once per test.'
+    a: 'In the public benchmark, 209 integration tests of a back-office app run in 57 s in GitHub Actions and 51 s on a laptop, in a real Chrome. Vitest with jsdom was faster, 36 s in CI, but it never opens a browser and could not run the 5 cases that need real layout or a canvas. TWD runs the tests inside the app that is already loaded, so the app boots once instead of once per test.'
   },
   {
     q: 'How is this different from Vitest Browser Mode?',
-    a: 'Vitest Browser Mode mounts your component in a purpose-built harness page. TWD runs inside your actual dev server, so both styles are available: drive the whole app through its real routes, or call Testing Library render() to mount a single component. Either way the providers, router and network around it are the real ones, and both run in the same session under one coverage report.'
+    a: 'Vitest Browser Mode mounts your component in a purpose-built harness page. TWD runs inside your actual dev server, so both styles are available: drive the whole app through its real routes, or call Testing Library render() to mount a single component. Either way the providers, router and network around it are the real ones, and both run in the same session under one coverage report. In the public benchmark, Browser Mode ran the same 209 tests in 50 s in CI, next to TWD\'s 57 s.'
   },
   {
     q: 'Do I have to drop my Vitest tests?',
@@ -459,10 +460,10 @@ claude plugin install twd@twd-ai</code></pre>
 
       <!-- Benchmark -->
       <section class="bench hp-container" aria-labelledby="bench-heading">
-        <h2 id="bench-heading" class="section-title">The same 209 tests in four tools.</h2>
+        <h2 id="bench-heading" class="section-title">The same 209 tests in five suites.</h2>
         <p class="section-sub">
-          One back-office app, every case ported one to one to TWD, Playwright, Cypress and Vitest,
-          with the API mocked and no retries. CI test step, median of every run:
+          One back-office app, every case ported one to one to TWD, Playwright, Cypress, Vitest and
+          Vitest Browser Mode, with the API mocked and no retries. CI test step, median of every run:
         </p>
 
         <ul class="bench-bars" aria-label="CI test step for the 209 tests">
@@ -484,7 +485,7 @@ claude plugin install twd@twd-ai</code></pre>
             queries and component and module mocking built in.
           </p>
           <p>
-            <strong>Every line is public.</strong> The app, the four suites and the CI workflows are
+            <strong>Every line is public.</strong> The app, the five suites and the CI workflows are
             on GitHub, ready for anyone to review or improve.
           </p>
         </div>
@@ -1117,7 +1118,7 @@ html.dark .qs-tab.is-active {
 
 .bench-row {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) 110px 190px;
+  grid-template-columns: 170px minmax(0, 1fr) 110px 190px;
   align-items: center;
   gap: 16px;
   font-size: 0.9375rem;
@@ -1408,7 +1409,7 @@ details[open] .faq-marker::after {
    ============================================ */
 @media (max-width: 900px) {
   .bench-row {
-    grid-template-columns: 90px minmax(0, 1fr) 96px;
+    grid-template-columns: 120px minmax(0, 1fr) 96px;
   }
 
   .bench-note {
