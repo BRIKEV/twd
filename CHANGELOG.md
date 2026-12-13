@@ -1,3 +1,30 @@
+## <small>1.16.0 (2026-12-13)</small>
+
+* feat: export within and attribute queries from twd-js (#487) ([cdd3e5b](https://github.com/BRIKEV/twd/commit/cdd3e5bae1edcf4d0d3c2890e5fe43f5f6c0ea00)), closes [#487](https://github.com/BRIKEV/twd/issues/487)
+* docs: remove Astro from site description, keywords and README (#486) ([91b643e](https://github.com/BRIKEV/twd/commit/91b643e0312b356d1a4164ecc14c760358acac99)), closes [#486](https://github.com/BRIKEV/twd/issues/486)
+* docs: list the tool comparison page in llms.txt (#484) ([607a9f2](https://github.com/BRIKEV/twd/commit/607a9f2aa472d97080accc8ea05731521450997b)), closes [#484](https://github.com/BRIKEV/twd/issues/484)
+* docs: TWD vs Playwright, Cypress and Vitest comparison page (#483) ([a8f1115](https://github.com/BRIKEV/twd/commit/a8f111533f14b106bb5b309d09917773e6694bb0)), closes [#483](https://github.com/BRIKEV/twd/issues/483)
+* docs: clearer search title and description for the testing trophy page (#482) ([5a7e148](https://github.com/BRIKEV/twd/commit/5a7e1480842b9cea2d46c7cc424dc5c0824af5db)), closes [#482](https://github.com/BRIKEV/twd/issues/482)
+* docs: clearer search title and description for the frameworks page (#481) ([b302d48](https://github.com/BRIKEV/twd/commit/b302d4830c2980500cf742f11e9be5219edeca6d)), closes [#481](https://github.com/BRIKEV/twd/issues/481)
+* Show an open source MIT badge in the landing hero (#480) ([8f179eb](https://github.com/BRIKEV/twd/commit/8f179ebb7dc7c9841aafb57a9757fe87c3b40e88)), closes [#480](https://github.com/BRIKEV/twd/issues/480)
+* chore(deps-dev): bump prettier from 3.10.1 to 3.10.2 (#478) ([dfaf980](https://github.com/BRIKEV/twd/commit/dfaf980d8c82bc903aea179124d78797ca03779c)), closes [#478](https://github.com/BRIKEV/twd/issues/478)
+* chore(deps-dev): bump @vitejs/plugin-react from 6.3.0 to 6.3.1 (#477) ([01a89fd](https://github.com/BRIKEV/twd/commit/01a89fd064bf203a38527269b7152ac5f78ddbc5)), closes [#477](https://github.com/BRIKEV/twd/issues/477)
+* chore(deps-dev): bump @types/react from 19.3.0 to 19.3.3 (#476) ([78377a7](https://github.com/BRIKEV/twd/commit/78377a744189bc73515dfcaccb85238dc61a646a)), closes [#476](https://github.com/BRIKEV/twd/issues/476)
+* chore(deps-dev): bump vite from 8.3.8 to 8.4.1 (#474) ([ee8f5e0](https://github.com/BRIKEV/twd/commit/ee8f5e054d7d457d510cf372bce8761664d9a6e3)), closes [#474](https://github.com/BRIKEV/twd/issues/474)
+
+**Scoped queries without importing Testing Library.** `twd-js` now exports `within`, so a test can find a dialog or a drawer and query inside it without importing `@testing-library/dom` itself. That import only worked when the package manager happened to hoist the package, and since `twd-js` bundles its own copy it always ran on a different one, so settings applied with `configureScreenDom`, such as a custom `testIdAttribute`, never reached it. The exported `within` uses TWD's copy, and every query made through it shows up in the sidebar log like the `screenDom` ones.
+
+```ts
+import { screenDomGlobal, userEvent, within } from 'twd-js';
+
+const drawer = await screenDomGlobal.findByRole('dialog', { name: 'New task' });
+await userEvent.click(await within(drawer).findByRole('button', { name: 'Save' }));
+```
+
+**Selectors for apps with poor accessibility.** `queryByAttribute` and `queryAllByAttribute` find elements by any attribute the app already has, such as `formcontrolname` in Angular, `name` or a custom `data-qa`, inside a container. `logRoles(element)` prints the roles and accessible names an element exposes, to see what `findByRole` can reach before choosing a selector. The [Testing Library page](https://twd.dev/testing-library#apps-without-good-accessibility) now lists the order of selectors to try when roles and labels are missing.
+
+**Nothing else changes.** No existing API, option or default is different, and no dependency is added: all four come from `@testing-library/dom`, which `twd-js` already ships.
+
 ## <small>1.15.1 (2026-12-06)</small>
 
 * docs: CI troubleshooting page with the warm-up, and a shorter CI execution page (#469) ([3084068](https://github.com/BRIKEV/twd/commit/3084068f775cbd377bb2a92058001d2a57c14c5d)), closes [#469](https://github.com/BRIKEV/twd/issues/469)
