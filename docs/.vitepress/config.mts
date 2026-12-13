@@ -33,7 +33,7 @@ const comparisonVideoLd = JSON.stringify({
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "TWD",
-  description: "In-browser frontend testing for React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS. Runs in your real browser via Vite, Webpack, or a CDN.",
+  description: "In-browser frontend testing for React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS. Runs in your real browser via Vite, Webpack, or a CDN.",
   base: '/',
   cleanUrls: true,
   sitemap: {
@@ -50,7 +50,7 @@ export default defineConfig({
     ['link', { rel: 'manifest', href: '/site.webmanifest' }],
     
     // SEO Meta Tags
-    ['meta', { name: 'keywords', content: 'testing, deterministic, twd-cli, headless-testing, claude-code, ai-coding-agent, agent-skills, pr-recording, test-recording, browser-validation, ai-testing, ai-agent, react, vue, angular, solidjs, astro, nuxt, react-router, htmx, vanilla-js, javascript, typescript, twd, test-while-developing, browser-testing, mock-service-worker, vite, webpack, cdn, esm, contract-testing, openapi, code-coverage, component-testing, unit-testing, jsdom, testing-library, browser-component-tests' }],
+    ['meta', { name: 'keywords', content: 'testing, deterministic, twd-cli, headless-testing, claude-code, ai-coding-agent, agent-skills, pr-recording, test-recording, browser-validation, ai-testing, ai-agent, react, vue, angular, solidjs, nuxt, react-router, htmx, vanilla-js, javascript, typescript, twd, test-while-developing, browser-testing, mock-service-worker, vite, webpack, cdn, esm, contract-testing, openapi, code-coverage, component-testing, unit-testing, jsdom, testing-library, browser-component-tests' }],
 
     // Open Graph Tags
     ['meta', { property: 'og:type', content: 'website' }],
@@ -78,7 +78,7 @@ export default defineConfig({
       name: 'TWD (Test While Developing)',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Web',
-      description: 'In-browser frontend testing for React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS. Runs in your real browser via Vite, Webpack, or a CDN.',
+      description: 'In-browser frontend testing for React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS. Runs in your real browser via Vite, Webpack, or a CDN.',
       url: 'https://twd.dev/',
       author: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' },
       license: 'https://opensource.org/licenses/MIT',
