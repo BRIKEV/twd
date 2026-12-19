@@ -122,6 +122,7 @@ export default defineConfig({
           { text: 'CI Execution', link: '/ci-execution' },
           { text: 'CI Troubleshooting', link: '/ci-troubleshooting' },
           { text: 'Recording Runs', link: '/recording' },
+          { text: 'Memory Report', link: '/memory' },
           { text: 'Coverage', link: '/coverage' },
           { text: 'Contract Testing Setup', link: '/contract-testing-setup' },
           { text: 'Framework Integration', link: '/frameworks' },
