@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       # coverage-v8 peers on the exact vitest version, so they must move together
       vitest:
