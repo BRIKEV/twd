@@ -569,6 +569,20 @@ describe('twd runner hook failures', () => {
     expect(mockEvents.onPass).toHaveBeenCalledTimes(1);
     expect(mockEvents.onFail).not.toHaveBeenCalled();
   });
+});
+
+describe('it.each', () => {
+  const events = () => ({
+    onStart: vi.fn(),
+    onPass: vi.fn(),
+    onFail: vi.fn(),
+    onSkip: vi.fn(),
+  });
+
+  beforeEach(() => {
+    twd.clearTests();
+    vi.clearAllMocks();
+  });
 
   it('it.each registers one test per array row and spreads arguments', async () => {
     const seen: Array<[number, string]> = [];
