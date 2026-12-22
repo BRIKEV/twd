@@ -1,0 +1,19 @@
+# Files that run in CI, in the hooks or in the release, or that set the rules for
+# contributions. A change here needs a review from a code owner.
+# Library code (src/, docs/, examples/) only needs the normal review.
+
+/.github/                 @kevinccbsg
+/.husky/                  @kevinccbsg
+/.claude/                 @kevinccbsg
+/scripts/                 @kevinccbsg
+/AGENTS.md                @kevinccbsg
+/CLAUDE.md                @kevinccbsg
+/CONTRIBUTING.md          @kevinccbsg
+/eslint.config.js         @kevinccbsg
+/.prettierrc.json         @kevinccbsg
+/tsconfig.json            @kevinccbsg
+/vite*.config.*           @kevinccbsg
+
+# No leading slash: these also match the example apps.
+package.json              @kevinccbsg
+package-lock.json         @kevinccbsg
