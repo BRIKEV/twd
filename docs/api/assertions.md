@@ -641,6 +641,34 @@ await twd.url().should("not.contain.url", "/admin");
 await twd.url().should("not.contain.url", "error");
 ```
 
+### have.pathname
+
+Verifies that the pathname of the current URL is exactly the given value. The origin, the query string and the hash are ignored.
+
+#### Syntax
+
+```ts
+await twd.url().should("have.pathname", pathname: string, retries?: number): Promise<string>
+```
+
+#### Examples
+
+```ts
+await twd.visit("/contacts?page=2#list");
+await twd.url().should("have.pathname", "/contacts");
+
+// After navigation
+const contactLink = await twd.get("a[href='/contacts']");
+await userEvent.click(contactLink.el);
+await twd.url().should("have.pathname", "/contacts");
+```
+
+#### Negation
+
+```ts
+await twd.url().should("not.have.pathname", "/contact");
+```
+
 ---
 
 ## Assertion Chaining

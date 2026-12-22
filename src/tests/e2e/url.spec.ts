@@ -80,6 +80,38 @@ describe('twd url command', () => {
     );
   });
 
+  it('should assert the pathname', async () => {
+    const result = await twd.url().should('have.pathname', '/home');
+    expect(result).toBe('Assertion passed: Pathname is /home');
+  });
+
+  it('should fail pathname assertion with a different pathname', async () => {
+    await expect(twd.url().should('have.pathname', '/contact', 1)).rejects.toThrow(
+      'Assertion failed: Expected pathname to be /contact, but got /home',
+    );
+  });
+
+  it('should handle negated pathname assertion', async () => {
+    const result = await twd.url().should('not.have.pathname', '/contact');
+    expect(result).toContain('Assertion passed');
+  });
+
+  it('should compare only the pathname, ignoring origin, query string and hash', async () => {
+    window.location.href = 'http://localhost:4000/contacts?page=2#list';
+    window.location.pathname = '/contacts';
+    window.location.search = '?page=2';
+    window.location.hash = '#list';
+    await expect(twd.url().should('have.pathname', '/contacts')).resolves.toContain(
+      'Assertion passed',
+    );
+    await expect(twd.url().should('not.have.pathname', '/contact')).resolves.toContain(
+      'Assertion passed',
+    );
+    await expect(twd.url().should('have.pathname', '/contacts?page=2', 1)).rejects.toThrow(
+      'Expected pathname to be /contacts?page=2, but got /contacts',
+    );
+  });
+
   it('should fail invalid assertion name', async () => {
     const urlCmd = twd.url();
     // @ts-expect-error -- intentionally passing invalid assertion name to test error handling
