@@ -14,7 +14,7 @@ Take a GitHub issue from requirement to a small, easy to review pull request.
 
 `CONTRIBUTING.md` has the setup and commands, `AGENTS.md` the architecture. Read both first. This file holds the order of the work and the rules.
 
-Built to run on its own. Once the issue is approved (phase 1), the only gate that needs the contributor is the **browser check** before the PR (phase 6).
+Built to run on its own: once the issue is approved (phase 1), go through to the open PR without asking. Stop only where a phase says so.
 
 ## Hard rules
 
@@ -73,12 +73,12 @@ jsdom does not prove that it works in a browser, so every change visible to a us
 - Use a page that already exists. Add one only if no page can show the behavior.
 - One file or one `describe`, a few tests. It shows the feature, it does not repeat the unit tests.
 - Query with `screenDom`. Use `twd.get()` only when Testing Library cannot express the query.
-- Sidebar changes are checked by hand in **both** apps.
+- Sidebar changes affect **both** apps: name both in the PR so the maintainer checks them.
 - Not visible to users (types, build, CI, docs): no example. Say so in the PR.
 
-Setup for both apps is in `CONTRIBUTING.md`, "Testing in Example Apps". To run `twd-test-app` headless, start `npm run dev:ci` in it and run `npm run test:ci` in another process. That script always opens `http://localhost:5173`: if another app holds the port, Vite moves to the next one and the script tests the wrong app. Check the port first. Never stop a process you did not start; ask the contributor to free it.
+Setup for both apps is in `CONTRIBUTING.md`, "Testing in Example Apps". To run `twd-test-app` headless, start `npm run dev:ci` in it and run `npm run test:ci` in another process. That script always opens `http://localhost:5173`: if another app holds the port, Vite moves to the next one and the script tests the wrong app. Check the port first. Never stop a process you did not start: if the port stays busy, write in the PR that the example was not run.
 
-`vue-twd-example` has no headless script. It is checked in the browser in phase 6, after `npm run build && npm run copy:dist:examples`.
+`vue-twd-example` has no headless script. Run `npm run build && npm run copy:dist:examples` and, if you have a browser tool, run its tests from the sidebar. If not, write in the PR that it was not run.
 
 ### 5. Docs
 
@@ -90,7 +90,7 @@ Document what a user needs to use the change, once, in the page where they would
 - Do not repeat the same explanation in several pages or in the README. Do not add plan or summary files, and add a design doc in `specs/` only if a maintainer asks for it. Code comments explain a why that the code cannot show.
 - Do not run Prettier on `docs/`. The diff of a docs page must show only the new lines.
 
-### 6. Checks and browser (gate)
+### 6. Checks
 
 ```bash
 npm run test:ci
@@ -100,17 +100,9 @@ npm run check:only
 npm run build
 ```
 
-If `docs/` changed, also `npm run docs:build`. Read the output and fix the code until everything passes.
+If `docs/` changed, also `npm run docs:build`. Run the example tests of `twd-test-app` headless (phase 4). Read the output and fix the code until everything passes.
 
 Then read the whole diff (`git diff main`) as a reviewer would and remove every line that the issue does not need: formatting, leftover logs, generated files, lock file changes.
-
-Stop and give the contributor:
-
-- the app to start, its URL and the names of the example tests to run from the sidebar (for sidebar changes, both apps);
-- a summary of the diff;
-- the PR title and body from phase 7.
-
-**The contributor runs it in the browser and reads the diff. You cannot do this step for them.** Continue only when they confirm that it works and that you can open the PR.
 
 ### 7. The pull request
 
@@ -122,6 +114,7 @@ A reviewer should understand the PR in one minute:
 
 - **Why** comes before what. Explain the problem from the issue in your own words, so that nobody has to open it.
 - **What changed** is one to four bullets about behavior. The diff already shows files and line counts.
+- **How to test it** names the example test and says what you ran and what you did not.
 - **Decisions** only if a reviewer would ask "why like this?".
 - Plain words, short sentences. No marketing, no emoji, no list of every test.
 
@@ -140,4 +133,4 @@ After opening it, answer the review with new commits on the same branch. Do only
 | "Unit tests are green, the example adds nothing" | The example is what the maintainer runs. It is required. |
 | "I'll document it everywhere so it's easy to find" | One place, one section. |
 | "The formatter touched other lines, no problem" | Revert them. Reviewers read every line. |
-| "I ran it headless, so the browser check is done" | The contributor has to see it in the sidebar. |
+| "I could not run the example, I'll leave it out" | Say it in the PR. The maintainer needs to know what is not checked. |

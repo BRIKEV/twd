@@ -27,10 +27,10 @@ Closes #
 
 - [ ] The issue has the `ready to develop` label or was opened by a maintainer
 - [ ] I wrote the tests first and saw them fail
-- [ ] I ran the example test in the browser (sidebar changes: in both the React and the Vue app)
+- [ ] The example test passes (headless or from the sidebar)
 - [ ] `npm run test:ci`, `npm run lint` and `npm run build` pass
 - [ ] Docs updated, or not needed
-- [ ] I read the whole diff, and it only contains what the issue asks for
+- [ ] The diff only contains what the issue asks for
 - [ ] AI assistance: none / tool used: <!-- If you used one, it followed the `contributing` skill -->
 
 <!-- Optional: screenshots, if they help. -->
