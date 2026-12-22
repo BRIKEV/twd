@@ -133,7 +133,7 @@ TWD is open source and stays that way. If you would rather not do the adoption w
 
 ## Contributing
 
-Open issues or pull requests on [GitHub](https://github.com/BRIKEV/twd). If you're starting out in tech and looking for a beginner-friendly first PR, see the [open issues](https://github.com/BRIKEV/twd/issues). Reach out and the maintainer will help with setup and walk you through it.
+Open issues or pull requests on [GitHub](https://github.com/BRIKEV/twd). If you're starting out in tech and looking for a beginner-friendly first PR, see the [open issues](https://github.com/BRIKEV/twd/issues). Reach out and the maintainer will help with setup and walk you through it. Read [CONTRIBUTING.md](./CONTRIBUTING.md) first; if you use an AI agent, it must follow the `/contributing` skill described there.
 
 ## Contributors ✨
 

@@ -1,5 +1,7 @@
 # Contributing to twd-js
 
+> **Using an AI agent?** It must follow the [`contributing` skill](.claude/skills/contributing/SKILL.md): run `/contributing <issue number>` in Claude Code. See [AI-Generated Contributions](#ai-generated-contributions).
+
 Thanks for your interest in twd-js. TWD (Test While Developing) is a library designed to seamlessly integrate testing into your web development workflow. It streamlines the process of writing, running, and managing tests directly in your application, with a modern UI and powerful mocking capabilities.
 
 ## Contributions
@@ -51,7 +53,7 @@ npm run test:ci
    npm run dev
    ```
 
-3. **Run tests frequently** as you make changes:
+3. **Write the tests first** and see them fail before you write the code. Then make them pass by changing the code, never the test:
    ```bash
    npm test src/tests/path/to/your.spec.tsx
    ```
@@ -89,7 +91,7 @@ TWD has two build modes that behave differently, and **both must be tested manua
    import { describe, it } from "../../../../src/runner";
    ```
 
-5. Open the app in your browser (usually `http://localhost:5173`) and use the TWD sidebar to run your tests. **Include a screenshot of the green sidebar in your PR.**
+5. Open the app in your browser (usually `http://localhost:5173`) and use the TWD sidebar to run your tests.
 
 #### Testing with vue-twd-example (Preact / bundled build)
 
@@ -113,7 +115,7 @@ TWD has two build modes that behave differently, and **both must be tested manua
 
 ### Finding Issues to Work On
 
-twd-js's [open issues are here](https://github.com/BRIKEV/twd/issues). Look for issues labeled `good first issue` if you're new to the project.
+twd-js's [open issues are here](https://github.com/BRIKEV/twd/issues). Issues labeled `ready to develop`, or opened by a maintainer, can be started right away. Look for `good first issue` if you're new to the project.
 
 ## Code Style and Linting
 
@@ -165,11 +167,15 @@ Every PR runs a `lint` job that calls `lint`, `format:check`, and `check:only`. 
 
 - [Check validations](https://github.com/BRIKEV/twd/actions) should pass. This includes linting and testing.
 
-- **Tests are required**: All pull requests must include tests. Pull requests without tests will not be reviewed. See the [Pull Request Template](.github/pull_request_template.md) for details.
+- **A short description**: fill in the [Pull Request Template](.github/pull_request_template.md) with the issue, why the change is needed, what changed and how to test it. A reviewer should understand the PR in one minute.
 
-- **Screenshots are required** for UI changes: Include before/after screenshots showing the change works in the browser.
+- **Tests are required**: All pull requests must include tests. Pull requests without tests will not be reviewed.
 
-- **Documentation updates**: If your change affects the public API or adds new features, documentation updates are required.
+- **An example test is required** for any change that users of the library can see: add it in `examples/twd-test-app`, or in `examples/vue-twd-example` if it affects the sidebar or the bundled build. The maintainer runs it before merging.
+
+- **Screenshots are optional**: for UI changes, a before and after helps the review.
+
+- **Documentation updates**: If your change affects the public API or adds new features, documentation updates are required. Keep them short: one section in the page where users would look for it, without reformatting the rest of the page.
 
 - Commits should be as small as possible, while ensuring that each commit is correct independently (i.e., each commit should compile and pass tests).
 
@@ -191,15 +197,15 @@ For feature requests, use the [Feature Request Template](.github/ISSUE_TEMPLATE/
 
 We welcome the use of AI tools (GitHub Copilot, Claude Code, Cursor, etc.) to assist with contributions, but with strict guidelines:
 
-1. **Issue-first**: AI-generated features or changes will only be accepted if they originate from a GitHub issue that has been **approved by a code owner** before implementation begins. Do not open a PR for an AI-generated feature without an approved issue.
+1. **Use the `contributing` skill**: it is required for every AI-assisted feature, fix or behavior change. In Claude Code, run `/contributing <issue number>`. With any other agent, tell it to follow [`.claude/skills/contributing/SKILL.md`](.claude/skills/contributing/SKILL.md) (agents that read [AGENTS.md](AGENTS.md) are sent there). It guides the work from the issue to the PR: failing tests, code, example, docs and PR description.
 
-2. **Tests are mandatory**: All AI-generated code must include comprehensive tests. PRs without tests will be rejected regardless of code quality.
+2. **Issue-first**: AI-generated features or changes will only be accepted if they originate from a GitHub issue **approved by a maintainer** before implementation begins. An issue is approved if it has the `ready to develop` label or if a maintainer opened it. Anyone can open an issue: once it is agreed, a maintainer adds the label and it is free to take.
 
-3. **Screenshots are mandatory**: All AI-generated PRs that involve UI changes must include screenshots demonstrating the feature or fix works correctly in the browser.
+3. **You verify it, not the agent**: read the whole diff and run the example test in the browser yourself before opening the PR.
 
-4. **Manual verification**: AI-generated code must be manually verified by the contributor in both example apps (React and Preact bundled) before submitting.
+4. **Transparency**: if your contribution was substantially generated by AI, mention it in the PR checklist. This helps reviewers focus on areas where AI tools commonly introduce subtle issues.
 
-5. **Transparency**: If your contribution was substantially generated by AI, mention it in the PR description. This helps reviewers focus on areas where AI tools commonly introduce subtle issues.
+Not using AI? The skill is a plain Markdown file and its phases are the ones we expect from any PR, so it is worth a read too.
 
 ## Code Style
 

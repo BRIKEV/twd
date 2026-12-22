@@ -142,4 +142,5 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .claude/*
 !.claude/agents/
+!.claude/skills/
 .DS_Store

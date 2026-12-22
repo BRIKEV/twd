@@ -1,43 +1,36 @@
-## Description
+<!-- Keep it short: a reviewer should understand the PR in one minute. Delete these comments. -->
 
-Please include a summary of the changes and the related issue. Include relevant motivation and context.
+Closes #
 
-Fixes # (issue)
+## Why
 
-## Type of Change
+<!-- The problem and who has it, in one to three sentences. -->
 
-Please delete options that are not relevant:
+## What changed
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Code refactoring
-- [ ] Performance improvement
-- [ ] Test addition or update
+<!-- One to four bullets about behavior, not a list of files. Mark breaking changes with **Breaking:**. -->
 
-## Testing
+-
 
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] All existing tests pass
-- [ ] New and existing unit tests pass locally
-- [ ] I have tested this change manually
+## Decisions
 
-**Note**: Pull requests without tests will not be reviewed. Please ensure you've added appropriate test coverage.
+<!-- Only if a reviewer would ask "why like this?". Otherwise delete this section. -->
 
-### Test Details
+## How to test it
 
-Describe the tests you've added or updated:
+<!-- The example test to run from the sidebar. If there is none, say why (types, build, CI, docs). -->
 
+- App: `examples/twd-test-app`
+- Test:
 
-## Documentation
+## Checklist
 
-- [ ] I have updated the documentation accordingly
-- [ ] I have added/updated code comments where necessary
-- [ ] The changes are reflected in the relevant documentation files
+- [ ] The issue has the `ready to develop` label or was opened by a maintainer
+- [ ] I wrote the tests first and saw them fail
+- [ ] I ran the example test in the browser (sidebar changes: in both the React and the Vue app)
+- [ ] `npm run test:ci`, `npm run lint` and `npm run build` pass
+- [ ] Docs updated, or not needed
+- [ ] I read the whole diff, and it only contains what the issue asks for
+- [ ] AI assistance: none / tool used: <!-- If you used one, it followed the `contributing` skill -->
 
-**Note**: If your change affects the public API or adds new features, documentation updates are required.
-
-## Screenshots (if applicable)
-
-If your changes affect the UI or add visual features, please add screenshots:
+<!-- Optional: screenshots, if they help. -->
