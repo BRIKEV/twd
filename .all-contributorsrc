@@ -55,6 +55,16 @@
       "contributions": [
         "doc"
       ]
+    },
+    {
+      "login": "k9ddo",
+      "name": "Bimbisaar",
+      "avatar_url": "https://avatars.githubusercontent.com/u/210574737?v=4",
+      "profile": "https://bimbisaar.is-a.dev/",
+      "contributions": [
+        "code",
+        "doc"
+      ]
     }
   ],
   "contributorsPerLine": 7,
