@@ -76,7 +76,7 @@ Key features:
 ## API Reference
 
 - [API Overview](https://twd.dev/api/): Imports, initialization, type definitions, core concepts
-- [Test Functions](https://twd.dev/api/test-functions): describe, it, beforeEach, afterEach, only, skip
+- [Test Functions](https://twd.dev/api/test-functions): describe, it, each, beforeEach, afterEach, only, skip
 - [TWD Commands](https://twd.dev/api/twd-commands): Element selection, navigation, mocking commands
 - [Assertions](https://twd.dev/api/assertions): Text, attribute, state, and URL assertions
 

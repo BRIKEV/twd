@@ -184,9 +184,60 @@ const itSkip: ItSkipFn = (name: string, optionsOrFn?: TestOptions | TestFn, mayb
   registerTest(name, handler || (() => {}), options, { skip: true });
 };
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const formatEachName = (template: string, row: unknown, index: number): string => {
+  const args: unknown[] = Array.isArray(row) ? (row as unknown[]) : [row];
+  let argIndex = 0;
+
+  let formatted = template.replace(/%([sd#])/g, (match, token: string) => {
+    if (token === '#') return String(index);
+    if (argIndex >= args.length) return match;
+    const value = args[argIndex++];
+    return token === 'd' ? String(Number(value)) : String(value);
+  });
+
+  if (isPlainObject(row)) {
+    formatted = formatted.replace(/\$([A-Za-z_][A-Za-z0-9_]*)(?!\.)\b/g, (match, key: string) =>
+      Object.prototype.hasOwnProperty.call(row, key) ? String(row[key]) : match,
+    );
+  }
+
+  return formatted;
+};
+
+type EachCallback<T> = T extends readonly unknown[]
+  ? (...args: T) => void | Promise<void>
+  : (row: T) => void | Promise<void>;
+
+interface ItEachRunner<T> {
+  (name: string, handler: EachCallback<T>): void;
+  (name: string, options: TestOptions, handler: EachCallback<T>): void;
+}
+
+const itEach = <T>(table: readonly T[]): ItEachRunner<T> => {
+  if (!Array.isArray(table) || table.length === 0) {
+    throw new Error('it.each() called with an empty table');
+  }
+
+  return (name: string, optionsOrFn: TestOptions | EachCallback<T>, maybeFn?: EachCallback<T>) => {
+    const [options, handler] = splitArgs<EachCallback<T>>(optionsOrFn, maybeFn);
+    table.forEach((row, index) => {
+      const testName = formatEachName(name, row, index);
+      const testHandler: TestFn = () =>
+        Array.isArray(row)
+          ? (handler as (...args: unknown[]) => void | Promise<void>)(...(row as unknown[]))
+          : (handler as (arg: unknown) => void | Promise<void>)(row);
+      registerTest(testName, testHandler, options, {});
+    });
+  };
+};
+
 export const it = Object.assign(makeIt({}), {
   only: makeIt({ only: true }),
   skip: itSkip,
+  each: itEach,
 });
 
 //

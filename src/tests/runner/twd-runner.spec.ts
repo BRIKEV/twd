@@ -570,3 +570,101 @@ describe('twd runner hook failures', () => {
     expect(mockEvents.onFail).not.toHaveBeenCalled();
   });
 });
+
+describe('it.each', () => {
+  const events = () => ({
+    onStart: vi.fn(),
+    onPass: vi.fn(),
+    onFail: vi.fn(),
+    onSkip: vi.fn(),
+  });
+
+  beforeEach(() => {
+    twd.clearTests();
+    vi.clearAllMocks();
+  });
+
+  it('it.each registers one test per array row and spreads arguments', async () => {
+    const seen: Array<[number, string]> = [];
+    const rows: Array<[number, string]> = [
+      [1, '1.00 €'],
+      [1000, '1,000.00 €'],
+    ];
+    twd.describe('price formatting', () => {
+      twd.it.each(rows)('#%# formats %d as %s', (amount, expected) => {
+        seen.push([amount, expected]);
+      });
+    });
+
+    const tests = Array.from(twd.handlers.values()).filter((h) => h.type === 'test');
+    expect(tests.map((t) => t.name)).toEqual([
+      '#0 formats 1 as 1.00 €',
+      '#1 formats 1000 as 1,000.00 €',
+    ]);
+
+    const mockEvents = events();
+    await new twd.TestRunner(mockEvents).runAll();
+    expect(seen).toEqual([
+      [1, '1.00 €'],
+      [1000, '1,000.00 €'],
+    ]);
+  });
+
+  it('it.each passes object rows as one argument and formats top-level $key only', async () => {
+    const seen: Array<{ role: string; canDelete: boolean }> = [];
+    twd.describe('permissions', () => {
+      twd.it.each([
+        { role: 'admin', canDelete: true },
+        { role: 'viewer', canDelete: false },
+      ])('$role can delete: $canDelete ($missing, $role.name)', (row) => {
+        seen.push(row);
+      });
+    });
+
+    const tests = Array.from(twd.handlers.values()).filter((h) => h.type === 'test');
+    expect(tests.map((t) => t.name)).toEqual([
+      'admin can delete: true ($missing, $role.name)',
+      'viewer can delete: false ($missing, $role.name)',
+    ]);
+
+    const mockEvents = events();
+    await new twd.TestRunner(mockEvents).runAll();
+    expect(seen).toEqual([
+      { role: 'admin', canDelete: true },
+      { role: 'viewer', canDelete: false },
+    ]);
+  });
+
+  it('it.each wraps non-array primitive rows and leaves unsupported placeholders untouched', async () => {
+    const seen: string[] = [];
+    twd.describe('primitives', () => {
+      twd.it.each(['alpha', 'beta'])('case %# %s %i %f %j %o %% $0', (value) => {
+        seen.push(value);
+      });
+    });
+
+    const tests = Array.from(twd.handlers.values()).filter((h) => h.type === 'test');
+    expect(tests.map((t) => t.name)).toEqual([
+      'case 0 alpha %i %f %j %o %% $0',
+      'case 1 beta %i %f %j %o %% $0',
+    ]);
+
+    const mockEvents = events();
+    await new twd.TestRunner(mockEvents).runAll();
+    expect(seen).toEqual(['alpha', 'beta']);
+  });
+
+  it('it.each forwards TestOptions and throws on an empty table', () => {
+    twd.describe('options', () => {
+      twd.it.each([['mobile'], ['desktop']] as const)(
+        'renders on %s',
+        { viewport: 'mobile' },
+        () => {},
+      );
+    });
+
+    const tests = Array.from(twd.handlers.values()).filter((h) => h.type === 'test');
+    expect(tests.every((t) => t.viewport?.[0] === 'mobile')).toBe(true);
+    expect(() => twd.it.each([])).toThrow('it.each() called with an empty table');
+  });
+});

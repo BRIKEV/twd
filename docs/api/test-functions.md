@@ -241,6 +241,54 @@ describe("Payment Processing", () => {
 
 ---
 
+## it.each(table)(name, fn)
+
+Registers one regular test for each row in `table`. Mirrors the Vitest array form.
+
+### Syntax
+
+```ts
+it.each(table)(name: string, fn: (...args) => Promise<void> | void): void
+it.each(table)(name: string, options: TestOptions, fn: (...args) => Promise<void> | void): void
+```
+
+### Parameters
+
+- **table** (`readonly T[]`) - Non-empty array of rows. An array row is spread into `fn`; a plain object or primitive row is passed as a single argument. Throws if empty.
+- **name** (`string`) - Test name template supporting:
+  - `%s` - string value consumed in order
+  - `%d` - numeric value consumed in order
+  - `%#` - 0-based row index
+  - `$key` - top-level property of a plain object row
+- **options** (`TestOptions`, optional) - Same options supported by `it()` (for example `{ viewport: "mobile" }`).
+- **fn** (`function`) - Test implementation (can be async).
+
+### Examples
+
+```ts
+describe("price formatting", () => {
+  it.each([
+    [1, "1.00 EUR"],
+    [1000, "1,000.00 EUR"],
+  ])("formats %d as %s", async (amount, expected) => {
+    // amount and expected are passed as separate arguments
+  });
+
+  it.each([
+    { role: "admin", canDelete: true },
+    { role: "viewer", canDelete: false },
+  ])("$role can delete: $canDelete", async ({ role, canDelete }) => {
+    // row is passed as a single object argument
+  });
+
+  it.each([["mobile"], ["desktop"]])("renders on %s", { viewport: "mobile" }, async (name) => {
+    // same options argument as it()
+  });
+});
+```
+
+---
+
 ## beforeEach(fn)
 
 Runs a setup function before each test in the current `describe` block.
