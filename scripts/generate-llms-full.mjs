@@ -52,7 +52,6 @@ function walk(dir) {
 }
 
 const stripFrontmatter = (src) => src.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-const stripHtmlComments = (src) => src.replace(/<!--[\s\S]*?-->/g, '');
 
 function titleOf(src, rel) {
   const fm = src.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -84,7 +83,7 @@ let count = 0;
 for (const rel of ordered) {
   const src = readFileSync(join(DOCS, rel), 'utf8');
   const title = titleOf(src, rel);
-  let content = stripHtmlComments(stripFrontmatter(src)).trim();
+  let content = stripFrontmatter(src).trim();
   // Drop the leading H1 (we render our own title + source line for each page).
   content = content.replace(/^#\s+.+\r?\n+/, '');
   if (!content) continue;
