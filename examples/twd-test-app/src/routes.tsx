@@ -10,6 +10,7 @@ import BlurValidation from "./pages/BlurValidation";
 import ComboboxSelect from "./pages/ComboboxSelect";
 import FileUpload from "./pages/FileUpload";
 import ModalPortal from "./pages/ModalPortal";
+import Tabs from "./pages/Tabs";
 import Toast from "./pages/Toast";
 import Contacts from "./pages/Contacts";
 import { contactsLoader } from "./loaders/contactsLoader";
@@ -63,6 +64,10 @@ const router = createBrowserRouter([
   {
     path: '/modal-portal',
     Component: ModalPortal,
+  },
+  {
+    path: '/tabs',
+    Component: Tabs,
   },
   {
     path: '/toast',
