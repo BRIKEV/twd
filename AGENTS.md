@@ -140,7 +140,8 @@ When releasing a new version, update the following files:
 2. **`src/constants/version.ts`** - Update `TWD_VERSION` constant
 3. **`src/constants/version_cli.js`** - Update `TWD_VERSION` constant
 4. **Run `npm install`** - Updates `package-lock.json`
-5. **`CHANGELOG.md`** - Add new version entry at the top with changes since the previous version
+5. **Run `npm run build && npm run copy:mock-sw`** - Updates `public/mock-sw.js` in the three examples, which has the version in it
+6. **`CHANGELOG.md`** - Add new version entry at the top with changes since the previous version
 
 Use `git log v<previous-version>..HEAD --oneline` to see commits since the last release.
 

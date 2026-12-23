@@ -50,7 +50,13 @@ After npm install, check if `@emnapi/core` and `@emnapi/runtime` top-level entri
 
 Verify the restoration by grepping for `@emnapi/core` in the lock file.
 
-## Step 6: Generate CHANGELOG entry
+## Step 6: Update the service worker in the examples
+
+Run `npm run build && npm run copy:mock-sw`. The examples commit a built copy of `mock-sw.js` that has the version in it, so it goes stale on every release.
+
+Verify that the first line of each copy has the NEW version: `head -1 examples/*/public/mock-sw.js`
+
+## Step 7: Generate CHANGELOG entry
 
 1. Find commits since the last release. Use: `git log --oneline $(git describe --tags --abbrev=0 2>/dev/null || echo "HEAD~30")..HEAD`
 2. Get ALL commits since the last release
@@ -71,7 +77,7 @@ Rules for changelog:
 - Add a blank line after the last entry, before the previous version header
 - If a commit has no PR number, omit the closes link but still include the commit hash link
 
-## Step 7: Verify
+## Step 8: Verify
 
 Run `git diff --stat` to confirm exactly these files changed:
 - `package.json`
@@ -79,10 +85,13 @@ Run `git diff --stat` to confirm exactly these files changed:
 - `src/constants/version.ts`
 - `src/constants/version_cli.js`
 - `CHANGELOG.md`
+- `examples/twd-test-app/public/mock-sw.js`
+- `examples/tutorial-example/public/mock-sw.js`
+- `examples/vue-twd-example/public/mock-sw.js`
 
 Report what changed. Do NOT commit — the user will decide when to commit.
 
-## Step 8: Output release summary
+## Step 9: Output release summary
 
 Print a summary the user can use when creating the GitHub Release. Format:
 
