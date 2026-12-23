@@ -205,13 +205,9 @@ describe('findRule', () => {
     });
 
     it('allows substring matching within query strings', () => {
-      const rules = [
-        { method: 'GET', url: 'https://api.tvmaze.com/search/shows?q=', alias: 'shows' },
-      ];
-      expect(findRule('GET', 'https://api.tvmaze.com/search/shows?q=friends', rules)).toEqual(
-        rules[0],
-      );
-      expect(findRule('GET', 'https://api.tvmaze.com/search/shows?q=', rules)).toEqual(rules[0]);
+      const rules = [{ method: 'GET', url: 'http://localhost/search/shows?q=', alias: 'shows' }];
+      expect(findRule('GET', 'http://localhost/search/shows?q=friends', rules)).toEqual(rules[0]);
+      expect(findRule('GET', 'http://localhost/search/shows?q=', rules)).toEqual(rules[0]);
     });
 
     it('allows substring matching for partial query param values', () => {
