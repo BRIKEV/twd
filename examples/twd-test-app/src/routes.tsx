@@ -9,6 +9,7 @@ import Responsive from "./pages/Responsive";
 import BlurValidation from "./pages/BlurValidation";
 import ComboboxSelect from "./pages/ComboboxSelect";
 import FileUpload from "./pages/FileUpload";
+import Toast from "./pages/Toast";
 import Contacts from "./pages/Contacts";
 import { contactsLoader } from "./loaders/contactsLoader";
 
@@ -57,6 +58,10 @@ const router = createBrowserRouter([
   {
     path: '/file-upload',
     Component: FileUpload,
+  },
+  {
+    path: '/toast',
+    Component: Toast,
   },
   {
     path: "*",
