@@ -19,6 +19,7 @@ export type AssertionName =
   | 'have.value'
   | 'be.disabled'
   | 'be.enabled'
+  | 'be.required'
   | 'be.checked'
   | 'be.selected'
   | 'be.focused'
@@ -47,6 +48,7 @@ export type AssertionArgs = {
   'have.value': [value: string];
   'be.disabled': [];
   'be.enabled': [];
+  'be.required': [];
   'be.checked': [];
   'be.selected': [];
   'be.focused': [];
@@ -87,6 +89,8 @@ export type ShouldFn = {
   (name: 'not.be.disabled'): TWDElemAPI;
   (name: 'be.enabled'): TWDElemAPI;
   (name: 'not.be.enabled'): TWDElemAPI;
+  (name: 'be.required'): TWDElemAPI;
+  (name: 'not.be.required'): TWDElemAPI;
   (name: 'be.checked'): TWDElemAPI;
   (name: 'not.be.checked'): TWDElemAPI;
   (name: 'be.selected'): TWDElemAPI;

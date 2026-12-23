@@ -687,6 +687,7 @@ All assertions available on `.should()` method are also available with `twd.shou
 - `"have.value"` - Input/textarea value
 - `"have.class"` - Has CSS class
 - `"be.disabled"` / `"be.enabled"` - Form element state
+- `"be.required"` - Field has `required` or `aria-required="true"`
 - `"be.checked"` - Checkbox/radio state
 - `"be.selected"` - Option element state
 - `"be.focused"` - Element has focus
