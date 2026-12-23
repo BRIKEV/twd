@@ -151,6 +151,9 @@ Open issues or pull requests on [GitHub](https://github.com/BRIKEV/twd). If you'
       <td align="center" valign="top" width="14.28%"><a href="https://bimbisaar.is-a.dev/"><img src="https://avatars.githubusercontent.com/u/210574737?v=4&size=100" width="100px" height="100px" alt="Bimbisaar"/><br /><sub><b>Bimbisaar</b></sub></a><br /><a href="https://github.com/BRIKEV/twd/commits?author=k9ddo" title="Code">💻</a> <a href="https://github.com/BRIKEV/twd/commits?author=k9ddo" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://abuabdullah5603.vercel.app"><img src="https://avatars.githubusercontent.com/u/102359047?v=4&size=100" width="100px" height="100px" alt="MD Abu Abdullah"/><br /><sub><b>MD Abu Abdullah</b></sub></a><br /><a href="https://github.com/BRIKEV/twd/commits?author=Abdullah-5603" title="Code">💻</a> <a href="https://github.com/BRIKEV/twd/commits?author=Abdullah-5603" title="Documentation">📖</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/MikeiasYuri"><img src="https://avatars.githubusercontent.com/u/89169609?v=4&size=100" width="100px" height="100px" alt="MikeiasYuri"/><br /><sub><b>MikeiasYuri</b></sub></a><br /><a href="https://github.com/BRIKEV/twd/commits?author=MikeiasYuri" title="Code">💻</a> <a href="#example-MikeiasYuri" title="Examples">💡</a></td>
+    </tr>
   </tbody>
 </table>
 
