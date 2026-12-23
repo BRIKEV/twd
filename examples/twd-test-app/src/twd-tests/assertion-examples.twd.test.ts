@@ -62,5 +62,9 @@ describe("assertion examples", () => {
     // contain.url
     await twd.url().should("eq", "http://localhost:5173/assertions");
     await twd.url().should("contain.url", "/assertions");
+
+    // have.pathname
+    await twd.url().should("have.pathname", "/assertions");
+    await twd.url().should("not.have.pathname", "/assertion");
   });
 });
