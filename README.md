@@ -153,6 +153,7 @@ Open issues or pull requests on [GitHub](https://github.com/BRIKEV/twd). If you'
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/MikeiasYuri"><img src="https://avatars.githubusercontent.com/u/89169609?v=4&size=100" width="100px" height="100px" alt="MikeiasYuri"/><br /><sub><b>MikeiasYuri</b></sub></a><br /><a href="https://github.com/BRIKEV/twd/commits?author=MikeiasYuri" title="Code">💻</a> <a href="#example-MikeiasYuri" title="Examples">💡</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://malcolmchen.com"><img src="https://avatars.githubusercontent.com/u/24513097?v=4&size=100" width="100px" height="100px" alt="Malcolm Chen"/><br /><sub><b>Malcolm Chen</b></sub></a><br /><a href="https://github.com/BRIKEV/twd/commits?author=MalcolmChen97" title="Code">💻</a> <a href="#example-MalcolmChen97" title="Examples">💡</a></td>
     </tr>
   </tbody>
 </table>
