@@ -95,6 +95,17 @@
         "code",
         "example"
       ]
+    },
+    {
+      "login": "gaminbhoot",
+      "name": "Jay Joshi",
+      "avatar_url": "https://avatars.githubusercontent.com/u/99573111?v=4",
+      "profile": "http://jayjoshi.space",
+      "contributions": [
+        "code",
+        "doc",
+        "example"
+      ]
     }
   ],
   "contributorsPerLine": 7,
