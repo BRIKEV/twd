@@ -65,6 +65,16 @@
         "code",
         "doc"
       ]
+    },
+    {
+      "login": "Abdullah-5603",
+      "name": "MD Abu Abdullah",
+      "avatar_url": "https://avatars.githubusercontent.com/u/102359047?v=4",
+      "profile": "https://abuabdullah5603.vercel.app",
+      "contributions": [
+        "code",
+        "doc"
+      ]
     }
   ],
   "contributorsPerLine": 7,
