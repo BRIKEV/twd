@@ -1,3 +1,52 @@
+## <small>1.17.0 (2026-12-23)</small>
+
+* feat(asserts): add be.required assertion (#528) ([5153496](https://github.com/BRIKEV/twd/commit/5153496705977f27281fbca89defd856aacb284e)), closes [#528](https://github.com/BRIKEV/twd/issues/528)
+* feat(examples): add Modal portal example page and screenDomGlobal tests (#519) ([a1e7d0a](https://github.com/BRIKEV/twd/commit/a1e7d0a6da1629c0a553a1fb0a8c8415c33e3fff)), closes [#519](https://github.com/BRIKEV/twd/issues/519)
+* feat(examples): add Toast example page and twd.waitFor tests (#518) ([8526b6c](https://github.com/BRIKEV/twd/commit/8526b6c336c7c24d259257a038b45cc448555ec7)), closes [#518](https://github.com/BRIKEV/twd/issues/518)
+* feat(url): add have.pathname assertion (#517) ([2559bd7](https://github.com/BRIKEV/twd/commit/2559bd758e068f54e5e776f9ef6466932aea0780)), closes [#517](https://github.com/BRIKEV/twd/issues/517)
+* feat(runner): add it.each for parameterized tests (#506) ([b3f9a33](https://github.com/BRIKEV/twd/commit/b3f9a3312bc87c8a108931a2bf643f46821ad645)), closes [#506](https://github.com/BRIKEV/twd/issues/506)
+* docs: add contributing skill, AGENTS.md and CODEOWNERS (#508) ([6c4e3df](https://github.com/BRIKEV/twd/commit/6c4e3df5ef0de45e7350ff74b0111e7130efbb19)), closes [#508](https://github.com/BRIKEV/twd/issues/508)
+* docs: memory report page for twd-cli --memory (#499) ([49a6fb4](https://github.com/BRIKEV/twd/commit/49a6fb4bbdbc2bbd163dfeb599b58b77ef1f2f9a)), closes [#499](https://github.com/BRIKEV/twd/issues/499)
+* docs: add Vitest Browser Mode to the benchmark, refresh the numbers (#491) ([082cb3d](https://github.com/BRIKEV/twd/commit/082cb3d0b0fd475f329ece1d02b3826831fe5a91)), closes [#491](https://github.com/BRIKEV/twd/issues/491)
+* test(examples): add Tabs page with ArrowRight keyboard navigation (#530) ([9153ba1](https://github.com/BRIKEV/twd/commit/9153ba11f829a9920ddc291f2dae409dfeade5ff)), closes [#530](https://github.com/BRIKEV/twd/issues/530)
+* test(examples): wait for the contacts page to render (#531) ([42aabfd](https://github.com/BRIKEV/twd/commit/42aabfd44c9469e097b92c57af508fdf6383e7c2)), closes [#531](https://github.com/BRIKEV/twd/issues/531)
+* ci: limit the token permissions of the example app workflows (#527) ([379663b](https://github.com/BRIKEV/twd/commit/379663b78201d6f6c3ed429f04cba53799f44a59)), closes [#527](https://github.com/BRIKEV/twd/issues/527)
+* chore(deps-dev): bump @microsoft/api-extractor from 7.60.1 to 7.61.0 (#512) ([ccaf078](https://github.com/BRIKEV/twd/commit/ccaf0781b03cdb97ad2e185d7ed01c36b6725429)), closes [#512](https://github.com/BRIKEV/twd/issues/512)
+* chore: fix the last two CodeQL alerts (#529) ([c15454e](https://github.com/BRIKEV/twd/commit/c15454e4675bda8d304c696c9334d4b7dd9d41b9)), closes [#529](https://github.com/BRIKEV/twd/issues/529)
+* chore(examples): sync mock-sw.js with 1.16.1 and add it to the release steps (#526) ([8ad6d36](https://github.com/BRIKEV/twd/commit/8ad6d36195d83b2d1038c4da4b2d54ec5b68c918)), closes [#526](https://github.com/BRIKEV/twd/issues/526)
+* chore(deps-dev): bump vite from 8.4.1 to 8.4.4 (#513) ([9a17ad6](https://github.com/BRIKEV/twd/commit/9a17ad6c4295c0061302271db554420851b48e8d)), closes [#513](https://github.com/BRIKEV/twd/issues/513)
+* chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#511) ([42b78b7](https://github.com/BRIKEV/twd/commit/42b78b71d6ffb842a18dafe7f6435bc2dce8980a)), closes [#511](https://github.com/BRIKEV/twd/issues/511)
+* chore(deps-dev): bump es-module-lexer from 3.0.5 to 3.0.6 (#510) ([23b57d1](https://github.com/BRIKEV/twd/commit/23b57d18fa7cf4da723e04e142660c838b9435e7)), closes [#510](https://github.com/BRIKEV/twd/issues/510)
+* chore(deps): add 7-day Dependabot cooldown (#509) ([2d252e4](https://github.com/BRIKEV/twd/commit/2d252e4b4ca747b2315ad0875238aab7ddbc9e9c)), closes [#509](https://github.com/BRIKEV/twd/issues/509)
+* chore(deps): bump preact from 11.1.0 to 11.3.0 (#504) ([22d3c15](https://github.com/BRIKEV/twd/commit/22d3c154b244f31b80df9caceb005dd557734cf9)), closes [#504](https://github.com/BRIKEV/twd/issues/504)
+* chore(deps-dev): bump typescript-eslint from 8.75.0 to 8.76.0 (#502) ([9e0dd6d](https://github.com/BRIKEV/twd/commit/9e0dd6db0236d951db351e8e2a5c1732171f21ce)), closes [#502](https://github.com/BRIKEV/twd/issues/502)
+* chore(deps-dev): bump globals from 17.14.0 to 17.15.0 (#501) ([d8b5145](https://github.com/BRIKEV/twd/commit/d8b5145daab074f58d2c3a4ec99f97eae778233f)), closes [#501](https://github.com/BRIKEV/twd/issues/501)
+* chore(deps-dev): bump @types/react from 19.3.3 to 19.3.4 (#500) ([759305e](https://github.com/BRIKEV/twd/commit/759305e19e127212d62bbeb4ec17ae8b42a31666)), closes [#500](https://github.com/BRIKEV/twd/issues/500)
+* chore(deps-dev): bump vite in /examples/vue-twd-example (#498) ([61c2bbf](https://github.com/BRIKEV/twd/commit/61c2bbfc86e02583f188b872c4f5bd016459aa4b)), closes [#498](https://github.com/BRIKEV/twd/issues/498)
+* chore(deps-dev): bump typescript-eslint from 8.73.0 to 8.75.0 (#496) ([dc4c970](https://github.com/BRIKEV/twd/commit/dc4c9708fa676dcb7d94f0c34478c086f4037b3b)), closes [#496](https://github.com/BRIKEV/twd/issues/496)
+* chore(deps-dev): bump eslint-config-prettier from 10.1.8 to 10.2.0 (#495) ([bfbfcc0](https://github.com/BRIKEV/twd/commit/bfbfcc0dadfb86660d971cde4472a87633d9b22e)), closes [#495](https://github.com/BRIKEV/twd/issues/495)
+* chore(deps): bump @testing-library/user-event from 14.6.13 to 14.6.15 (#494) ([42c5f6e](https://github.com/BRIKEV/twd/commit/42c5f6ec72cb5e43f9842d289c3cb1db67aafe51)), closes [#494](https://github.com/BRIKEV/twd/issues/494)
+* chore(deps-dev): bump eslint from 10.15.0 to 10.16.0 (#493) ([458c68c](https://github.com/BRIKEV/twd/commit/458c68c33e60504455bdc4c6e293f74c0378a6d4)), closes [#493](https://github.com/BRIKEV/twd/issues/493)
+* chore(deps-dev): bump lint-staged from 17.6.2 to 17.7.0 (#492) ([9d82926](https://github.com/BRIKEV/twd/commit/9d829261d4fe9f808cf290a9e1770b255d229d52)), closes [#492](https://github.com/BRIKEV/twd/issues/492)
+* chore(docs): declare Content-Signals in robots.txt (#497) ([d76a9d8](https://github.com/BRIKEV/twd/commit/d76a9d847675b4ea584c288fd983284cb2154c71)), closes [#497](https://github.com/BRIKEV/twd/issues/497)
+
+**Parameterized tests with `it.each`.** One test per row of a table, with the array form of Vitest. An array row is spread into the test function, and an object or a single value is passed as one argument. The name accepts `%s`, `%d`, `%#` and `$key`, and each row shows up as its own test in the sidebar. Thanks to @k9ddo.
+
+```ts
+it.each([
+  { role: 'admin', canDelete: true },
+  { role: 'viewer', canDelete: false },
+])('$role can delete: $canDelete', async ({ role, canDelete }) => {
+  // one regular test per row
+});
+```
+
+**Check the path without the rest of the URL.** `twd.url().should('have.pathname', '/contacts')` compares the exact pathname and ignores the origin, the query string and the hash. `contain.url` also passes on `/contacts/1`, and `eq` needs the whole URL. Thanks to @Abdullah-5603.
+
+**Required fields.** `be.required` passes when a field has the native `required` or `aria-required="true"`, so it works on custom fields too. Like the other assertions, it can be negated with `not.be.required`. Thanks to @gaminbhoot.
+
+**Nothing else changes.** No existing API, option or default is different, and no dependency is added. The service worker script is the same apart from its version number.
+
 ## <small>1.16.1 (2026-12-13)</small>
 
 * fix: expose within and attribute queries on window.TWD (#489) ([2bfafbb](https://github.com/BRIKEV/twd/commit/2bfafbb7ac8a7029bf1aed35cf15536ca1e4c3bf)), closes [#489](https://github.com/BRIKEV/twd/issues/489)
