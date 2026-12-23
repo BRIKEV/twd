@@ -27,7 +27,8 @@ describe("Contacts Page pagination tests", () => {
     await twd.visit("/contacts");
     await twd.waitForRequest("contactsList");
 
-    const heading = screenDom.getByRole("heading", { name: /contactos/i });
+    // findBy waits for React to render the page after the request is intercepted.
+    const heading = await screenDom.findByRole("heading", { name: /contactos/i });
     twd.should(heading, "be.visible");
 
     for (const contact of contactsResponse.slice(0, 2)) {
@@ -81,7 +82,7 @@ describe("Contacts Page pagination tests", () => {
     await twd.visit("/contacts");
     await twd.waitForRequest("contactsList");
 
-    const heading = screenDom.getByRole("heading", { name: /contactos/i });
+    const heading = await screenDom.findByRole("heading", { name: /contactos/i });
     twd.should(heading, "be.visible");
     for (const contact of contactsResponse.slice(0, 2)) {
       twd.should(screenDom.getByText(contact.name), "be.visible");
@@ -102,6 +103,6 @@ describe("Contacts Page pagination tests", () => {
     await twd.visit("/contacts");
     await twd.waitForRequest("contactsList");
 
-    twd.should(screenDom.getByRole("link", { name: "2" }), "be.visible");
+    twd.should(await screenDom.findByRole("link", { name: "2" }), "be.visible");
   });
 });
