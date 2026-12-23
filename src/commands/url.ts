@@ -7,7 +7,7 @@ import { assertionMessage } from '../utils/assertionMessage';
  * twd.url().should("contain.url", "/new-page");
  * twd.url().should("eq", "http://localhost:3000/new-page");
  */
-export type URLAssertionName = 'eq' | 'contain.url';
+export type URLAssertionName = 'eq' | 'contain.url' | 'have.pathname';
 
 /**
  * Negatable assertion names (e.g., 'not.have.text').
@@ -50,6 +50,13 @@ const should = (name: AnyURLAssertion, value: string) => {
         isNegated,
         `Assertion passed: URL contains ${value}`,
         `Assertion failed: Expected URL to contain ${value}, but got ${window.location.href}`,
+      );
+    case 'have.pathname':
+      return assertionMessage(
+        window.location.pathname === value,
+        isNegated,
+        `Assertion passed: Pathname is ${value}`,
+        `Assertion failed: Expected pathname to be ${value}, but got ${window.location.pathname}`,
       );
     default:
       throw new Error(`Unknown assertion: ${name}`);
