@@ -33,6 +33,11 @@ describe("assertion examples", () => {
     const beEnabled = await twd.get("#be-enabled");
     beEnabled.should("be.enabled");
 
+    // be.required
+    const beRequired = await twd.get("#be-required");
+    beRequired.should("be.required");
+    haveAttr.should("not.be.required");
+
     // be.checked
     const beChecked = await twd.get("#be-checked");
     beChecked.should("be.checked");

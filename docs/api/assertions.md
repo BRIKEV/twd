@@ -329,6 +329,37 @@ disabledField.should("not.be.enabled");
 
 ---
 
+### be.required
+
+Verifies that a field is required via the native `required` property or `aria-required="true"`.
+
+#### Syntax
+
+```ts
+element.should("be.required"): TWDElemAPI
+```
+
+#### Examples
+
+```ts
+// Native required attribute
+const email = screenDom.getByLabelText("Email");
+twd.should(email, "be.required");
+
+// Custom field using aria-required="true"
+const customField = await twd.get("[role='combobox']");
+customField.should("be.required");
+```
+
+#### Negation
+
+```ts
+const nickname = await twd.get("#nickname");
+nickname.should("not.be.required");
+```
+
+---
+
 ### be.checked
 
 Verifies that a checkbox or radio button is checked.

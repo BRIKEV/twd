@@ -99,6 +99,16 @@ const assertionMessages = {
       fail: () => `Assertion failed: Expected element to not be enabled`,
     },
   },
+  'be.required': {
+    positive: {
+      pass: () => `Assertion passed: Element is required`,
+      fail: () => `Assertion failed: Expected element to be required`,
+    },
+    negative: {
+      pass: () => `Assertion passed: Element is not required`,
+      fail: () => `Assertion failed: Expected element to not be required`,
+    },
+  },
   'be.checked': {
     positive: {
       pass: () => `Assertion passed: Element is checked`,
@@ -202,6 +212,10 @@ export const runAssertion = (el: Element, name: AnyAssertion, ...args: any[]): s
       break;
     case 'be.enabled':
       result = (el as HTMLInputElement).disabled === false;
+      break;
+    case 'be.required':
+      result =
+        (el as HTMLInputElement).required === true || el.getAttribute('aria-required') === 'true';
       break;
     case 'be.checked':
       result = (el as HTMLInputElement).checked === true;

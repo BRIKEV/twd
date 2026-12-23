@@ -41,6 +41,11 @@ const assertions = [
     code: `api.should("be.enabled");`,
   },
   {
+    name: "be.required",
+    element: <input id="be-required" type="text" required placeholder="Required field" />,
+    code: `api.should("be.required");`,
+  },
+  {
     name: "be.checked",
     element: <input id="be-checked" type="checkbox" checked readOnly />,
     code: `api.should("be.checked");`,

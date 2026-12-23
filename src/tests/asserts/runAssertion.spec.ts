@@ -133,6 +133,49 @@ describe('runAssertion', () => {
     expect(message).toBe('Assertion passed: Element is not disabled');
   });
 
+  it('should assert be.required', () => {
+    input.required = true;
+    expect(() => runAssertion(input, 'be.required')).not.toThrow();
+    expect(runAssertion(input, 'be.required')).toBe('Assertion passed: Element is required');
+
+    div.setAttribute('aria-required', 'true');
+    expect(() => runAssertion(div, 'be.required')).not.toThrow();
+    expect(runAssertion(div, 'be.required')).toBe('Assertion passed: Element is required');
+
+    const optionalInput = document.createElement('input');
+    expect(() => runAssertion(optionalInput, 'be.required')).toThrow(
+      'Assertion failed: Expected element to be required',
+    );
+
+    const ariaFalseDiv = document.createElement('div');
+    ariaFalseDiv.setAttribute('aria-required', 'false');
+    expect(() => runAssertion(ariaFalseDiv, 'be.required')).toThrow(
+      'Assertion failed: Expected element to be required',
+    );
+  });
+
+  it('should assert not.be.required', () => {
+    input.required = true;
+    expect(() => runAssertion(input, 'not.be.required')).toThrow(
+      'Assertion failed: Expected element to not be required',
+    );
+
+    div.setAttribute('aria-required', 'true');
+    expect(() => runAssertion(div, 'not.be.required')).toThrow(
+      'Assertion failed: Expected element to not be required',
+    );
+
+    const optionalInput = document.createElement('input');
+    expect(() => runAssertion(optionalInput, 'not.be.required')).not.toThrow();
+    expect(runAssertion(optionalInput, 'not.be.required')).toBe(
+      'Assertion passed: Element is not required',
+    );
+
+    const ariaFalseDiv = document.createElement('div');
+    ariaFalseDiv.setAttribute('aria-required', 'false');
+    expect(() => runAssertion(ariaFalseDiv, 'not.be.required')).not.toThrow();
+  });
+
   it('should assert be.checked', () => {
     input.type = 'checkbox';
     input.checked = true;

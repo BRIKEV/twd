@@ -258,6 +258,7 @@ type AssertionName =
   | "have.value"
   | "be.disabled"
   | "be.enabled"
+  | "be.required"
   | "be.checked"
   | "be.selected"
   | "be.focused"
