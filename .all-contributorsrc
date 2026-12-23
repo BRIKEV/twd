@@ -85,6 +85,16 @@
         "code",
         "example"
       ]
+    },
+    {
+      "login": "MalcolmChen97",
+      "name": "Malcolm Chen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/24513097?v=4",
+      "profile": "http://malcolmchen.com",
+      "contributions": [
+        "code",
+        "example"
+      ]
     }
   ],
   "contributorsPerLine": 7,
