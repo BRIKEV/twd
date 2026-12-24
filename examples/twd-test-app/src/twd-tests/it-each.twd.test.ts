@@ -3,24 +3,21 @@ import { describe, it } from "../../../../src/runner";
 
 describe("it.each examples", () => {
   it.each([
-    ["#have-text", "have.text", "Hello"],
-    ["#contain-text", "contain.text", "world"],
-    ["#have-value", "have.value", "test value"],
-  ] as const)("checks %s with %s", async (selector, assertion, expected) => {
+    ["#have-text", "Hello"],
+    ["#contain-text", "Hello world"],
+    ["#be-visible", "Visible"],
+  ] as const)("%s has the text %s", async (selector, text) => {
     await twd.visit("/assertions");
     const el = await twd.get(selector);
-    el.should(assertion, expected);
+    el.should("have.text", text);
   });
 
   it.each([
-    { selector: "#be-disabled", state: "be.disabled" },
-    { selector: "#be-enabled", state: "be.enabled" },
-    { selector: "#be-checked", state: "be.checked" },
-    { selector: "#be-visible", state: "be.visible" },
-    { selector: "#be-hidden", state: "be.hidden" },
-  ] as const)("checks $selector is $state", async ({ selector, state }) => {
+    { selector: "#have-attr", attr: "placeholder", value: "Type here" },
+    { selector: "#have-class", attr: "class", value: "my-class" },
+  ] as const)("$selector has $attr $value", async ({ selector, attr, value }) => {
     await twd.visit("/assertions");
     const el = await twd.get(selector);
-    el.should(state);
+    el.should("have.attr", attr, value);
   });
 });

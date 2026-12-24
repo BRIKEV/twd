@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Type-checks the published package the way a consumer sees it: installs the
 # packed tarball into an empty ESM project and compiles
-# scripts/consumer-types/consumer.ts under each moduleResolution mode.
+# scripts/consumer-types/consumer.ts under each moduleResolution mode. Then it
+# compiles the example tests of twd-test-app against the same package.
 #
 # Usage: scripts/check-consumer-types.sh [path/to/twd-js.tgz]
 # Without an argument it runs `npm pack` on the current dist/ (build first).
@@ -53,5 +54,33 @@ EOF
     status=1
   fi
 done
+
+# The example tests import TWD from src/, so their own tsconfig also reports the
+# library's code. Here they import the package, like the tests of any user.
+cp -R "$ROOT/examples/twd-test-app/src/twd-tests" twd-tests
+find twd-tests -name '*.ts*' -exec perl -pi -e \
+  's{(["\x27])(?:\.\./)+src(/runner)?(["\x27])}{$1 . "twd-js" . ($2 // "") . $3}ge' {} +
+cat > tsconfig.json <<EOF
+{
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["twd-tests"]
+}
+EOF
+if npx tsc -p tsconfig.json; then
+  echo "OK: twd-test-app example tests"
+else
+  echo "FAIL: twd-test-app example tests"
+  status=1
+fi
 
 exit $status
