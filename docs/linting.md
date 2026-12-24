@@ -46,6 +46,38 @@ export default [
 
 `recommended` applies to `**/*.twd.test.{ts,tsx,js,jsx}` only, so it never touches your app code or your Vitest/Jest tests, and it brings its own TypeScript parser for those files.
 
+## Add it to Vite+ (Oxlint)
+
+In a [Vite+](https://viteplus.dev/guide/) project, `vp lint` runs Oxlint, and Oxlint runs `twd-lint` as a JS plugin. There is no ESLint to install. Add the plugin and its rules to `lint` in `vite.config.ts`:
+
+```bash
+vp add -D twd-lint
+```
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite-plus'
+
+export default defineConfig({
+  lint: {
+    jsPlugins: [{ name: 'twd', specifier: 'twd-lint' }],
+    overrides: [
+      {
+        files: ['**/*.twd.test.{ts,tsx,js,jsx}'],
+        rules: {
+          'twd/no-focused-tests': 'error',
+          'twd/runner-imports': 'error',
+          'twd/no-missing-await': 'error',
+          'twd/no-request-body': 'error',
+        },
+      },
+    ],
+  },
+})
+```
+
+The `overrides` entry keeps the rules on TWD test files only. `vp lint` then reports the mistakes, and `vp lint --fix` applies the safe fixes.
+
 ## What it catches
 
 | Rule | Reports | Fixed by `--fix` |

@@ -29,6 +29,10 @@ yarn add --dev twd-js
 pnpm add -D twd-js
 ```
 
+```bash [Vite+]
+vp add -D twd-js
+```
+
 :::
 
 ::: tip No build step? Use a CDN
@@ -41,7 +45,9 @@ Plain HTML pages, static sites, and [HTMX](https://htmx.org/) projects can load 
 
 For Vite-based projects (React, Vue, Solid.js, and other Vite-native frameworks), add the `twd()` plugin to your `vite.config.ts`. The plugin auto-loads the sidebar and discovers test files in dev — no entry-file changes required.
 
-```ts
+::: code-group
+
+```ts [Vite]
 // vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react'; // or vue, solid, etc.
@@ -65,7 +71,29 @@ export default defineConfig({
 });
 ```
 
+```ts [Vite+]
+// vite.config.ts
+import { defineConfig, lazyPlugins } from 'vite-plus';
+import vue from '@vitejs/plugin-vue'; // or react, solid, etc.
+import { twd } from 'twd-js/vite-plugin';
+
+export default defineConfig({
+  plugins: lazyPlugins(() => [
+    vue(),
+    twd({
+      testFilePattern: '/**/*.twd.test.ts',
+      open: true,
+      position: 'left',
+    }),
+  ]),
+});
+```
+
+:::
+
 The plugin only runs in `vite dev` (`apply: 'serve'`), so production builds never include any TWD code.
+
+The other pages show the Vite setup. In Vite+, the `twd()` options are the same.
 
 ::: tip Using Angular or another non-Vite tool?
 Skip to [Manual setup for non-Vite projects](#manual-setup-for-non-vite-projects) below.
@@ -75,9 +103,17 @@ Skip to [Manual setup for non-Vite projects](#manual-setup-for-non-vite-projects
 
 If you plan to use API mocking, set up the mock service worker:
 
-```bash
+::: code-group
+
+```bash [Vite]
 npx twd-js init public --save
 ```
+
+```bash [Vite+]
+vp exec twd-js init public --save
+```
+
+:::
 
 This copies the required `mock-sw.js` file to your public directory.
 

@@ -28,6 +28,7 @@ Sites that ship the TWD sidebar on purpose, so you can run their tests yourself:
 
 | Repository | Framework | What it demonstrates |
 |------------|-----------|----------------------|
+| [twd-vp-vue](https://github.com/BRIKEV/twd-vp-vue) | Vue + Vite+ | TWD in every part of Vite+: the `twd()` plugin in `vp dev`, `twd-lint` in `vp lint` through Oxlint, the commit hook, coverage and CI |
 | [twd-story](https://github.com/BRIKEV/twd-story) | Vue + Vite+ | The [live tour](https://try.twd.dev): TWD shipped to production with `initTWD`, pages that react to the sidebar, and a PR recorded by CI |
 | [twd-shadcn](https://github.com/BRIKEV/twd-shadcn) | React + shadcn/ui | Testing shadcn components (forms, dialogs, tables) with [live demo](https://brikev.github.io/twd-shadcn/) |
 | [twd-react-router](https://github.com/BRIKEV/twd-react-router) | React Router (Framework Mode) | SSR-compatible setup with `createRoutesStub`, loader mocking |
