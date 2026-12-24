@@ -106,6 +106,15 @@
         "doc",
         "example"
       ]
+    },
+    {
+      "login": "mintstorms80",
+      "name": "Ivaylo ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/309120163?v=4",
+      "profile": "https://github.com/mintstorms80",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "contributorsPerLine": 7,
