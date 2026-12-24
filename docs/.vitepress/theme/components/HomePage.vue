@@ -1,19 +1,20 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import ThesisBanner from './ThesisBanner.vue'
+import AppStories from './AppStories.vue'
 import DeferredVideo from './DeferredVideo.vue'
 import InstallCommand from './InstallCommand.vue'
 import RecordReview from './RecordReview.vue'
 
 const loaded = ref(false)
 
-// Quick start tabs: agent paths first, the hand-written install last.
+// Quick start tabs: the hand-written install first, agent paths after it.
 const quickStartTabs = [
+  { id: 'manual', label: 'By hand' },
   { id: 'claude', label: 'Claude Code' },
   { id: 'agents', label: 'Other agents' },
-  { id: 'manual', label: 'Manual install' },
 ]
-const quickStartTab = ref('claude')
+const quickStartTab = ref('manual')
 
 function onTabKey(event, index) {
   const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
@@ -38,16 +39,43 @@ const benchRows = [
   { tool: 'Playwright', time: '6 min 48 s', pct: 100, note: 'Chrome, all 209' },
 ]
 
-const contactUrl = 'mailto:hello@twd.dev'
+// Numbers from run 50528821682 of twd-backoffice-example (TWD Tests workflow).
+const checks = [
+  {
+    name: 'Tests',
+    result: '209 passed',
+    text: 'Does the app still work? A failed test fails the job, and the report shows which one and why.',
+    link: 'Run it in CI',
+    href: '/ci-execution',
+  },
+  {
+    name: 'API contracts',
+    result: '669 mocks checked, 0 errors',
+    text: 'Do the mocks still match the API? Each one is checked against your OpenAPI spec, so a missing or renamed field can fail the run.',
+    link: 'Contract testing',
+    href: '/contract-testing',
+  },
+  {
+    name: 'Coverage',
+    result: '97.9 % of lines',
+    text: 'Which code did no test run? The same run collects it, once your app is instrumented with Istanbul.',
+    link: 'Set up coverage',
+    href: '/coverage',
+  },
+]
 
 const faqs = [
   {
     q: 'What does TWD cost?',
-    a: 'Nothing. twd-js, twd-relay, twd-cli and the twd-ai skills are MIT licensed and free to use, for individuals and for companies, with no paid features and no usage limits. If your team wants a hand adopting it, or support with agreed response times, write to hello@twd.dev.'
+    a: 'Nothing. twd-js, twd-cli, twd-lint and the twd-ai skills are MIT licensed, with no paid features and no usage limits.'
   },
   {
     q: 'How is this different from Playwright or Cypress?',
     a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI. In a public benchmark with the same 209 integration tests on one app, TWD ran them in about a minute in CI and Playwright and Cypress in 5 to 7, with the same coverage. The full comparison is at twd.dev/twd-vs-playwright-cypress-vitest.'
+  },
+  {
+    q: 'When should I not use TWD?',
+    a: 'To check that your services work together: TWD mocks the requests, so keep a few end-to-end tests for that. If you need Firefox or Safari in CI: headless runs use Chrome only. With the Next.js App Router: the server owns the rendering there. And if you want a clean page for every test: tests share one loaded app, which makes them fast, but you reset your own state between them.'
   },
   {
     q: 'Is TWD fast enough for a large suite?',
@@ -96,7 +124,6 @@ const faqs = [
           <a href="/getting-started">Docs</a>
           <a href="/community#example-repositories">Examples</a>
           <a href="https://try.twd.dev" class="nav-live-tour" data-umami-event="home_nav_live_tour">Live tour</a>
-          <a href="#for-teams">For teams</a>
           <a href="https://github.com/BRIKEV/twd" target="_blank" rel="noopener" class="nav-github">
             <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
             <span class="nav-github-text">GitHub</span>
@@ -128,9 +155,8 @@ const faqs = [
               <span class="hero-line hero-line--3">you develop in.</span>
             </h1>
             <p class="hero-sub">
-              A sidebar in your dev server runs component and flow tests against your real app.
-              Your AI agent can drive the same loop, and every mock gets checked against the real
-              API before you merge.
+              TWD adds a sidebar to your dev server. Press play on a test and watch it drive your
+              real app, with its real routes and state. The same tests run headlessly in CI.
             </p>
             <div class="hero-actions">
               <a href="/getting-started" class="btn btn-brand" data-umami-event="home_hero_get_started">
@@ -145,37 +171,62 @@ const faqs = [
               </a>
             </p>
           </div>
-          <div class="hero-visual">
-            <DeferredVideo
-              mode="eager"
-              src="/videos/twd-hero.mp4"
-              poster="/images/twd_side_bar_success.png"
-              label="TWD sidebar running tests live inside a Vue app: tests cascade green, a test types itself and executes in the browser"
-              name="hero animation"
-              :width="2080"
-              :height="1336"
-            />
+          <div class="code-block hero-code">
+            <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">order-form.twd.test.ts</span></div>
+            <pre tabindex="0"><code><span class="hl-keyword">import</span> { twd, screenDom, userEvent } <span class="hl-keyword">from</span> <span class="hl-string">'twd-js'</span>
+<span class="hl-keyword">import</span> { describe, it } <span class="hl-keyword">from</span> <span class="hl-string">'twd-js/runner'</span>
+
+describe(<span class="hl-string">'Order form'</span>, () => {
+  it(<span class="hl-string">'creates an order'</span>, <span class="hl-keyword">async</span> () => {
+    <span class="hl-keyword">await</span> twd.mockRequest(<span class="hl-string">'createOrder'</span>, {
+      <span class="hl-prop">method</span>: <span class="hl-string">'POST'</span>,
+      <span class="hl-prop">url</span>: <span class="hl-string">'/api/orders'</span>,
+      <span class="hl-prop">response</span>: { <span class="hl-prop">id</span>: <span class="hl-num">1033</span> },
+      <span class="hl-prop">status</span>: <span class="hl-num">201</span>,
+    })
+    <span class="hl-keyword">await</span> twd.visit(<span class="hl-string">'/orders/new'</span>)
+
+    <span class="hl-keyword">const</span> product = <span class="hl-keyword">await</span> screenDom.findByLabelText(<span class="hl-string">'Product'</span>)
+    <span class="hl-keyword">await</span> userEvent.type(product, <span class="hl-string">'USB-C dock'</span>)
+    <span class="hl-keyword">await</span> userEvent.click(screenDom.getByText(<span class="hl-string">'Create order'</span>))
+
+    <span class="hl-keyword">const</span> toast = <span class="hl-keyword">await</span> screenDom.findByText(<span class="hl-string">'ORD-1033 created'</span>)
+    twd.should(toast, <span class="hl-string">'be.visible'</span>)
+  })
+})</code></pre>
           </div>
         </div>
+      </section>
+
+      <!-- Stories -->
+      <section class="app-stories hp-container" aria-labelledby="stories-heading">
+        <h2 id="stories-heading" class="section-title">Your tests are the stories of your app</h2>
+        <p class="section-sub">
+          Similar to what Storybook does for your components, TWD does for the whole app: run a test
+          and the app stays in that state, with its real routes and data flow. Click one to
+          watch it run at full speed.
+        </p>
+
+        <AppStories />
       </section>
 
       <!-- Quick Start -->
       <section class="quick-start hp-container" aria-labelledby="quick-start-heading">
         <div class="quick-start-grid">
           <div class="quick-start-intro">
-            <h2 id="quick-start-heading" class="section-title">Up and running in three steps</h2>
+            <h2 id="quick-start-heading" class="section-title">Add it to your project</h2>
             <p class="section-sub">
-              Let your AI agent set TWD up and write the first tests, or do it by hand. Either
-              way it is one package and one set of skills, with no second browser to keep open.
+              Install one package, add the Vite plugin and write a test next to your code. If you
+              work with an AI agent, it can do the setup for you.
             </p>
             <p class="quick-start-frameworks">
               Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite,
               Webpack or a CDN.
             </p>
             <ul class="link-list">
-              <li><a href="/ai-overview">Get started with AI agents</a></li>
-              <li><a href="/getting-started">Manual getting started guide</a></li>
+              <li><a href="/getting-started">Getting started guide</a></li>
               <li><a href="/frameworks">Setup for your framework</a></li>
+              <li><a href="/ai-overview">Setup with an AI agent</a></li>
             </ul>
           </div>
 
@@ -344,11 +395,11 @@ claude plugin install twd@twd-ai</code></pre>
                   <div class="code-block">
                     <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">vite.config.ts</span></div>
                     <pre tabindex="0"><code><span class="hl-keyword">import</span> { defineConfig } <span class="hl-keyword">from</span> <span class="hl-string">'vite'</span>;
-  <span class="hl-keyword">import</span> { twd } <span class="hl-keyword">from</span> <span class="hl-string">'twd-js/vite-plugin'</span>;
+<span class="hl-keyword">import</span> { twd } <span class="hl-keyword">from</span> <span class="hl-string">'twd-js/vite-plugin'</span>;
 
-  <span class="hl-keyword">export default</span> <span class="hl-func">defineConfig</span>({
-    <span class="hl-prop">plugins</span>: [<span class="hl-func">twd</span>({ <span class="hl-prop">open</span>: <span class="hl-keyword">true</span> })],
-  });</code></pre>
+<span class="hl-keyword">export default</span> <span class="hl-func">defineConfig</span>({
+  <span class="hl-prop">plugins</span>: [<span class="hl-func">twd</span>({ <span class="hl-prop">open</span>: <span class="hl-keyword">true</span> })],
+});</code></pre>
                   </div>
                 </div>
               </li>
@@ -363,15 +414,15 @@ claude plugin install twd@twd-ai</code></pre>
                   <div class="code-block">
                     <div class="code-header"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span><span class="code-filename">src/App.twd.test.ts</span></div>
                     <pre tabindex="0"><code><span class="hl-keyword">import</span> { twd, userEvent, screenDom } <span class="hl-keyword">from</span> <span class="hl-string">"twd-js"</span>;
-  <span class="hl-keyword">import</span> { describe, it } <span class="hl-keyword">from</span> <span class="hl-string">"twd-js/runner"</span>;
+<span class="hl-keyword">import</span> { describe, it } <span class="hl-keyword">from</span> <span class="hl-string">"twd-js/runner"</span>;
 
-  <span class="hl-func">describe</span>(<span class="hl-string">"App"</span>, () => {
-    <span class="hl-func">it</span>(<span class="hl-string">"should render the heading"</span>, <span class="hl-keyword">async</span> () => {
-      <span class="hl-keyword">await</span> twd.<span class="hl-func">visit</span>(<span class="hl-string">"/"</span>);
-      <span class="hl-keyword">const</span> heading = screenDom.<span class="hl-func">getByRole</span>(<span class="hl-string">"heading"</span>, { <span class="hl-prop">level</span>: <span class="hl-num">1</span> });
-      twd.<span class="hl-func">should</span>(heading, <span class="hl-string">"be.visible"</span>);
-    });
-  });</code></pre>
+<span class="hl-func">describe</span>(<span class="hl-string">"App"</span>, () => {
+  <span class="hl-func">it</span>(<span class="hl-string">"should render the heading"</span>, <span class="hl-keyword">async</span> () => {
+    <span class="hl-keyword">await</span> twd.<span class="hl-func">visit</span>(<span class="hl-string">"/"</span>);
+    <span class="hl-keyword">const</span> heading = screenDom.<span class="hl-func">getByRole</span>(<span class="hl-string">"heading"</span>, { <span class="hl-prop">level</span>: <span class="hl-num">1</span> });
+    twd.<span class="hl-func">should</span>(heading, <span class="hl-string">"be.visible"</span>);
+  });
+});</code></pre>
                   </div>
                 </div>
               </li>
@@ -398,72 +449,13 @@ claude plugin install twd@twd-ai</code></pre>
         </div>
       </section>
 
-      <!-- AI agent loop -->
-      <section class="agent-loop hp-container" aria-labelledby="agent-loop-heading">
-        <div class="agent-grid">
-          <div class="agent-intro">
-            <h2 id="agent-loop-heading" class="section-title">Your agent writes the tests. TWD makes them run.</h2>
-            <p class="section-sub">
-              The agent writes a test, runs it headlessly against your real app with twd-cli,
-              reads the failure, fixes it and re-runs until green. Results come back as
-              structured text, not screenshots, so the loop stays cheap in tokens, and nobody
-              has to keep a browser tab open. The same command runs the suite in CI.
-            </p>
-            <ul class="link-list">
-              <li><a href="/ai-overview">Get started with AI agents</a></li>
-              <li><a href="/ci-execution">Run the suite headlessly with twd-cli</a></li>
-            </ul>
-          </div>
-          <div class="agent-visual">
-            <DeferredVideo
-              src="/videos/twd-concept-agent.mp4"
-              poster="/images/twd-concept-agent-poster.jpg"
-              label="An AI agent writes a test for an empty card number and runs it headless with twd-cli. The test fails with expected and received values, the agent fixes the test, reruns, and both tests pass. twd-relay is shown at the end as the opt-in way to watch runs in your own tab."
-              name="AI loop animation"
-            />
-          </div>
-        </div>
-      </section>
-
-      <!-- Review with your eyes -->
-      <section class="review hp-container" aria-labelledby="review-heading">
-        <h2 id="review-heading" class="section-title">Five green PRs today. What do they look like?</h2>
-        <p class="section-sub">
-          The diff and the test both tell you what the agent thinks it built. Neither shows what
-          the person using the app will see. Put a record label on the pull request, and a minute
-          later there is one video per test the branch added.
-        </p>
-
-        <RecordReview />
-
-        <div class="review-points">
-          <p>
-            <strong>Review with your eyes.</strong> Four clips take a minute to watch and tell you
-            more than the whole diff. That is cheaper than asking a second agent to summarise what
-            the first one did.
-          </p>
-          <p>
-            <strong>No extra tokens.</strong> The recording comes out of your CI, not out of a
-            model. Nothing gets summarised and nothing gets re-read.
-          </p>
-          <p>
-            <strong>Deterministic.</strong> The same run that turned the check green produced the
-            video. Change the behaviour and the video changes, or the test fails and there is no
-            video. It cannot drift from the code.
-          </p>
-        </div>
-
-        <ul class="link-list">
-          <li><a href="/recording#recording-in-ci" data-umami-event="home_review_record_docs">Set up the record job in CI</a></li>
-        </ul>
-      </section>
-
       <!-- Benchmark -->
       <section class="bench hp-container" aria-labelledby="bench-heading">
-        <h2 id="bench-heading" class="section-title">The same 209 tests in five suites.</h2>
+        <h2 id="bench-heading" class="section-title">The same tests run in CI</h2>
         <p class="section-sub">
-          One back-office app, every case ported one to one to TWD, Playwright, Cypress, Vitest and
-          Vitest Browser Mode, with the API mocked and no retries. CI test step, median of every run:
+          <code>npx twd-cli run</code> opens your app in headless Chrome, runs every test and fails
+          the job if one fails. To compare its speed, we wrote the 209 tests of one app in five
+          tools, with the API mocked and no retries. Median time of the CI test step:
         </p>
 
         <ul class="bench-bars" aria-label="CI test step for the 209 tests">
@@ -481,10 +473,6 @@ claude plugin install twd@twd-ai</code></pre>
             real app, and you can watch or replay any of them from the sidebar.
           </p>
           <p>
-            <strong>Same coverage, no extra setup.</strong> 97.9 % of lines, with coverage, role
-            queries and component and module mocking built in.
-          </p>
-          <p>
             <strong>Every line is public.</strong> The app, the five suites and the CI workflows are
             on GitHub, ready for anyone to review or improve.
           </p>
@@ -496,23 +484,57 @@ claude plugin install twd@twd-ai</code></pre>
         </ul>
       </section>
 
-      <!-- For teams -->
-      <section id="for-teams" class="teams" aria-labelledby="teams-heading">
-        <div class="hp-container teams-grid">
-          <div class="teams-intro">
-            <h2 id="teams-heading" class="section-title teams-title">Bringing TWD to your team?</h2>
-            <p class="teams-text">
-              TWD is open source and stays that way. If you would rather not do the adoption work
-              alone, write to us and we set aside as much time as your team needs. We set TWD up in
-              your repo, wire the agent loop and the record job into your CI, and leave you with
-              tests your team wrote together.
+      <!-- Review with your eyes -->
+      <section class="review hp-container" aria-labelledby="review-heading">
+        <h2 id="review-heading" class="section-title">TWD helps you review pull requests</h2>
+        <p class="section-sub">
+          One run in CI answers three questions about a change. This is what it says for the same
+          209-test app:
+        </p>
+
+        <ul class="checks">
+          <li v-for="check in checks" :key="check.name" class="check">
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3 class="check-name">{{ check.name }}</h3>
+            <p class="check-result">{{ check.result }}</p>
+            <p class="check-text">{{ check.text }} <a :href="check.href">{{ check.link }}</a></p>
+          </li>
+        </ul>
+
+        <h3 class="review-videos-title">Tests become videos in the pull request</h3>
+        <p class="section-sub">
+          Add a <code>record</code> label, and a separate job records the tests the branch added or
+          changed, then comments the link. Reviewers see the change without checking out the branch.
+        </p>
+
+        <RecordReview />
+
+        <ul class="link-list">
+          <li><a href="/recording#recording-in-ci" data-umami-event="home_review_record_docs">Set up the record job in CI</a></li>
+        </ul>
+      </section>
+
+      <!-- AI agent loop -->
+      <section class="agent-loop hp-container" aria-labelledby="agent-loop-heading">
+        <div class="agent-grid">
+          <div class="agent-intro">
+            <h2 id="agent-loop-heading" class="section-title">An AI agent can run them too</h2>
+            <p class="section-sub">
+              twd-cli prints results as structured text, so an agent can write a test, run it
+              against your app, read the failure and fix it. The twd-ai skills teach it how.
             </p>
+            <ul class="link-list">
+              <li><a href="/ai-overview">Get started with AI agents</a></li>
+              <li><a href="/ci-execution">Run the suite headlessly with twd-cli</a></li>
+            </ul>
           </div>
-          <div class="teams-cta">
-            <a :href="contactUrl" class="btn btn-light" data-umami-event="home_teams_contact">
-              <span>Email hello@twd.dev</span>
-            </a>
-            <p class="teams-note">MIT licensed and free for companies. See <a href="/support">support</a> for response times and versions.</p>
+          <div class="agent-visual">
+            <DeferredVideo
+              src="/videos/twd-concept-agent.mp4"
+              poster="/images/twd-concept-agent-poster.jpg"
+              label="An AI agent writes a test for an empty card number and runs it headless with twd-cli. The test fails with expected and received values, the agent fixes the test, reruns, and both tests pass. twd-relay is shown at the end as the opt-in way to watch runs in your own tab."
+              name="AI loop animation"
+            />
           </div>
         </div>
       </section>
@@ -535,8 +557,7 @@ claude plugin install twd@twd-ai</code></pre>
 
       <!-- Closing -->
       <section class="closing hp-container">
-        <ThesisBanner size="lg" />
-        <p class="closing-line">Testing isn't a phase. It's how you build.</p>
+        <ThesisBanner size="md" />
         <a href="/twd-manifesto" class="closing-link">Read the manifesto<span class="visually-hidden"> on testing philosophy</span></a>
         <div class="closing-actions">
           <InstallCommand umami-event="home_closing_copy_install" />
@@ -550,12 +571,13 @@ claude plugin install twd@twd-ai</code></pre>
 
     <footer class="hp-footer hp-container">
       <nav class="hp-footer-links" aria-label="Footer">
+        <a href="/support" class="hp-footer-link">Support</a>
         <a href="/accessibility-statement" class="hp-footer-link">Accessibility Statement</a>
         <a href="https://github.com/BRIKEV/twd" target="_blank" rel="noopener" class="hp-footer-link">GitHub<span class="visually-hidden"> (opens in new tab)</span></a>
         <a href="https://www.npmjs.com/package/twd-js" target="_blank" rel="noopener" class="hp-footer-link">npm<span class="visually-hidden"> (opens in new tab)</span></a>
         <a href="https://www.youtube.com/@twd-dev/videos" target="_blank" rel="noopener" class="hp-footer-link">YouTube<span class="visually-hidden"> (opens in new tab)</span></a>
       </nav>
-      <p class="hp-footer-meta">Released under the MIT License. Copyright © 2026 BRIKEV.</p>
+      <p class="hp-footer-meta">Maintained by <a href="https://github.com/kevinccbsg" class="hp-footer-link">Kevin Martínez</a> and <a href="https://github.com/BRIKEV/twd/graphs/contributors" class="hp-footer-link">contributors</a>. MIT License.</p>
     </footer>
   </div>
 </template>
@@ -864,11 +886,10 @@ html.dark .hero-oss:hover {
   text-decoration: underline;
 }
 
-.hero-visual :deep(.dvideo-media) {
-  aspect-ratio: 2080 / 1336;
-  border-radius: var(--hp-radius);
-  border: 1px solid var(--hp-border);
-  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.2);
+.hero-code.code-block pre code { font-size: 0.72rem; }
+
+.app-stories {
+  padding-bottom: var(--hp-section-gap);
 }
 
 /* ============================================
@@ -1103,6 +1124,70 @@ html.dark .qs-tab.is-active {
   margin-top: 40px;
 }
 
+.checks {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  border: 1px solid var(--hp-border);
+  border-radius: var(--hp-radius);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 18px 210px minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 18px 20px;
+}
+
+.check + .check {
+  border-top: 1px solid var(--hp-border);
+}
+
+.check-icon {
+  margin-top: 3px;
+  color: var(--pipeline-green);
+}
+
+.check-name {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.check-result {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+.check-text {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
+.check-text a {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.review-videos-title {
+  margin: 56px 0 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-text-1);
+}
+
 .bench {
   padding-bottom: var(--hp-section-gap);
 }
@@ -1183,66 +1268,6 @@ html.dark .qs-tab.is-active {
 
 .review .link-list {
   margin-top: 32px;
-}
-
-/* ============================================
-   For teams (full-bleed band)
-   ============================================ */
-.teams {
-  background: var(--hp-band-bg);
-  color: var(--hp-band-text);
-  padding: 80px 0;
-  margin-bottom: var(--hp-section-gap);
-}
-
-.teams-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 48px;
-  align-items: center;
-}
-
-.teams-title {
-  color: var(--hp-band-text);
-}
-
-.teams-text {
-  margin: 16px 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  color: var(--hp-band-muted);
-  max-width: var(--hp-measure);
-}
-
-.teams-cta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.teams-note {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--hp-band-muted);
-}
-
-.teams-note a {
-  color: var(--hp-band-text);
-  text-decoration: underline;
-}
-
-/* The site-wide focus ring is text-1, which is dark on light and would vanish
-   on the teal band. */
-.teams :focus-visible {
-  outline-color: #fff;
-}
-
-@media (min-width: 901px) {
-  .teams-cta {
-    align-items: flex-end;
-    text-align: right;
-  }
 }
 
 /* ============================================
@@ -1334,11 +1359,6 @@ details[open] .faq-marker::after {
   padding-bottom: 24px;
 }
 
-.closing-line {
-  margin: 0;
-  font-size: 1.125rem;
-  color: var(--vp-c-text-2);
-}
 
 .closing-link {
   display: inline-block;
@@ -1412,6 +1432,16 @@ details[open] .faq-marker::after {
     grid-template-columns: 120px minmax(0, 1fr) 96px;
   }
 
+  .check {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .check-text {
+    grid-column: 2;
+    grid-row: auto;
+    margin-top: 6px;
+  }
+
   .bench-note {
     grid-column: 2 / -1;
     margin-top: -8px;
@@ -1421,7 +1451,6 @@ details[open] .faq-marker::after {
   .hero-grid,
   .quick-start-grid,
   .agent-grid,
-  .teams-grid,
   .faq-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
@@ -1446,9 +1475,6 @@ details[open] .faq-marker::after {
     font-size: 1.625rem;
   }
 
-  .teams {
-    padding: 56px 0;
-  }
 }
 
 @media (max-width: 640px) {
