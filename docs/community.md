@@ -9,16 +9,16 @@ Real-world examples, tutorials, and community content for TWD.
 
 ## Live Showcase
 
-Sites that ship the TWD sidebar on purpose, so you can run their tests yourself:
+A site that ships the TWD sidebar on purpose, so you can run its tests yourself:
 
 - **[TWD live tour](https://try.twd.dev)** — A guided tour where every step is a test you run from the sidebar: your first test, pacing, API mocking with no backend, and a shop with its whole suite under Run All. Its pull requests show [what a recorded PR looks like](https://github.com/BRIKEV/twd-story/pull/1).
-- **[TWD + shadcn/ui Showcase](https://brikev.github.io/twd-shadcn/)** — Interactive demo with component tests you can run yourself.
 
 ## Example Repositories
 
 | Repository | Framework | What it demonstrates |
 |------------|-----------|----------------------|
 | [twd-story](https://github.com/BRIKEV/twd-story) | Vue + Vite+ | The [live tour](https://try.twd.dev): TWD shipped to production with `initTWD`, pages that react to the sidebar, and a PR recorded by CI |
+| [twd-backoffice-example](https://github.com/BRIKEV/twd-backoffice-example) | React + Vite+ | A large back office (orders, customers, invoices, shipments) with 209 tests, and the same suite ported to Playwright, Cypress and Vitest to [compare them](/twd-vs-playwright-cypress-vitest) |
 | [twd-shadcn](https://github.com/BRIKEV/twd-shadcn) | React + shadcn/ui | Testing shadcn components (forms, dialogs, tables) with [live demo](https://brikev.github.io/twd-shadcn/) |
 | [twd-react-router](https://github.com/BRIKEV/twd-react-router) | React Router (Framework Mode) | SSR-compatible setup with `createRoutesStub`, loader mocking |
 | [twd-tanstack-example](https://github.com/BRIKEV/twd-tanstack-example) | React + TanStack Router | TanStack Router integration with route + loader testing |
