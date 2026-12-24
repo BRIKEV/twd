@@ -4,7 +4,7 @@ Guidance for any AI agent working in this repository (Claude Code, Codex, Cursor
 
 ## Contributing Changes
 
-**To add a feature, fix a bug or change behavior, you must follow the `contributing` skill: [`.claude/skills/contributing/SKILL.md`](./.claude/skills/contributing/SKILL.md).** In Claude Code, run `/contributing <issue number>`. In any other agent, read that file before doing anything else and follow its phases in order. Releases and dependency bumps do not need it.
+**To add a feature, fix a bug, change behavior, or do a docs or chore change, you must follow the `contributing` skill: [`.claude/skills/contributing/SKILL.md`](./.claude/skills/contributing/SKILL.md).** In Claude Code, run `/contributing <issue number>`. In any other agent, read that file before doing anything else and follow its phases in order. Releases and dependency bumps do not need it.
 
 ## Project Overview
 

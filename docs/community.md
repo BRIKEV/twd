@@ -7,22 +7,11 @@ description: Real-world examples, tutorials, and community content for TWD
 
 Real-world examples, tutorials, and community content for TWD.
 
-## Contributors
-
-People from the community who have shipped code, docs, or other improvements to TWD. If you're starting out in tech and looking for a beginner-friendly first PR, see the [open issues](https://github.com/BRIKEV/twd/issues) — reach out and I'll help with setup and walk you through it.
-
-| Contributor | Contribution |
-|-------------|--------------|
-| [Francisco Javier Rodriguez](https://github.com/DamonCaos) | Documentation — [PR #230](https://github.com/BRIKEV/twd/pull/230) |
-| [Guillermo Ruiz Arranz](https://github.com/codesthenos) | Code — [PR #232](https://github.com/BRIKEV/twd/pull/232) |
-| [Roberto Gomez Fabrega](https://github.com/Rober040992) | Documentation — [PR #239](https://github.com/BRIKEV/twd/pull/239) |
-
 ## Live Showcase
 
-Sites that ship the TWD sidebar on purpose, so you can run their tests yourself:
+A site that ships the TWD sidebar on purpose, so you can run its tests yourself:
 
 - **[TWD live tour](https://try.twd.dev)** — A guided tour where every step is a test you run from the sidebar: your first test, pacing, API mocking with no backend, and a shop with its whole suite under Run All. Its pull requests show [what a recorded PR looks like](https://github.com/BRIKEV/twd-story/pull/1).
-- **[TWD + shadcn/ui Showcase](https://brikev.github.io/twd-shadcn/)** — Interactive demo with component tests you can run yourself.
 
 ## Example Repositories
 
@@ -30,6 +19,7 @@ Sites that ship the TWD sidebar on purpose, so you can run their tests yourself:
 |------------|-----------|----------------------|
 | [twd-vp-vue](https://github.com/BRIKEV/twd-vp-vue) | Vue + Vite+ | TWD in every part of Vite+: the `twd()` plugin in `vp dev`, `twd-lint` in `vp lint` through Oxlint, the commit hook, coverage and CI |
 | [twd-story](https://github.com/BRIKEV/twd-story) | Vue + Vite+ | The [live tour](https://try.twd.dev): TWD shipped to production with `initTWD`, pages that react to the sidebar, and a PR recorded by CI |
+| [twd-backoffice-example](https://github.com/BRIKEV/twd-backoffice-example) | React + Vite+ | A large back office (orders, customers, invoices, shipments) with 209 tests, and the same suite ported to Playwright, Cypress and Vitest to [compare them](/twd-vs-playwright-cypress-vitest) |
 | [twd-shadcn](https://github.com/BRIKEV/twd-shadcn) | React + shadcn/ui | Testing shadcn components (forms, dialogs, tables) with [live demo](https://brikev.github.io/twd-shadcn/) |
 | [twd-react-router](https://github.com/BRIKEV/twd-react-router) | React Router (Framework Mode) | SSR-compatible setup with `createRoutesStub`, loader mocking |
 | [twd-tanstack-example](https://github.com/BRIKEV/twd-tanstack-example) | React + TanStack Router | TanStack Router integration with route + loader testing |
@@ -73,3 +63,7 @@ Talks:
 ## Blog Posts
 
 Written by [Kevin Martinez](https://www.linkedin.com/in/kevinjmartinez/), TWD maintainer. More posts on [DEV.to](https://dev.to/kevinccbsg). Follow on [Bluesky](https://bsky.app/profile/kevintwd.bsky.social).
+
+## Contributors
+
+Thanks to [everyone who has contributed to TWD](https://github.com/BRIKEV/twd#contributors-). If you're looking for a beginner-friendly first PR, see the [good first issues](https://github.com/BRIKEV/twd/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). Reach out and I'll help with setup and walk you through it.

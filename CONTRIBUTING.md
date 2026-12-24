@@ -46,6 +46,7 @@ npm run test:ci
    git checkout -b feat/my-feature
    # or
    git checkout -b fix/my-bugfix
+   # or docs/my-page, chore/my-cleanup
    ```
 
 2. **Run the dev server** to work on the library:
@@ -197,7 +198,7 @@ For feature requests, use the [Feature Request Template](.github/ISSUE_TEMPLATE/
 
 We welcome the use of AI tools (GitHub Copilot, Claude Code, Cursor, etc.) to assist with contributions, but with strict guidelines:
 
-1. **Use the `contributing` skill**: it is required for every AI-assisted feature, fix or behavior change. In Claude Code, run `/contributing <issue number>`. With any other agent, tell it to follow [`.claude/skills/contributing/SKILL.md`](.claude/skills/contributing/SKILL.md) (agents that read [AGENTS.md](AGENTS.md) are sent there). It guides the work from the issue to the PR: failing tests, code, example, docs and PR description.
+1. **Use the `contributing` skill**: it is required for every AI-assisted contribution, docs and chores included. In Claude Code, run `/contributing <issue number>`. With any other agent, tell it to follow [`.claude/skills/contributing/SKILL.md`](.claude/skills/contributing/SKILL.md) (agents that read [AGENTS.md](AGENTS.md) are sent there). It guides the work from the issue to the PR: failing tests, code, example, docs and PR description.
 
 2. **Issue-first**: AI-generated features or changes will only be accepted if they originate from a GitHub issue **approved by a maintainer** before implementation begins. An issue is approved if it has the `ready to develop` label or if a maintainer opened it. Anyone can open an issue: once it is agreed, a maintainer adds the label and it is free to take.
 
