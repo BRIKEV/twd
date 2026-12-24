@@ -29,14 +29,14 @@ onMounted(() => {
   requestAnimationFrame(() => { loaded.value = true })
 })
 
-// CI test step for the 209 tests of twd-backoffice-example, median of every run.
-// Source: /twd-vs-playwright-cypress-vitest (bars relative to the slowest).
+// CI test step for the 209 tests of twd-backoffice-example, median of every green run.
+// Source: the README of BRIKEV/twd-backoffice-example (bars relative to the slowest).
 const benchRows = [
-  { tool: 'Vitest', time: '36 s', pct: 9, note: 'jsdom, 204 of 209 cases' },
-  { tool: 'Vitest Browser Mode', time: '50 s', pct: 12, note: 'Chromium, all 209' },
-  { tool: 'TWD', time: '57 s', pct: 14, note: 'Chrome, all 209' },
-  { tool: 'Cypress', time: '4 min 47 s', pct: 70, note: 'Chrome, all 209' },
-  { tool: 'Playwright', time: '6 min 48 s', pct: 100, note: 'Chrome, all 209' },
+  { tool: 'Vitest', time: '36 s', pct: 11, note: 'jsdom, 204 of 209 cases' },
+  { tool: 'Vitest Browser Mode', time: '44 s', pct: 13, note: 'Chromium, all 209' },
+  { tool: 'TWD', time: '58 s', pct: 17, note: 'Chrome, all 209' },
+  { tool: 'Cypress', time: '4 min 57 s', pct: 88, note: 'Chrome, all 209' },
+  { tool: 'Playwright', time: '5 min 37 s', pct: 100, note: 'Chrome, all 209' },
 ]
 
 // Numbers from run 50528821682 of twd-backoffice-example (TWD Tests workflow).
@@ -71,7 +71,7 @@ const faqs = [
   },
   {
     q: 'How is this different from Playwright or Cypress?',
-    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI. In a public benchmark with the same 209 integration tests on one app, TWD ran them in about a minute in CI and Playwright and Cypress in 5 to 7, with the same coverage. The full comparison is at twd.dev/twd-vs-playwright-cypress-vitest.'
+    a: 'TWD validates your frontend UI logic with mocked boundaries. Playwright and Cypress validate that your systems work together end to end. They complement each other: TWD for fast deterministic feedback while you develop, end-to-end tests for full integration in CI. In a public benchmark with the same 209 integration tests on one app, TWD ran them in about a minute in CI and Playwright and Cypress in about 5, with the same coverage. The full comparison is at twd.dev/twd-vs-playwright-cypress-vitest.'
   },
   {
     q: 'When should I not use TWD?',
@@ -79,11 +79,11 @@ const faqs = [
   },
   {
     q: 'Is TWD fast enough for a large suite?',
-    a: 'In the public benchmark, 209 integration tests of a back-office app run in 57 s in GitHub Actions and 51 s on a laptop, in a real Chrome. Vitest with jsdom was faster, 36 s in CI, but it never opens a browser and could not run the 5 cases that need real layout or a canvas. TWD runs the tests inside the app that is already loaded, so the app boots once instead of once per test.'
+    a: 'In the public benchmark, 209 integration tests of a back-office app run in 58 s in GitHub Actions and 51 s on a laptop, in a real Chrome. Vitest with jsdom was faster, 36 s in CI, but it never opens a browser and could not run the 5 cases that need real layout or a canvas. TWD runs the tests inside the app that is already loaded, so the app boots once instead of once per test.'
   },
   {
     q: 'How is this different from Vitest Browser Mode?',
-    a: 'Vitest Browser Mode mounts your component in a purpose-built harness page. TWD runs inside your actual dev server, so both styles are available: drive the whole app through its real routes, or call Testing Library render() to mount a single component. Either way the providers, router and network around it are the real ones, and both run in the same session under one coverage report. In the public benchmark, Browser Mode ran the same 209 tests in 50 s in CI, next to TWD\'s 57 s.'
+    a: 'Vitest Browser Mode mounts your component in a purpose-built harness page. TWD runs inside your actual dev server, so both styles are available: drive the whole app through its real routes, or call Testing Library render() to mount a single component. Either way the providers, router and network around it are the real ones, and both run in the same session under one coverage report. In the public benchmark, Browser Mode ran the same 209 tests in 44 s in CI, next to TWD\'s 58 s.'
   },
   {
     q: 'Do I have to drop my Vitest tests?',
@@ -208,6 +208,98 @@ describe(<span class="hl-string">'Order form'</span>, () => {
         </p>
 
         <AppStories />
+      </section>
+
+      <!-- Review with your eyes -->
+      <section class="review hp-container" aria-labelledby="review-heading">
+        <h2 id="review-heading" class="section-title">TWD helps you review pull requests</h2>
+        <p class="section-sub">
+          One run in CI answers three questions about a change. This is what it says for a
+          back-office app with 209 tests:
+        </p>
+
+        <ul class="checks">
+          <li v-for="check in checks" :key="check.name" class="check">
+            <svg class="check-icon" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3 class="check-name">{{ check.name }}</h3>
+            <p class="check-result">{{ check.result }}</p>
+            <p class="check-text">{{ check.text }} <a :href="check.href">{{ check.link }}</a></p>
+          </li>
+        </ul>
+
+        <h3 class="review-videos-title">Tests become videos in the pull request</h3>
+        <p class="section-sub">
+          Add a <code>record</code> label, and a separate job records the tests the branch added or
+          changed, then comments the link. Reviewers see the change without checking out the branch.
+        </p>
+
+        <RecordReview />
+
+        <ul class="link-list">
+          <li><a href="/recording#recording-in-ci" data-umami-event="home_review_record_docs">Set up the record job in CI</a></li>
+          <li><a href="https://github.com/BRIKEV/twd-vue-example/pull/3#issuecomment-5598910647" target="_blank" rel="noopener" data-umami-event="home_review_real_comment">See the comment on a real pull request<span class="visually-hidden"> (opens in new tab)</span></a></li>
+        </ul>
+      </section>
+
+      <!-- Benchmark -->
+      <section class="bench hp-container" aria-labelledby="bench-heading">
+        <h2 id="bench-heading" class="section-title">The same tests run in CI</h2>
+        <p class="section-sub">
+          <code>npx twd-cli run</code> opens your app in headless Chrome, runs every test and fails
+          the job if one fails. To compare its speed, we wrote the 209 tests of that app in five
+          tools, with the API mocked and no retries. Median time of the CI test step:
+        </p>
+
+        <ul class="bench-bars" aria-label="CI test step for the 209 tests">
+          <li v-for="row in benchRows" :key="row.tool" class="bench-row" :class="{ 'is-twd': row.tool === 'TWD' }">
+            <span class="bench-tool">{{ row.tool }}</span>
+            <span class="bench-track"><span class="bench-bar" :style="{ width: row.pct + '%' }"></span></span>
+            <span class="bench-time">{{ row.time }}</span>
+            <span class="bench-note">{{ row.note }}</span>
+          </li>
+        </ul>
+
+        <div class="review-points">
+          <p>
+            <strong>A real browser in about a minute.</strong> Every case runs in Chrome against the
+            real app, and you can watch or replay any of them from the sidebar.
+          </p>
+          <p>
+            <strong>Every line is public.</strong> The app, the five suites and the CI workflows are
+            on GitHub, ready for anyone to review or improve.
+          </p>
+          <p>
+            <strong>One tab, one test after another.</strong> No test starts from a clean page, so
+            each one resets its own state. Against a production build, Playwright with 5 workers
+            takes about 40 s and TWD 44 s.
+          </p>
+        </div>
+
+        <ul class="link-list">
+          <li><a href="/twd-vs-playwright-cypress-vitest" data-umami-event="home_bench_comparison">Read the full comparison</a></li>
+          <li><a href="https://github.com/BRIKEV/twd-backoffice-example" target="_blank" rel="noopener" data-umami-event="home_bench_repo">See the repo<span class="visually-hidden"> (opens in new tab)</span></a></li>
+        </ul>
+      </section>
+
+      <!-- AI agent loop -->
+      <section class="agent-loop hp-container" aria-labelledby="agent-loop-heading">
+        <div class="agent-grid">
+          <div class="agent-intro">
+            <h2 id="agent-loop-heading" class="section-title">An AI agent can run them too</h2>
+            <p class="section-sub">
+              twd-cli prints what failed as plain text. That is enough for an agent to write a test,
+              run it against your app and fix what breaks, with no screenshots. The twd-ai skills
+              teach it how.
+            </p>
+            <ul class="link-list">
+              <li><a href="/ai-overview">Get started with AI agents</a></li>
+              <li><a href="/ci-execution">Run the suite headlessly with twd-cli</a></li>
+            </ul>
+          </div>
+          <div class="agent-visual">
+            <AgentRun />
+          </div>
+        </div>
       </section>
 
       <!-- Quick Start -->
@@ -445,93 +537,6 @@ claude plugin install twd@twd-ai</code></pre>
               </li>
               </ol>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Benchmark -->
-      <section class="bench hp-container" aria-labelledby="bench-heading">
-        <h2 id="bench-heading" class="section-title">The same tests run in CI</h2>
-        <p class="section-sub">
-          <code>npx twd-cli run</code> opens your app in headless Chrome, runs every test and fails
-          the job if one fails. To compare its speed, we wrote the 209 tests of one app in five
-          tools, with the API mocked and no retries. Median time of the CI test step:
-        </p>
-
-        <ul class="bench-bars" aria-label="CI test step for the 209 tests">
-          <li v-for="row in benchRows" :key="row.tool" class="bench-row" :class="{ 'is-twd': row.tool === 'TWD' }">
-            <span class="bench-tool">{{ row.tool }}</span>
-            <span class="bench-track"><span class="bench-bar" :style="{ width: row.pct + '%' }"></span></span>
-            <span class="bench-time">{{ row.time }}</span>
-            <span class="bench-note">{{ row.note }}</span>
-          </li>
-        </ul>
-
-        <div class="review-points">
-          <p>
-            <strong>A real browser in about a minute.</strong> Every case runs in Chrome against the
-            real app, and you can watch or replay any of them from the sidebar.
-          </p>
-          <p>
-            <strong>Every line is public.</strong> The app, the five suites and the CI workflows are
-            on GitHub, ready for anyone to review or improve.
-          </p>
-        </div>
-
-        <ul class="link-list">
-          <li><a href="/twd-vs-playwright-cypress-vitest" data-umami-event="home_bench_comparison">Read the full comparison</a></li>
-          <li><a href="https://github.com/BRIKEV/twd-backoffice-example" target="_blank" rel="noopener" data-umami-event="home_bench_repo">See the repo<span class="visually-hidden"> (opens in new tab)</span></a></li>
-        </ul>
-      </section>
-
-      <!-- Review with your eyes -->
-      <section class="review hp-container" aria-labelledby="review-heading">
-        <h2 id="review-heading" class="section-title">TWD helps you review pull requests</h2>
-        <p class="section-sub">
-          One run in CI answers three questions about a change. This is what it says for the same
-          209-test app:
-        </p>
-
-        <ul class="checks">
-          <li v-for="check in checks" :key="check.name" class="check">
-            <svg class="check-icon" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <h3 class="check-name">{{ check.name }}</h3>
-            <p class="check-result">{{ check.result }}</p>
-            <p class="check-text">{{ check.text }} <a :href="check.href">{{ check.link }}</a></p>
-          </li>
-        </ul>
-
-        <h3 class="review-videos-title">Tests become videos in the pull request</h3>
-        <p class="section-sub">
-          Add a <code>record</code> label, and a separate job records the tests the branch added or
-          changed, then comments the link. Reviewers see the change without checking out the branch.
-        </p>
-
-        <RecordReview />
-
-        <ul class="link-list">
-          <li><a href="/recording#recording-in-ci" data-umami-event="home_review_record_docs">Set up the record job in CI</a></li>
-          <li><a href="https://github.com/BRIKEV/twd-vue-example/pull/3#issuecomment-5598910647" target="_blank" rel="noopener" data-umami-event="home_review_real_comment">See the comment on a real pull request<span class="visually-hidden"> (opens in new tab)</span></a></li>
-        </ul>
-      </section>
-
-      <!-- AI agent loop -->
-      <section class="agent-loop hp-container" aria-labelledby="agent-loop-heading">
-        <div class="agent-grid">
-          <div class="agent-intro">
-            <h2 id="agent-loop-heading" class="section-title">An AI agent can run them too</h2>
-            <p class="section-sub">
-              twd-cli prints what failed as plain text. That is enough for an agent to write a test,
-              run it against your app and fix what breaks, with no screenshots. The twd-ai skills
-              teach it how.
-            </p>
-            <ul class="link-list">
-              <li><a href="/ai-overview">Get started with AI agents</a></li>
-              <li><a href="/ci-execution">Run the suite headlessly with twd-cli</a></li>
-            </ul>
-          </div>
-          <div class="agent-visual">
-            <AgentRun />
           </div>
         </div>
       </section>
