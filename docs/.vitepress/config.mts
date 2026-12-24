@@ -1,34 +1,6 @@
 import { defineConfig, type HeadConfig } from 'vitepress'
 import { SITE_URL, isRedirectStub, seoHead } from './seo'
-
-// Structured data (VideoObject) for the AI agent-loop walkthrough. Emitted only
-// on the page that embeds the video (see transformHead), not site-wide, so Google
-// does not report it on pages where the video is not the main content.
-const agentLoopVideoLd = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'TWD: the AI agent testing loop',
-  description: 'An AI agent writes a TWD test, runs it against the real app, reads the failure, fixes it, and re-runs until green. Results come back as structured text, not screenshots.',
-  thumbnailUrl: 'https://twd.dev/images/twd-agent-loop-poster.jpg',
-  uploadDate: '2026-07-24T00:00:00+02:00',
-  duration: 'PT1M11S',
-  contentUrl: 'https://www.youtube.com/watch?v=0G6xunet-HI',
-  embedUrl: 'https://www.youtube.com/embed/0G6xunet-HI',
-  publisher: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' }
-})
-
-// Structured data (VideoObject) for the UI mode run in the tool comparison.
-const comparisonVideoLd = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'TWD vs Cypress vs Playwright: the same 209 tests run from each UI',
-  description: 'TWD, Cypress and Playwright run the same 209 integration tests of a back-office app from their UI, side by side. TWD finishes in 1 min 03 s, Cypress in 2 min 21 s and Playwright in 2 min 57 s.',
-  thumbnailUrl: 'https://twd.dev/images/twd-vs-playwright-cypress-ui-mode-poster.jpg',
-  uploadDate: '2026-12-10T00:00:00+01:00',
-  duration: 'PT1M',
-  contentUrl: 'https://twd.dev/videos/twd-vs-playwright-cypress-ui-mode.mp4',
-  publisher: { '@type': 'Organization', name: 'BRIKEV', url: 'https://github.com/BRIKEV' }
-})
+import { videoHead, videoSitemap } from './video'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -39,7 +11,9 @@ export default defineConfig({
   sitemap: {
     hostname: SITE_URL,
     // Redirect stubs are not pages to index, so they stay out of the sitemap.
-    transformItems: (items) => items.filter((item) => !isRedirectStub(item.url))
+    transformItems: (items) => items
+      .filter((item) => !isRedirectStub(item.url))
+      .map((item) => videoSitemap[item.url] ? { ...item, video: videoSitemap[item.url] } : item)
   },
   appearance: { initialValue: 'dark' },
   head: [
@@ -88,12 +62,7 @@ export default defineConfig({
   transformHead({ pageData }) {
     // Canonical link + og:url for every page (see ./seo)
     const head: HeadConfig[] = seoHead(pageData)
-    if (pageData.relativePath === 'ai-overview.md') {
-      head.push(['script', { type: 'application/ld+json' }, agentLoopVideoLd])
-    }
-    if (pageData.relativePath === 'twd-vs-playwright-cypress-vitest.md') {
-      head.push(['script', { type: 'application/ld+json' }, comparisonVideoLd])
-    }
+    head.push(...videoHead(pageData))
     return head
   },
   themeConfig: {
@@ -156,6 +125,7 @@ export default defineConfig({
         text: 'Community',
         items: [
           { text: 'Community & Examples', link: '/community' },
+          { text: 'Videos', link: '/videos/' },
           { text: 'Support', link: '/support' },
           { text: 'Accessibility Statement', link: '/accessibility-statement' },
         ]

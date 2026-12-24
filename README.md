@@ -8,51 +8,17 @@
 [![OSAF: TWD (Test While Developing)](https://img.shields.io/badge/Accessibility%20Framework-TWD%20(Test%20While%20Developing)-F143AB?logo=github&logoColor=000000)](https://github.com/open-source-accessibility/Open-Source-Accessibility-Framework/issues/39)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/BRIKEV/twd/main/images/twd-skill.gif" alt="TWD running with an AI agent: tests written and executed in a real browser sidebar" width="800">
+  <img src="https://raw.githubusercontent.com/BRIKEV/twd/main/images/twd-sidebar.gif" alt="Two order form tests played from the TWD sidebar: one creates an order, in the other the server rejects it and the form keeps what was typed" width="800"><br>
+  <sub>Slowed down to 300 ms per step so you can follow it.</sub>
 </p>
 
 > **Frontend tests that run in the browser you develop in.**
 
-A sidebar in your dev server runs component and flow tests against your real app: the same DOM, routes and state you are building. Your AI agent can drive the same loop headlessly, and every mock gets checked against the real API before you merge.
+TWD adds a sidebar to your dev server. Press play on a test and watch it drive your real app, with its real routes and state. The same tests run headlessly in CI.
 
 **[Take the live tour →](https://try.twd.dev)** Run real TWD tests from the sidebar and watch them drive the page, in your browser, with nothing to install. Best on a laptop or desktop.
 
-Open source under the MIT license.
-
-## Why TWD
-
-- **Tests live where you build.** No second browser to keep open and no separate harness. Write a test next to your code and press play in the sidebar.
-- **Built for AI agents.** The agent writes a test, runs it headlessly against your real app, reads the failure, fixes it and re-runs until green. Results come back as structured text, not screenshots, so the loop stays cheap in tokens.
-- **Review AI pull requests with your eyes.** Put a `record` label on a pull request and CI posts one video per test the branch added, from the same run that turned the check green. No extra tokens, and it cannot drift from the code.
-- **Mocks that can't drift.** `twd-cli` validates every mocked response against your OpenAPI spec and points at the exact field that broke, so a renamed field shows up in CI instead of in production.
-- **Mistakes caught before the run.** `twd-lint` flags a missing `await`, a wrong runner import or a forgotten `it.only` in your editor and in CI.
-
-TWD complements end-to-end tools like Playwright and Cypress: TWD gives fast, deterministic feedback on your UI with mocked boundaries while you develop, and end-to-end tests check that your systems work together.
-
 ## Quick start
-
-### With an AI agent
-
-Install the TWD skills in your agent:
-
-```bash
-npx skills add BRIKEV/twd-ai   # Cursor, Copilot, Windsurf, Codex and other agents
-```
-
-On Claude Code, install it as a plugin:
-
-```bash
-claude plugin marketplace add BRIKEV/twd-ai
-claude plugin install twd@twd-ai
-```
-
-The skills are also listed in the [Grok Build Directory](https://grok-build.directory/plugins/twd-test-while-developing).
-
-Then ask your agent to set up TWD (`/twd:twd-setup` in Claude Code, `/twd-setup` in other agents). It detects your stack, installs `twd-js` and `twd-cli`, and wires the Vite plugin. Start `npm run dev` and ask for tests: *"Write tests for the checkout page"*.
-
-→ **[Get started with AI agents](https://twd.dev/ai-overview)**
-
-### By hand
 
 ```bash
 npm install --save-dev twd-js
@@ -92,6 +58,40 @@ Works with React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS, on Vite, Webpa
 
 → **[Full setup guide](https://twd.dev/getting-started)** · **[Framework integration](https://twd.dev/frameworks)**
 
+## What you get
+
+- **Tests next to your app.** Play one test and the app stays on the screen it reached, so you can inspect it in DevTools.
+- **Request mocking built in.** `twd-cli` can also validate the mocked responses against your OpenAPI spec.
+- **Headless runs for CI**, with coverage and an HTML report.
+- **Video for pull requests.** Add a `record` label and a separate job records the tests the branch added or changed.
+- **Linting.** `twd-lint` flags a missing `await`, a wrong runner import or a forgotten `it.only`.
+
+## When not to use TWD
+
+- **To check that your services work together.** TWD tests your frontend with mocked requests. Keep a few end-to-end tests with Playwright or Cypress for the rest.
+- **If you need Firefox or Safari in CI.** Headless runs use Chrome only.
+- **With the Next.js App Router.** The server owns the rendering there, and TWD needs a page that runs in the browser.
+- **If you want a clean page for every test.** Tests share one loaded app. That makes them fast, but you have to reset your own state between them.
+
+## With an AI agent
+
+Install the TWD skills in your agent:
+
+```bash
+npx skills add BRIKEV/twd-ai   # Cursor, Copilot, Windsurf, Codex and other agents
+```
+
+On Claude Code, install it as a plugin:
+
+```bash
+claude plugin marketplace add BRIKEV/twd-ai
+claude plugin install twd@twd-ai
+```
+
+Then ask your agent to set up TWD (`/twd:twd-setup` in Claude Code, `/twd-setup` in other agents). It detects your stack, installs `twd-js` and `twd-cli`, and wires the Vite plugin. Start `npm run dev` and ask for tests: *"Write tests for the checkout page"*.
+
+→ **[Get started with AI agents](https://twd.dev/ai-overview)**
+
 ## The TWD ecosystem
 
 Start with `twd-js`. Add the rest when you need it. Everything is MIT licensed.
@@ -102,7 +102,6 @@ Start with `twd-js`. Add the rest when you need it. Everything is MIT licensed.
 | **[twd-cli](https://twd.dev/ci-execution)** | Headless runs for CI and AI agents, with coverage, [OpenAPI contract validation](https://twd.dev/contract-testing) and [per-test video recording](https://twd.dev/recording). |
 | **[twd-lint](https://twd.dev/linting)** | Catches TWD test mistakes in the editor and in CI before a browser run. Works with `npx twd-lint` or as an ESLint plugin. |
 | **[twd-ai](https://twd.dev/ai-overview)** | Agent skills (and a Claude Code plugin) that set TWD up, then write, run and fix your tests. |
-| **[twd-relay](https://twd.dev/twd-relay)** | Optional: watch your agent's test runs live in your own browser tab. |
 
 ## Examples
 
@@ -127,9 +126,9 @@ Start with `twd-js`. Add the rest when you need it. Everything is MIT licensed.
 - **[AI agents](https://twd.dev/ai-overview)**: Let your agent set up, write and run tests
 - **[API Reference](https://twd.dev/api/)**: Test functions, commands, assertions
 
-## Bringing TWD to your team?
+## Support
 
-TWD is open source and stays that way. If you would rather not do the adoption work alone, write to hello@twd.dev and we set aside as much time as your team needs: we set TWD up in your repo, wire the agent loop and the record job into your CI, and leave you with tests your team wrote together. For response targets, supported versions and support options for teams, see the [support page](https://twd.dev/support).
+TWD is maintained by [Kevin Martínez](https://github.com/kevinccbsg). See the [support page](https://twd.dev/support) for response times and supported versions.
 
 ## Contributing
 

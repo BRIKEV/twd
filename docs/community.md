@@ -17,6 +17,7 @@ A site that ships the TWD sidebar on purpose, so you can run its tests yourself:
 
 | Repository | Framework | What it demonstrates |
 |------------|-----------|----------------------|
+| [twd-vp-vue](https://github.com/BRIKEV/twd-vp-vue) | Vue + Vite+ | TWD in every part of Vite+: the `twd()` plugin in `vp dev`, `twd-lint` in `vp lint` through Oxlint, the commit hook, coverage and CI |
 | [twd-story](https://github.com/BRIKEV/twd-story) | Vue + Vite+ | The [live tour](https://try.twd.dev): TWD shipped to production with `initTWD`, pages that react to the sidebar, and a PR recorded by CI |
 | [twd-backoffice-example](https://github.com/BRIKEV/twd-backoffice-example) | React + Vite+ | A large back office (orders, customers, invoices, shipments) with 209 tests, and the same suite ported to Playwright, Cypress and Vitest to [compare them](/twd-vs-playwright-cypress-vitest) |
 | [twd-shadcn](https://github.com/BRIKEV/twd-shadcn) | React + shadcn/ui | Testing shadcn components (forms, dialogs, tables) with [live demo](https://brikev.github.io/twd-shadcn/) |

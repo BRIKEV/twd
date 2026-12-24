@@ -1,17 +1,14 @@
 <script setup>
 import DeferredVideo from './DeferredVideo.vue'
 
-// The comment mirrors the one the record job posts on a real pull request
-// (linked from "Download the artifact"). Only the first clip is a real video,
-// the paced recording from the Recording Runs docs; the other rows show the
-// shape of the artifact: one file per test the branch added.
-const prUrl = 'https://github.com/BRIKEV/twd-vue-example/pull/3#issuecomment-5598910647'
-
+// The comment mirrors the one the record job posts on a real pull request. The
+// files are what `twd-cli run --record --test "Creating an order"` writes for
+// BRIKEV/twd-backoffice-example, and the open one is its first clip.
 const clips = [
-  { file: 'todos-creates-a-todo-with-every-field.mp4', open: true },
-  { file: 'todos-marks-a-todo-done.mp4' },
-  { file: 'todos-deletes-a-todo.mp4' },
-  { file: 'todos-shows-validation-errors.mp4' },
+  { file: 'order-form-creating-an-order-should-create-a-draft-with-every-line-and-open-it.mp4', open: true },
+  { file: 'order-form-creating-an-order-should-not-send-anything-while-the-form-is-invalid.mp4' },
+  { file: 'order-form-creating-an-order-should-add-and-remove-lines-but-always-keep-one.mp4' },
+  { file: 'order-form-creating-an-order-should-keep-what-the-user-typed-when-the-server-rej.mp4' },
 ]
 </script>
 
@@ -46,7 +43,7 @@ const clips = [
         <div class="pr-comment-body">
           <p class="pr-comment-text">
             Recording: 4 clips, one per test this branch added.
-            <a :href="prUrl" target="_blank" rel="noopener">Download the artifact<span class="pr-sr"> (opens the real pull request on GitHub in a new tab)</span></a>
+            Download the artifact
             and unzip.
           </p>
 
@@ -60,9 +57,9 @@ const clips = [
                 </div>
                 <div v-if="clip.open" class="pr-clip-player">
                   <DeferredVideo
-                    src="/videos/twd-record-paced.mp4"
-                    poster="/images/twd-record-poster.jpg"
-                    label="Recorded test run: a todo form is filled in field by field, typed character by character, then submitted, and the new todo appears in the list below."
+                    src="/videos/twd-record-order.mp4"
+                    poster="/images/twd-record-order-poster.jpg"
+                    label="Recorded test run: the order form is filled in with a customer and two lines, the order is created, and its page opens with the total."
                     name="recorded test clip"
                   />
                 </div>
@@ -237,24 +234,6 @@ const clips = [
 
 .pr-comment-text {
   margin: 0;
-}
-
-.pr-comment-text a {
-  color: var(--vp-c-brand-1);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.pr-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .pr-clips {
