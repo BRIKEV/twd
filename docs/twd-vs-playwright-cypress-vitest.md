@@ -2,7 +2,7 @@
 title: TWD vs Playwright vs Cypress vs Vitest (jsdom and Browser Mode) - Integration Testing Benchmark
 description: The same 209 integration tests on one React app, ported one to one to TWD, Playwright, Cypress, Vitest and Vitest Browser Mode with the API mocked and no retries. CI times, coverage, contract testing, setup and the run from each tool's UI.
 ogImage: /twd-vs-playwright-cypress-vitest-og.png
-ogImageAlt: '209 integration tests in CI, median time of the test step: Vitest 36 s, Vitest Browser Mode 50 s, TWD 57 s, Cypress 4 min 47 s, Playwright 6 min 48 s'
+ogImageAlt: '209 integration tests in CI, median time of the test step: Vitest 36 s, Vitest Browser Mode 44 s, TWD 58 s, Cypress 4 min 57 s, Playwright 5 min 37 s'
 ---
 
 # TWD vs Playwright vs Cypress vs Vitest
@@ -10,7 +10,7 @@ ogImageAlt: '209 integration tests in CI, median time of the test step: Vitest 3
 **The same 209 integration tests of one back-office app, ported one to one to TWD, Playwright,
 Cypress, Vitest and Vitest Browser Mode, with the API mocked and no retries.** TWD runs every case in
 a real browser you can watch, like Playwright and Cypress, in the time range of Vitest rather than
-theirs: about a minute in CI against 5 to 7 minutes. Vitest in jsdom is the fastest and never opens
+theirs: about a minute in CI against 5 to 6 minutes. Vitest in jsdom is the fastest and never opens
 a browser; Vitest Browser Mode keeps most of that speed in a real Chromium.
 
 Every line of it is public: the app, the five suites, the CI workflows and the raw numbers live in
@@ -39,19 +39,19 @@ The same rules for every tool:
 
 ## Results in CI
 
-![CI test step for the 209 tests, median of every run: Vitest 36 s, Vitest Browser Mode 50 s, TWD 57 s, Cypress 4 min 47 s, Playwright 6 min 48 s](/images/integration-benchmark-ci-times.svg)
+![CI test step for the 209 tests, median of every green run: Vitest 36 s, Vitest Browser Mode 44 s, TWD 58 s, Cypress 4 min 57 s, Playwright 5 min 37 s](/images/integration-benchmark-ci-times.svg)
 
 | Tool | Runs in | Tests | CI: test step | CI: whole job | Coverage (lines) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Vitest | jsdom, no browser | 204 of 209 | 36 s | 58 s | 94.5 % |
-| Vitest Browser Mode | Chromium | 209 | 50 s | 1 min 33 s | 97.5 % |
-| TWD | Chrome | 209 | 57 s | 1 min 24 s | 97.9 % |
-| Cypress | Chrome | 209 | 4 min 47 s | 5 min 12 s | 97.7 % |
-| Playwright | Chrome | 209 | 6 min 48 s | 7 min 38 s | 97.7 % |
+| Vitest | jsdom, no browser | 204 of 209 | 36 s | 59 s | 94.5 % |
+| Vitest Browser Mode | Chromium | 209 | 44 s | 1 min 29 s | 97.5 % |
+| TWD | Chrome | 209 | 58 s | 1 min 26 s | 97.9 % |
+| Cypress | Chrome | 209 | 4 min 57 s | 5 min 24 s | 97.7 % |
+| Playwright | Chrome | 209 | 5 min 37 s | 7 min 27 s | 97.7 % |
 
 GitHub Actions `ubuntu-latest` (4 cores), coverage on for every tool. Each time is the median of
-every green run since the suites were complete: 13 runs of TWD, Playwright and Cypress, 9 of
-Vitest and 3 so far of Vitest Browser Mode, which joined last. None had a flaky test. The whole job
+every green run since the suites were complete: 16 runs of TWD, Playwright and Cypress, 12 of
+Vitest and 4 so far of Vitest Browser Mode, which joined last. None had a flaky test. The whole job
 includes install, browser download, lint and the coverage report. Vitest counts 1,408 lines against
 1,343 for the other tools, so read coverage as close, not exact.
 
@@ -60,7 +60,7 @@ for Vitest Browser Mode, 51 s for TWD, 1 min 45 s for Cypress and 1.9 min for Pl
 local workers. Vitest spreads the test files over the cores, so it gains the most from the
 laptop's 10; TWD runs every test one after another in one tab.
 
-![Laptop vs CI for the same 209 tests: Vitest with jsdom 8 s and 36 s, Vitest Browser Mode 10 s and 50 s, TWD 51 s and 57 s](/images/integration-benchmark-laptop-vs-ci.svg)
+![Laptop vs CI for the same 209 tests: Vitest with jsdom 8 s and 36 s, Vitest Browser Mode 10 s and 44 s, TWD 51 s and 58 s](/images/integration-benchmark-laptop-vs-ci.svg)
 
 ## Running the suite from each tool's UI
 
@@ -86,7 +86,7 @@ and it was not recorded here.
 
 ## Where each tool sits
 
-![Where each tool sits: TWD and Vitest Browser Mode run in a real browser in about a minute; Vitest runs in jsdom in about the same time; Cypress and Playwright run in a real browser in five to seven minutes](/images/integration-benchmark-where-each-tool-sits.svg)
+![Where each tool sits: TWD and Vitest Browser Mode run in a real browser in about a minute; Vitest runs in jsdom in about the same time; Cypress and Playwright run in a real browser in five to six minutes](/images/integration-benchmark-where-each-tool-sits.svg)
 
 The numbers split into two groups, and one design decision on each side explains them.
 
@@ -181,7 +181,7 @@ debugging failures; TWD's clips are made for reviewing behaviour.
 ## Limits of this study
 
 - **One app.** Heavier pages or more network could move the numbers.
-- **A handful of runs.** Thirteen CI runs for TWD, Playwright and Cypress, nine for Vitest and three
+- **A handful of runs.** Sixteen CI runs for TWD, Playwright and Cypress, twelve for Vitest and four
   so far for Vitest Browser Mode, with medians and ranges published in the repo. The UI runs are one
   recording each.
 - **The suite was written for TWD first** and then ported. The ports follow each tool's documented

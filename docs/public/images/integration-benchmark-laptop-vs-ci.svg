@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Laptop versus CI for the 209 tests: Vitest jsdom 8 s and 36 s, Vitest Browser Mode 10 s and 50 s, TWD 51 s and 57 s">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Laptop versus CI for the 209 tests: Vitest jsdom 8 s and 36 s, Vitest Browser Mode 10 s and 44 s, TWD 51 s and 58 s">
 <rect width="880" height="400" fill="#ffffff" rx="8"/>
 <text x="24" y="38" font-size="20" font-weight="600" fill="#191919">Laptop vs CI: the same 209 tests</text>
-<text x="24" y="62" font-size="14" fill="#666666">Laptop: 10 cores, no coverage. CI: GitHub's 4-core runner, coverage on, median of every run.</text>
+<text x="24" y="62" font-size="14" fill="#666666">Laptop: 10 cores, no coverage. CI: GitHub's 4-core runner, coverage on, median of every green run.</text>
 <rect x="230" y="78" width="12" height="12" rx="2" fill="#b4c4d4"/><text x="248" y="89" font-size="12" fill="#191919">Laptop</text>
 <rect x="310" y="78" width="12" height="12" rx="2" fill="#3f5873"/><text x="328" y="89" font-size="12" fill="#191919">CI</text>
 <line x1="230.0" y1="110" x2="230.0" y2="332" stroke="#e6e6e6"/>
@@ -28,14 +28,14 @@
 <text x="216" y="230" font-size="11" fill="#666666" text-anchor="end">Chromium</text>
 <path d="M230,198 h92.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-92.7 z" fill="#b4c4d4"/>
 <text x="334.7" y="211" font-size="13" font-weight="600" fill="#191919">10 s</text>
-<path d="M230,218 h479.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-479.3 z" fill="#3f5873"/>
-<text x="721.3" y="231" font-size="13" font-weight="600" fill="#191919">50 s</text>
+<path d="M230,218 h416.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-416.5 z" fill="#3f5873"/>
+<text x="658.5" y="231" font-size="13" font-weight="600" fill="#191919">44 s</text>
 <text x="216" y="288" font-size="15" font-weight="600" fill="#191919" text-anchor="end">TWD</text>
 <text x="216" y="304" font-size="11" fill="#666666" text-anchor="end">Chrome, one tab</text>
 <path d="M230,272 h489.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-489.0 z" fill="#b4c4d4"/>
 <text x="731.0" y="285" font-size="13" font-weight="600" fill="#191919">51 s</text>
-<path d="M230,292 h547.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-547.0 z" fill="#3f5873"/>
-<text x="789.0" y="305" font-size="13" font-weight="600" fill="#191919">57 s</text>
+<path d="M230,292 h561.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-561.5 z" fill="#3f5873"/>
+<text x="803.5" y="305" font-size="13" font-weight="600" fill="#191919">58 s</text>
 <line x1="230" y1="110" x2="230" y2="332" stroke="#999999"/>
 <text x="24" y="384" font-size="12" fill="#666666">Vitest spreads test files over the cores; TWD runs every test one after another in one tab.</text>
 </svg>
