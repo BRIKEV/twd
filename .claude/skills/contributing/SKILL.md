@@ -75,6 +75,8 @@ Branch from an up-to-date `main`, with the name from [Kinds of change](#kinds-of
 
 A new public export in `src/index.ts` also goes in `src/browser-global.ts` (see `AGENTS.md`).
 
+New or changed public types also need a case in `scripts/consumer-types/consumer.ts`, because Vitest does not check types. Use them there as a user would, including the less common inputs (`as const`, unions, optional arguments). See it fail, then pass, with `npm run build && npm run check:types`.
+
 If the same test still fails after 3 different fixes, stop and report the attempts and the last error. Do not skip it.
 
 ### 4. Example test
@@ -116,7 +118,7 @@ npm run check:only
 npm run build
 ```
 
-If `docs/` changed, also `npm run docs:build`. Run the example tests of `twd-test-app` headless (phase 4). Read the output and fix the code until everything passes.
+If public types changed, also `npm run check:types` after the build. If `docs/` changed, also `npm run docs:build`. Run the example tests of `twd-test-app` headless (phase 4). Read the output and fix the code until everything passes.
 
 Then read the whole diff (`git diff main`) as a reviewer would and remove every line that the issue does not need: formatting, leftover logs, generated files, lock file changes.
 
