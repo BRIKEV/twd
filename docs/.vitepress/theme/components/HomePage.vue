@@ -511,6 +511,7 @@ claude plugin install twd@twd-ai</code></pre>
 
         <ul class="link-list">
           <li><a href="/recording#recording-in-ci" data-umami-event="home_review_record_docs">Set up the record job in CI</a></li>
+          <li><a href="https://github.com/BRIKEV/twd-vue-example/pull/3#issuecomment-5598910647" target="_blank" rel="noopener" data-umami-event="home_review_real_comment">See the comment on a real pull request<span class="visually-hidden"> (opens in new tab)</span></a></li>
         </ul>
       </section>
 

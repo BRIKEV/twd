@@ -8,7 +8,8 @@
 [![OSAF: TWD (Test While Developing)](https://img.shields.io/badge/Accessibility%20Framework-TWD%20(Test%20While%20Developing)-F143AB?logo=github&logoColor=000000)](https://github.com/open-source-accessibility/Open-Source-Accessibility-Framework/issues/39)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/BRIKEV/twd/main/images/twd-skill.gif" alt="TWD running with an AI agent: tests written and executed in a real browser sidebar" width="800">
+  <img src="https://raw.githubusercontent.com/BRIKEV/twd/main/images/twd-sidebar.gif" alt="Two order form tests played from the TWD sidebar: one creates an order, in the other the server rejects it and the form keeps what was typed" width="800"><br>
+  <sub>Slowed down to 300 ms per step so you can follow it.</sub>
 </p>
 
 > **Frontend tests that run in the browser you develop in.**
