@@ -127,6 +127,8 @@ await twd.visit("/docs#getting-started");
 await twd.visit("/dashboard", true);
 ```
 
+A visit to the page you are already on starts from a clean screen, even if only the query string or the hash changes. To test a change of the query string without losing the screen, make it from your app's own UI.
+
 ::: warning Application state persists between visits
 `twd.visit()` uses the History API to simulate SPA navigation **without a page reload**. This means in-memory application state (Zustand, Redux, Jotai, module-level variables, localStorage) is **not reset** between calls. You must manually reset application state in `beforeEach` to ensure test isolation. See [State Management & Test Isolation](/writing-tests#state-management-test-isolation) for patterns and examples.
 :::

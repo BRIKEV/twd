@@ -181,13 +181,30 @@ describe('twd visit to the URL the page is already on', () => {
     app.unmount();
   });
 
-  it('goes straight to the target when only the query string differs', async () => {
+  // The router keeps the same route, so the screen would keep the state of the previous test.
+  it.each([
+    ['query string', '/customers/1?tab=orders', '/customers/1?tab=refunds'],
+    ['anchor', '/customers/1', '/customers/1#notes'],
+  ])('goes through a throwaway route when only the %s differs', async (_part, from, to) => {
+    window.history.replaceState({}, '', from);
+    const app = mountApp(60);
+
+    await twd.visit(to);
+
+    expect(app.seen).toHaveLength(2);
+    expect(app.seen[0].path).toMatch(/^\/__dummy_/);
+    expect(app.seen[1].screenWasGone).toBe(true);
+    expect(window.location.href).toBe(window.location.origin + to);
+    app.unmount();
+  });
+
+  it('goes straight to the target when the path differs', async () => {
     window.history.replaceState({}, '', '/customers/1?tab=orders');
     const app = mountApp(0);
 
-    await twd.visit('/customers/1?tab=refunds');
+    await twd.visit('/customers/2?tab=orders');
 
-    expect(app.seen.map((entry) => entry.path)).toEqual(['/customers/1?tab=refunds']);
+    expect(app.seen.map((entry) => entry.path)).toEqual(['/customers/2?tab=orders']);
     app.unmount();
   });
 
@@ -278,6 +295,23 @@ describe('twd visit to the URL the page is already on', () => {
     window.removeEventListener('popstate', onPopState);
     expect(visited[0]).toMatch(/^\/app\/\?lang=es#\/__dummy_/);
     expect(visited[1]).toBe('/app/?lang=es#/orders');
+  });
+
+  it('compares the route in the hash for an app with hash routes', async () => {
+    window.history.replaceState({}, '', '/app/#/orders?page=1');
+    const visited: string[] = [];
+    const onPopState = () => visited.push(window.location.href.replace(window.location.origin, ''));
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/app/#/orders?page=2');
+    await twd.visit('/app/#/customers');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(visited).toEqual([
+      expect.stringMatching(/^\/app\/#\/__dummy_/),
+      '/app/#/orders?page=2',
+      '/app/#/customers',
+    ]);
   });
 
   it('keeps the throwaway route in the path when the hash is an anchor', async () => {
