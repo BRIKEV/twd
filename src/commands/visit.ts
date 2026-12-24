@@ -28,14 +28,20 @@ export const resetVisitState = (): void => {
   unansweredWaits = 0;
 };
 
-/** Path, query string and hash of the page as it is now. */
-const currentUrl = (): string =>
-  window.location.pathname + window.location.search + window.location.hash;
-
-/** `url` resolved against the page, in the same shape as `currentUrl()`. */
+/** Path, query string and hash of `url`, resolved against the page. */
 const resolveUrl = (url: string): string => {
   const target = new URL(url, window.location.href);
   return target.pathname + target.search + target.hash;
+};
+
+/**
+ * The part of `url` that a router matches its routes against: the path, plus
+ * the route in the hash for a hash router. The query string and an anchor are
+ * left out, because changing them keeps the same screen mounted.
+ */
+const routeOf = (url: string): string => {
+  const { pathname, hash } = new URL(url, window.location.href);
+  return hash.startsWith('#/') ? pathname + hash.split('?')[0] : pathname;
 };
 
 /**
@@ -78,15 +84,13 @@ const waitForAppReaction = (timeout: number): Promise<boolean> =>
 export const visit = async (url: string, reload?: boolean): Promise<void> => {
   log(`visit("${url}")`);
 
-  // A navigation to the URL the page is already on changes nothing for a
-  // router, so the screen would stay mounted with the previous test's state
-  // and never ask for its data again. Going through a route that does not
-  // exist first unmounts it. The whole URL is compared: with the path alone,
-  // a URL with a query string never matched and never got the detour.
+  // A navigation to the route the page is already on, even with another query
+  // string or anchor, keeps the screen mounted with the previous test's state.
+  // Going through a route that does not exist first unmounts it.
   // Resolved before the detour: afterwards a relative `url` would resolve
   // against the throwaway route.
   const target = resolveUrl(url);
-  const needsDetour = target === currentUrl() || reload;
+  const needsDetour = routeOf(target) === routeOf(window.location.href) || reload;
   if (needsDetour) {
     window.history.pushState({}, '', throwawayRoute(target));
     window.dispatchEvent(new PopStateEvent('popstate'));
