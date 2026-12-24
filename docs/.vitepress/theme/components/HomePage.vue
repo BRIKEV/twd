@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import ThesisBanner from './ThesisBanner.vue'
 import AppStories from './AppStories.vue'
-import DeferredVideo from './DeferredVideo.vue'
+import AgentRun from './AgentRun.vue'
 import InstallCommand from './InstallCommand.vue'
 import RecordReview from './RecordReview.vue'
 
@@ -520,8 +520,9 @@ claude plugin install twd@twd-ai</code></pre>
           <div class="agent-intro">
             <h2 id="agent-loop-heading" class="section-title">An AI agent can run them too</h2>
             <p class="section-sub">
-              twd-cli prints results as structured text, so an agent can write a test, run it
-              against your app, read the failure and fix it. The twd-ai skills teach it how.
+              twd-cli prints what failed as plain text. That is enough for an agent to write a test,
+              run it against your app and fix what breaks, with no screenshots. The twd-ai skills
+              teach it how.
             </p>
             <ul class="link-list">
               <li><a href="/ai-overview">Get started with AI agents</a></li>
@@ -529,12 +530,7 @@ claude plugin install twd@twd-ai</code></pre>
             </ul>
           </div>
           <div class="agent-visual">
-            <DeferredVideo
-              src="/videos/twd-concept-agent.mp4"
-              poster="/images/twd-concept-agent-poster.jpg"
-              label="An AI agent writes a test for an empty card number and runs it headless with twd-cli. The test fails with expected and received values, the agent fixes the test, reruns, and both tests pass. twd-relay is shown at the end as the opt-in way to watch runs in your own tab."
-              name="AI loop animation"
-            />
+            <AgentRun />
           </div>
         </div>
       </section>
@@ -1102,15 +1098,13 @@ html.dark .qs-tab.is-active {
 
 .agent-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
   gap: 56px;
-  align-items: center;
+  align-items: start;
 }
 
-.agent-visual :deep(.dvideo-media) {
-  border-radius: var(--hp-radius);
-  border: 1px solid var(--hp-border);
-  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.2);
+.agent-visual {
+  min-width: 0;
 }
 
 /* ============================================

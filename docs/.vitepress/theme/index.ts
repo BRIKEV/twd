@@ -1,5 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import HomePage from './components/HomePage.vue'
+import AgentRun from './components/AgentRun.vue'
 import ThesisBanner from './components/ThesisBanner.vue'
 import LandingHero from './components/LandingHero.vue'
 import LandingCrossLinks from './components/LandingCrossLinks.vue'
@@ -13,6 +14,7 @@ export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
     app.component('HomePage', HomePage)
+    app.component('AgentRun', AgentRun)
     app.component('ThesisBanner', ThesisBanner)
     app.component('LandingHero', LandingHero)
     app.component('LandingCrossLinks', LandingCrossLinks)
