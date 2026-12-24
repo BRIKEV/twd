@@ -207,8 +207,8 @@ const formatEachName = (template: string, row: unknown, index: number): string =
   return formatted;
 };
 
-type EachCallback<T> = T extends readonly unknown[]
-  ? (...args: T) => void | Promise<void>
+type EachCallback<T> = [T] extends [readonly unknown[]]
+  ? (...args: { -readonly [K in keyof T]: T[K] }) => void | Promise<void>
   : (row: T) => void | Promise<void>;
 
 interface ItEachRunner<T> {
