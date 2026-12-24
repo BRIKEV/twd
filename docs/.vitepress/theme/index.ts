@@ -6,7 +6,6 @@ import LandingCrossLinks from './components/LandingCrossLinks.vue'
 import YouTubeEmbed from './components/YouTubeEmbed.vue'
 import DeferredVideo from './components/DeferredVideo.vue'
 import TestingTrophy from './components/TestingTrophy.vue'
-import Contributors from './components/Contributors.vue'
 import './style.css'
 
 export default {
@@ -19,6 +18,5 @@ export default {
     app.component('YouTubeEmbed', YouTubeEmbed)
     app.component('DeferredVideo', DeferredVideo)
     app.component('TestingTrophy', TestingTrophy)
-    app.component('Contributors', Contributors)
   },
 }

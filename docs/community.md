@@ -7,12 +7,6 @@ description: Real-world examples, tutorials, and community content for TWD
 
 Real-world examples, tutorials, and community content for TWD.
 
-## Contributors
-
-People from the community who have shipped code, docs, or other improvements to TWD. If you're starting out in tech and looking for a beginner-friendly first PR, see the [open issues](https://github.com/BRIKEV/twd/issues) — reach out and I'll help with setup and walk you through it.
-
-<Contributors />
-
 ## Live Showcase
 
 Sites that ship the TWD sidebar on purpose, so you can run their tests yourself:
@@ -68,3 +62,7 @@ Talks:
 ## Blog Posts
 
 Written by [Kevin Martinez](https://www.linkedin.com/in/kevinjmartinez/), TWD maintainer. More posts on [DEV.to](https://dev.to/kevinccbsg). Follow on [Bluesky](https://bsky.app/profile/kevintwd.bsky.social).
+
+## Contributors
+
+Thanks to [everyone who has contributed to TWD](https://github.com/BRIKEV/twd#contributors-). If you're looking for a beginner-friendly first PR, see the [good first issues](https://github.com/BRIKEV/twd/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). Reach out and I'll help with setup and walk you through it.
