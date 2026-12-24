@@ -1,6 +1,8 @@
 ---
 title: Test user roles and permissions in a React app
 description: TWD tests sign in as Support and as Finance to check what each role can open, then submit a refund that the server rejects.
+ogImage: /images/og-test-user-roles-and-permissions.png
+ogImageAlt: The TWD sidebar next to a back-office app, after a role test
 video:
   src: /videos/twd-roles-and-refund.mp4
   poster: /images/twd-roles-and-refund-poster.jpg

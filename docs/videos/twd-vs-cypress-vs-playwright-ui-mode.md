@@ -1,6 +1,8 @@
 ---
 title: TWD vs Cypress vs Playwright, 209 tests in UI mode
 description: TWD, Cypress and Playwright run the same 209 integration tests of a back-office app from their UI, side by side. TWD finishes in 1 min 03 s, Cypress in 2 min 21 s and Playwright in 2 min 57 s.
+ogImage: /images/og-twd-vs-cypress-vs-playwright-ui-mode.png
+ogImageAlt: TWD, Cypress and Playwright running the same tests side by side
 video:
   src: /videos/twd-vs-playwright-cypress-ui-mode.mp4
   poster: /images/twd-vs-playwright-cypress-ui-mode-poster.jpg

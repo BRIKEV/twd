@@ -25,7 +25,7 @@ const ORDER = [
   // Philosophy, Community
   'twd-manifesto.md', 'motivation.md', 'testing-trophy.md', 'community.md',
   'videos/index.md', 'videos/test-user-roles-and-permissions.md', 'videos/twd-vs-cypress-vs-playwright-ui-mode.md',
-  'videos/ai-agent-testing-loop.md', 'support.md', 'accessibility-statement.md',
+  'support.md', 'accessibility-statement.md',
   // Tutorial
   'tutorial/index.md', 'tutorial/intro.md', 'tutorial/installation.md', 'tutorial/first-test.md',
   'tutorial/api-mocking.md', 'tutorial/ci-integration.md', 'tutorial/coverage.md',

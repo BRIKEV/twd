@@ -113,6 +113,11 @@ function onEnded() {
   background: var(--vp-c-bg-soft);
 }
 
+.story:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
 .story.is-active {
   background: var(--vp-c-bg-soft);
   border-color: var(--vp-c-brand-1);
