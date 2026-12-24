@@ -23,7 +23,9 @@ const ORDER = [
   'twd-ai/evals.md',
   'ai-remote-testing.md', 'agents.md',
   // Philosophy, Community
-  'twd-manifesto.md', 'motivation.md', 'testing-trophy.md', 'community.md', 'support.md', 'accessibility-statement.md',
+  'twd-manifesto.md', 'motivation.md', 'testing-trophy.md', 'community.md',
+  'videos/index.md', 'videos/test-user-roles-and-permissions.md', 'videos/twd-vs-cypress-vs-playwright-ui-mode.md',
+  'support.md', 'accessibility-statement.md',
   // Tutorial
   'tutorial/index.md', 'tutorial/intro.md', 'tutorial/installation.md', 'tutorial/first-test.md',
   'tutorial/api-mocking.md', 'tutorial/ci-integration.md', 'tutorial/coverage.md',
