@@ -77,3 +77,35 @@ describe('App', () => {
     twd.should(heading, 'not.a.valid.assertion');
   });
 });
+
+// The case from issue #538: it.each keeps the parameter types when rows mix types.
+// Each parameter is also assigned to a boolean, which only compiles if it is `any`.
+describe('it.each', () => {
+  it.each([[1, '1.00'], [1000, '1,000.00']])('%d is %s', (amount, expected) => {
+    const values: (string | number)[] = [amount, expected];
+    // @ts-expect-error amount is not any
+    const wrongAmount: boolean = amount;
+    // @ts-expect-error expected is not any
+    const wrongExpected: boolean = expected;
+  });
+
+  it.each([['#a', 'x'], ['#b', 'y']] as const)('%s', (selector, expected) => {
+    const values: ['#a' | '#b', 'x' | 'y'] = [selector, expected];
+    // @ts-expect-error selector is not any
+    const wrongSelector: boolean = selector;
+    // @ts-expect-error expected is not any
+    const wrongExpected: boolean = expected;
+  });
+
+  it.each([{ id: 1 }, { id: 2 }] as const)('$id', ({ id }) => {
+    const value: 1 | 2 = id;
+    // @ts-expect-error id is not any
+    const wrongId: boolean = id;
+  });
+
+  it.each(['a', 1])('%s', (value) => {
+    const same: string | number = value;
+    // @ts-expect-error value is not any
+    const wrongValue: boolean = value;
+  });
+});
