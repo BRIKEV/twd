@@ -192,4 +192,31 @@ describe('formatDiagnostics', () => {
       '            ⚠ getMe was registered before the service worker controlled the page',
     ]);
   });
+
+  it('should cap uncontrolled rules at five and count the rest', () => {
+    const uncontrolled = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    const lines = formatDiagnostics({
+      location: '/orders/1001',
+      serviceWorker: 'uncontrolled',
+      mockRules: {
+        registered: 7,
+        triggered: 0,
+        untriggered: [],
+        uncontrolled,
+      },
+    });
+
+    expect(body(lines)).toEqual([
+      'location    /orders/1001',
+      'worker      no service worker controlling the page',
+      'mock rules  0/7 triggered',
+      '            ⚠ 7 registered before the service worker controlled the page',
+      '              a',
+      '              b',
+      '              c',
+      '              d',
+      '              e',
+      '              +2 more',
+    ]);
+  });
 });
