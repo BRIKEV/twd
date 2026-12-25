@@ -1,3 +1,25 @@
+## <small>1.17.1 (2026-12-25)</small>
+
+* fix(visit): reset the screen when only the query string or hash changes (#546) ([36d7aa5](https://github.com/BRIKEV/twd/commit/36d7aa5c3f07a8534fe4fe461697ad5e058f955f)), closes [#546](https://github.com/BRIKEV/twd/issues/546)
+* fix(runner): infer it.each parameters for tables with mixed row types (#543) ([8701a85](https://github.com/BRIKEV/twd/commit/8701a85c777c9bdde18fdf7daa8d5a802d1d4819)), closes [#543](https://github.com/BRIKEV/twd/issues/543)
+* docs: add mintstorms80 as a contributor for code (#544) ([10d1f71](https://github.com/BRIKEV/twd/commit/10d1f71276552d98ec65a1d0e8be348c6bca4129)), closes [#544](https://github.com/BRIKEV/twd/issues/544)
+* docs: update the benchmark page to the showcase's current numbers (#542) ([0c520d5](https://github.com/BRIKEV/twd/commit/0c520d5de6ede28cfa19a456b97fabe90b2d5f41)), closes [#542](https://github.com/BRIKEV/twd/issues/542)
+* docs: reorder the landing sections and update the benchmark numbers (#541) ([2497f41](https://github.com/BRIKEV/twd/commit/2497f41c2bb18aa5204e6911e361d8d4469f1e62)), closes [#541](https://github.com/BRIKEV/twd/issues/541)
+* docs: ask for a consumer types case in the contributing skill (#539) ([b8d3f92](https://github.com/BRIKEV/twd/commit/b8d3f92b44f42593af0b8212c85873b167a2ba7b)), closes [#539](https://github.com/BRIKEV/twd/issues/539)
+* docs: add Redux Waypoint to the examples and point examples/README to the full list (#537) ([c867775](https://github.com/BRIKEV/twd/commit/c867775bf0c299808fe32add17762bc0efc2d832)), closes [#537](https://github.com/BRIKEV/twd/issues/537)
+* docs: cover docs and chores in the contributing skill (#536) ([a5d0c2c](https://github.com/BRIKEV/twd/commit/a5d0c2cca99ad2d35d132f6e23c0b4c69ded1ad9)), closes [#536](https://github.com/BRIKEV/twd/issues/536)
+* docs: document the Vite+ setup next to the Vite one (#534) ([d095fbd](https://github.com/BRIKEV/twd/commit/d095fbd247636a149233e4109e44aaaee1fc87ea)), closes [#534](https://github.com/BRIKEV/twd/issues/534)
+* docs: rework the landing and README around how TWD works (#535) ([a880da8](https://github.com/BRIKEV/twd/commit/a880da8ffe6a0d73064659a3aa359272bc0eb8a6)), closes [#535](https://github.com/BRIKEV/twd/issues/535)
+* ci: type-check the example tests against the built package (#540) ([ada06b9](https://github.com/BRIKEV/twd/commit/ada06b93fe2a91457f1194e23a09424f19574eb9)), closes [#540](https://github.com/BRIKEV/twd/issues/540)
+
+**`twd.visit` starts from a clean screen when only the query string or the hash changes.** Going from `/list` to `/list?page=2` used to keep the same screen mounted, so what a previous test typed or opened was still there. Now it resets, the same as visiting the exact same URL. With hash routers, the route inside the hash is what counts.
+
+This can change a test that relied on the screen staying mounted between two visits to the same path. To test that kind of navigation, click the link or button that changes the query string instead of calling `twd.visit` again.
+
+**`it.each` infers its parameters for tables with mixed row types.** With an `as const` table whose rows have different types, the parameters of the test function became an implicit `any` and strict mode reported an error, although the test ran fine. They are typed now. Only the types change. Thanks to @mintstorms80.
+
+**Nothing else changes.** No API is added and no dependency changes. The service worker script is the same apart from its version number.
+
 ## <small>1.17.0 (2026-12-23)</small>
 
 * feat(asserts): add be.required assertion (#528) ([5153496](https://github.com/BRIKEV/twd/commit/5153496705977f27281fbca89defd856aacb284e)), closes [#528](https://github.com/BRIKEV/twd/issues/528)
