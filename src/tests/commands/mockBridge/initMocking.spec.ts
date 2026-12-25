@@ -467,4 +467,57 @@ describe('initRequestMocking - multiple calls protection', () => {
 
     consoleWarnSpy.mockRestore();
   });
+
+  it('records registeredWithoutController and warns once after init starts with no controller', async () => {
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const sw = new FakeServiceWorker();
+    // @ts-expect-error -- testing null controller
+    sw.controller = null;
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: sw,
+    });
+
+    const initializing = initRequestMocking();
+    await mockRequest('getMe', { method: 'GET', url: '/api/me', response: {} });
+    await mockRequest('getOrders', { method: 'GET', url: '/api/orders', response: [] });
+
+    expect(window.__TWD_MOCK_STATE__?.initialized).toBe(true);
+    const rules = getRequestMockRules();
+    expect(rules.map((r) => [r.alias, r.registeredWithoutController])).toEqual([
+      ['getMe', true],
+      ['getOrders', true],
+    ]);
+    expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('getMe'));
+
+    // Later, once the worker controls the page, new rules are not flagged.
+    sw.controller = { postMessage: vi.fn() };
+    sw.dispatchControllerChange();
+    await initializing;
+    await mockRequest('getCatalog', { method: 'GET', url: '/api/catalog', response: [] });
+    expect(
+      getRequestMockRules().find((r) => r.alias === 'getCatalog')?.registeredWithoutController,
+    ).toBeUndefined();
+
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('does not warn when mockRequest runs before initRequestMocking starts', async () => {
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const sw = new FakeServiceWorker();
+    // @ts-expect-error -- testing null controller
+    sw.controller = null;
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: sw,
+    });
+
+    await mockRequest('getMe', { method: 'GET', url: '/api/me', response: {} });
+
+    expect(getRequestMockRules()[0]?.registeredWithoutController).toBeUndefined();
+    expect(consoleWarnSpy).not.toHaveBeenCalled();
+
+    consoleWarnSpy.mockRestore();
+  });
 });

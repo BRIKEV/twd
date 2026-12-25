@@ -72,6 +72,35 @@ describe('collectDiagnostics', () => {
       untriggered: ['catalog'],
     });
   });
+
+  it('should report uncontrolled service worker state and rules registered before control', () => {
+    const originalSW = navigator.serviceWorker;
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { controller: null },
+    });
+    vi.mocked(getRequestMockRules).mockReturnValue([
+      { alias: 'getMe', registeredWithoutController: true },
+      { alias: 'catalog' },
+    ] as never);
+    vi.mocked(getRequestCounts).mockReturnValue({});
+
+    try {
+      const diag = collectDiagnostics();
+      expect(diag.serviceWorker).toBe('uncontrolled');
+      expect(diag.mockRules).toEqual({
+        registered: 2,
+        triggered: 0,
+        untriggered: ['getMe', 'catalog'],
+        uncontrolled: ['getMe'],
+      });
+    } finally {
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: originalSW,
+      });
+    }
+  });
 });
 
 describe('formatDiagnostics', () => {
@@ -141,6 +170,26 @@ describe('formatDiagnostics', () => {
       '            ✗ d',
       '            ✗ e',
       '            +2 more',
+    ]);
+  });
+
+  it('should render worker state and rules registered before controller took over', () => {
+    const lines = formatDiagnostics({
+      location: '/orders/1001',
+      serviceWorker: 'uncontrolled',
+      mockRules: {
+        registered: 1,
+        triggered: 0,
+        untriggered: ['getMe'],
+        uncontrolled: ['getMe'],
+      },
+    });
+
+    expect(body(lines)).toEqual([
+      'location    /orders/1001',
+      'worker      no service worker controlling the page',
+      'mock rules  0/1 triggered — getMe never requested',
+      '            ⚠ getMe was registered before the service worker controlled the page',
     ]);
   });
 });
