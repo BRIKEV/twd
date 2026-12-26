@@ -5,7 +5,7 @@
 Full documentation as a single file: https://twd.dev/llms-full.txt
 
 How it fits together:
-- twd-js: the sidebar and test API. Tests live in your app and run against its real routes, providers and component tree.
+- twd-js: the sidebar and test API. Tests live in your app and run against its real routes, providers and component tree. Setup on Vite or Vite+: add the `twd()` plugin from `twd-js/vite-plugin` to `vite.config.ts`, with no changes to the app's code. Angular, Webpack and CDN projects have their own setup in Framework Integration.
 - twd-ai: skills for AI agents. Claude Code plugin (`claude plugin install twd@twd-ai`) or any agent via `npx skills add BRIKEV/twd-ai`. The agent probes the dev server, writes tests, runs them with twd-cli, fixes failures and closes with a full-suite run.
 - twd-cli: the headless runner. The agent loop, CI, sharding, coverage, `--record` video clips and contract validation all use it. It starts the dev server with `webServer` in `twd.config.json`, or uses the one already running. Every run writes `.twd/report/` (`run.json` for agents and scripts, `index.html` for people); add `.twd/` to `.gitignore`.
 
@@ -20,8 +20,8 @@ Key features:
 
 ## Core Concepts
 
-- [Getting Started](https://twd.dev/getting-started): Installation, setup (bundled vs standard), first test, headless run with twd-cli, troubleshooting
-- [Writing Tests](https://twd.dev/writing-tests): Test structure, element selection (TWD native + Testing Library), assertions, user interactions, navigation
+- [Getting Started](https://twd.dev/getting-started): Installation, the `twd()` plugin for Vite and Vite+, service worker, first test, headless run with twd-cli, troubleshooting
+- [Writing Tests](https://twd.dev/writing-tests): Test structure, Testing Library queries (`screenDom.findBy*`), assertions with `twd.should` and `expect`, user interactions, navigation
 - [API Mocking](https://twd.dev/api-mocking): Service worker setup, request mocking patterns, dynamic responses, error handling
 - [Component Testing](https://twd.dev/component-testing): Render a single component with Testing Library in a real browser, and choosing between component and flow tests
 - [Component Mocking](https://twd.dev/component-mocking): MockedComponent wrapper, conditional mocking, error states
@@ -34,7 +34,7 @@ Key features:
 - [Recording Runs](https://twd.dev/recording): Record tests to video with twd-cli, and the record action for pull requests
 - [Coverage](https://twd.dev/coverage): Code coverage reporting
 - [Contract Testing Setup](https://twd.dev/contract-testing-setup): OpenAPI validation setup, contract options, supported validations, PR reports
-- [Framework Integration](https://twd.dev/frameworks): React, Vue, Angular, Solid, Astro, React Router, Nuxt, CRA, HTMX and vanilla JS setup
+- [Framework Integration](https://twd.dev/frameworks): Plugin setup for React, Vue, Solid, Astro, React Router and Nuxt, and the setup without Vite for Angular, CRA/Webpack, HTMX and vanilla JS
 - [Testing Library](https://twd.dev/testing-library): Testing Library integration and selectors
 - [Sharding](https://twd.dev/sharding): Split a long run across parallel CI jobs with --shard and twd-cli merge (beta)
 - [Layout Snapshots](https://twd.dev/layout-snapshots): Catch layout regressions with twd.matchLayout, an in-browser geometry snapshot (beta)
@@ -76,7 +76,7 @@ Key features:
 
 - [API Overview](https://twd.dev/api/): Imports, initialization, type definitions, core concepts
 - [Test Functions](https://twd.dev/api/test-functions): describe, it, each, beforeEach, afterEach, only, skip
-- [TWD Commands](https://twd.dev/api/twd-commands): Element selection, navigation, mocking commands
+- [TWD Commands](https://twd.dev/api/twd-commands): Navigation, input, waiting, request and component mocking commands
 - [Assertions](https://twd.dev/api/assertions): Text, attribute, state, and URL assertions
 
 ## Package landing pages

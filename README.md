@@ -36,6 +36,8 @@ export default defineConfig({
 })
 ```
 
+On Vite+, the plugin goes in the same place: see the [Vite+ setup](https://twd.dev/getting-started#_1-add-the-vite-plugin). Angular, Webpack and CDN projects have [their own setup](https://twd.dev/frameworks).
+
 Write a test next to your code:
 
 ```ts

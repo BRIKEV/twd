@@ -308,12 +308,12 @@ describe(<span class="hl-string">'Order form'</span>, () => {
           <div class="quick-start-intro">
             <h2 id="quick-start-heading" class="section-title">Add it to your project</h2>
             <p class="section-sub">
-              Install one package, add the Vite plugin and write a test next to your code. If you
-              work with an AI agent, it can do the setup for you.
+              On Vite or Vite+, install one package, add the plugin and write a test next to your
+              code. If you work with an AI agent, it can do the setup for you.
             </p>
             <p class="quick-start-frameworks">
-              Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite,
-              Webpack or a CDN.
+              Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS. Angular,
+              Webpack and CDN projects have their own setup.
             </p>
             <ul class="link-list">
               <li><a href="/getting-started">Getting started guide</a></li>
@@ -511,7 +511,7 @@ claude plugin install twd@twd-ai</code></pre>
 <span class="hl-func">describe</span>(<span class="hl-string">"App"</span>, () => {
   <span class="hl-func">it</span>(<span class="hl-string">"should render the heading"</span>, <span class="hl-keyword">async</span> () => {
     <span class="hl-keyword">await</span> twd.<span class="hl-func">visit</span>(<span class="hl-string">"/"</span>);
-    <span class="hl-keyword">const</span> heading = screenDom.<span class="hl-func">getByRole</span>(<span class="hl-string">"heading"</span>, { <span class="hl-prop">level</span>: <span class="hl-num">1</span> });
+    <span class="hl-keyword">const</span> heading = <span class="hl-keyword">await</span> screenDom.<span class="hl-func">findByRole</span>(<span class="hl-string">"heading"</span>, { <span class="hl-prop">level</span>: <span class="hl-num">1</span> });
     twd.<span class="hl-func">should</span>(heading, <span class="hl-string">"be.visible"</span>);
   });
 });</code></pre>
