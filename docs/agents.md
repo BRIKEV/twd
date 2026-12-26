@@ -29,13 +29,9 @@ claude plugin install twd@twd-ai
 
 See [Get started with AI agents](/ai-overview) for details.
 
-## Alternative: Manual Setup
+## Alternative: Compact Prompt
 
-If you prefer manual configuration, copy the comprehensive prompt from:
-
-**[`ai-guides/TWD_PROMPT.md`](https://github.com/brikev/twd/blob/main/ai-guides/TWD_PROMPT.md)**
-
-This file contains everything your AI needs to write TWD tests correctly.
+If your tool does not support skills, paste the prompt below into its rules file. For more detail, point it to [`llms-full.txt`](https://twd.dev/llms-full.txt), the full documentation in one file.
 
 ### How to Use
 
@@ -46,17 +42,17 @@ This file contains everything your AI needs to write TWD tests correctly.
 | **GitHub Copilot** | Add to `.github/copilot-instructions.md` |
 | **Windsurf** | Add to your AI context configuration |
 
----
-
-## Compact Prompt
-
-For quick copy-paste, here's a condensed version with the essentials:
+### The Prompt
 
 ```text
 # TWD (Test While Developing) Context
 
 ## Overview
 TWD is an in-browser test runner. Tests run in the browser (not Node.js). Syntax is similar to Jest/Cypress.
+
+## Setup
+On Vite or Vite+, add the twd() plugin from "twd-js/vite-plugin" to vite.config.ts. No entry file changes.
+React Router (framework mode), Nuxt, or no Vite (Angular, Webpack, CDN): https://twd.dev/frameworks
 
 ## Core Rules
 
