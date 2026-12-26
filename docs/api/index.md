@@ -234,6 +234,19 @@ For Vite-based React/Vue/Solid examples, prefer the `twd()` plugin shown above.
 - Works with all supported frameworks (React, Vue, Angular, Solid.js)
 - Test files are excluded from production builds when the guard folds to a constant at build time: `import.meta.env.DEV` (Vite), `process.env.NODE_ENV` (Webpack), or a `define`d `TWD_ENABLED` (Angular). A guard the bundler can only evaluate at *runtime* — such as Angular's `isDevMode()` — keeps the branch and its lazy chunks in the output
 
+### initTests(files, sidebar, createRoot) (React only)
+
+The original setup, from before the plugin existed. It still works, but new projects should use `twd()`. You render the sidebar with your own React and register request mocking yourself:
+
+```tsx
+if (import.meta.env.DEV) {
+  const testModules = import.meta.glob("./**/*.twd.test.ts");
+  const { initTests, twd, TWDSidebar } = await import("twd-js");
+  initTests(testModules, <TWDSidebar open={true} position="left" />, createRoot);
+  twd.initRequestMocking().catch(console.error);
+}
+```
+
 ---
 
 ## Type Definitions

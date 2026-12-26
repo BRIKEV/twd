@@ -74,29 +74,10 @@ export default defineConfig({
 });
 ```
 
-For non-Vite projects, initialize manually in your entry file. Both `initTWD` and the standard setup register the service worker for you:
-
-```ts
-// Bundled (recommended for non-Vite projects)
-if (import.meta.env.DEV) {
-  const { initTWD } = await import('twd-js/bundled');
-  const tests = import.meta.glob('./**/*.twd.test.ts');
-  initTWD(tests, { serviceWorker: true });
-}
-```
-
-```ts
-// Standard (React-only, full control)
-if (import.meta.env.DEV) {
-  const testModules = import.meta.glob('./**/*.twd.test.ts');
-  const { initTests, twd, TWDSidebar } = await import('twd-js');
-  initTests(testModules, <TWDSidebar open={true} position="left" />, createRoot);
-  twd.initRequestMocking().catch(console.error);
-}
-```
+Without Vite, `initTWD` registers the service worker too. See [Without Vite](/frameworks#without-vite) for the setup.
 
 ::: tip
-You only need to register request mocking once (via the plugin or `initTWD`/`initRequestMocking`), not per test.
+You only need to register request mocking once (the plugin and `initTWD` do it for you), not per test.
 :::
 
 ## Basic Mocking

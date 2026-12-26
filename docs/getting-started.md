@@ -35,10 +35,6 @@ vp add -D twd-js
 
 :::
 
-::: tip No build step? Use a CDN
-Plain HTML pages, static sites, and [HTMX](https://htmx.org/) projects can load TWD from a CDN with no bundler and no install, using an import map. See [Vanilla JS](/frameworks#vanilla-js-cdn-no-bundler) and [HTMX](/frameworks#htmx-cdn-no-bundler) in the framework guide.
-:::
-
 ## Quick Setup
 
 ### 1. Add the Vite Plugin
@@ -59,13 +55,6 @@ export default defineConfig({
     twd({
       testFilePattern: '/**/*.twd.test.{ts,tsx}',
       open: true,
-      position: 'left',
-      search: true,                    // Enable search/filter in the sidebar (default: false)
-      pace: true,                      // Enable the execution speed selector (default: false)
-      mockRules: false,                // Show the mock rules button (default: false)
-      serviceWorker: true,             // Enable request mocking (default: true)
-      serviceWorkerUrl: '/mock-sw.js', // Custom service worker path (default: '/mock-sw.js')
-      // rootSelector: '#my-app',      // (Optional) Override the app root for screenDom queries
     }),
   ],
 });
@@ -81,9 +70,8 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     vue(),
     twd({
-      testFilePattern: '/**/*.twd.test.ts',
+      testFilePattern: '/**/*.twd.test.{ts,tsx}',
       open: true,
-      position: 'left',
     }),
   ]),
 });
@@ -93,10 +81,10 @@ export default defineConfig({
 
 The plugin only runs in `vite dev` (`apply: 'serve'`), so production builds never include any TWD code.
 
-The other pages show the Vite setup. In Vite+, the `twd()` options are the same.
+The other pages show the Vite setup. In Vite+, the `twd()` options are the same: search box, speed selector, theme and the rest are in the [plugin options](/frameworks#twd-plugin-options).
 
-::: tip Using Angular or another non-Vite tool?
-Skip to [Manual setup for non-Vite projects](#manual-setup-for-non-vite-projects) below.
+::: tip Using Angular, Webpack or a CDN?
+Those projects have their own setup. See [Without Vite](/frameworks#without-vite) in the framework guide.
 :::
 
 ### 2. Set Up the Service Worker (Optional but recommended)
@@ -177,9 +165,17 @@ describe("App Component", () => {
 
 Start your development server as usual:
 
-```bash
+::: code-group
+
+```bash [Vite]
 npm run dev
 ```
+
+```bash [Vite+]
+vp dev
+```
+
+:::
 
 You should now see the TWD sidebar in your browser automatically in development mode. Click on it to view and run your tests!
 
@@ -192,24 +188,51 @@ You should now see the TWD sidebar in your browser automatically in development 
 The same tests run without a browser tab through [twd-cli](/ci-execution), the runner
 that CI and [AI agents](/ai-overview) use. Install it:
 
-```bash
+::: code-group
+
+```bash [Vite]
 npm install --save-dev twd-cli
 ```
 
+```bash [Vite+]
+vp add -D twd-cli
+```
+
+:::
+
 Create `twd.config.json` with the URL of your app and the command that starts it:
 
-```json
+::: code-group
+
+```json [Vite]
 {
   "url": "http://localhost:5173",
   "webServer": { "command": "npm run dev" }
 }
 ```
 
+```json [Vite+]
+{
+  "url": "http://localhost:5173",
+  "webServer": { "command": "vp dev" }
+}
+```
+
+:::
+
 Then run your tests:
 
-```bash
+::: code-group
+
+```bash [Vite]
 npx twd-cli run
 ```
+
+```bash [Vite+]
+vp exec twd-cli run
+```
+
+:::
 
 If your app is already running, `twd-cli` uses it. If not, it starts it and stops it at the end.
 
@@ -223,43 +246,6 @@ rewritten on every run, so add it to your `.gitignore`:
 ```
 
 
-## Manual setup for non-Vite projects
-
-If your project doesn't use Vite (e.g. Angular CLI, Webpack, custom bundler), initialize TWD manually in your dev entry point. The `twd()` Vite plugin doesn't apply here, but the underlying `initTWD` API works the same way the plugin does internally.
-
-```tsx
-// src/main.tsx (or main.ts)
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import './index.css';
-import App from './App';
-
-// Only load the test sidebar and tests in development mode
-if (import.meta.env.DEV) {
-  const { initTWD } = await import('twd-js/bundled');
-  const tests = import.meta.glob('./**/*.twd.test.ts');
-
-  initTWD(tests, {
-    open: true,
-    position: 'left',
-    search: true,                    // Enable search/filter in the sidebar (default: false)
-    pace: true,                      // Enable the execution speed selector (default: false)
-    mockRules: false,                // Show the mock rules button (default: false)
-    serviceWorker: true,             // Enable request mocking (default: true)
-    serviceWorkerUrl: '/mock-sw.js', // Custom service worker path (default: '/mock-sw.js')
-    // rootSelector: '#my-app',      // (Optional) Override the app root for screenDom queries
-  });
-}
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
-```
-
-The bundled setup ships React internally, so it works with any framework — the entry-file integration is the only difference.
-
 ## File Naming Convention
 
 We recommend naming your test files using the following patterns:
@@ -269,7 +255,7 @@ We recommend naming your test files using the following patterns:
 - `*.twd.test.js`
 - `*.twd.test.jsx`
 
-You can customize this pattern in your test loader using different glob patterns.
+To use other names, change `testFilePattern` in the `twd()` plugin.
 
 ## Development Workflow
 
@@ -301,39 +287,19 @@ You can customize this pattern in your test loader using different glob patterns
 ### Tests Not Loading
 
 Make sure you:
-1. Are running in development mode (`vite dev` / `import.meta.env.DEV` is true)
+1. Are running the dev server (`vite dev` or `vp dev`), not a production build
 2. Used a file name that matches your `testFilePattern`. The default is
    `'/**/*.twd.test.ts'`, which matches `.ts` only. If your tests are `.tsx` or
    `.jsx`, set `twd({ testFilePattern: '/**/*.twd.test.{ts,tsx}' })` or they will
    be skipped silently.
-3. Added `twd()` to the `plugins` array in your `vite.config.ts` (Vite projects), or have the manual `initTWD` logic in your entry file (non-Vite projects)
+3. Added `twd()` to the `plugins` array in your `vite.config.ts`
 
 ### Service Worker Issues
 
 If API mocking isn't working:
 1. Run `npx twd-js init public --save` to install the service worker
-2. Make sure request mocking is enabled (`serviceWorker: true` is the default in both the plugin and `initTWD`)
+2. Make sure request mocking is enabled (`serviceWorker: true` is the default in the plugin)
 3. Check the browser console for service worker registration errors
-
-### Test Duplication on HMR
-
-If you're using the `twd()` Vite plugin, full-reload on test edits is handled automatically — no extra plugin needed.
-
-For manual (non-Vite) setups where you notice test entries duplicating when you edit test files during development, add the TWD HMR plugin alongside `initTWD`:
-
-```ts
-// vite.config.ts
-import { twdHmr } from 'twd-js/vite-plugin';
-
-export default defineConfig({
-  plugins: [
-    // ... other plugins
-    twdHmr(),
-  ],
-});
-```
-
-This plugin forces a full page reload when TWD test files change, preventing duplicate test entries.
 
 ## Getting Help
 

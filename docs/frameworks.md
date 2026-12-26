@@ -7,9 +7,12 @@ description: Run integration tests in the real browser for React, Vue, Angular, 
 
 TWD runs your tests in the real browser, so it works with any frontend that renders there: SPAs like React, Vue, Angular, and Solid; hydrated SSR like React Router and Nuxt; Astro islands; and no-build projects like HTMX and vanilla JS, via a CDN. On Vite, Webpack, or no bundler at all.
 
+- **With Vite or Vite+**, add the `twd()` plugin: [React](#react), [Vue](#vue), [Solid](#solid), [Astro](#astro), [React Router](#react-router-framework-mode), [Nuxt](#nuxt).
+- **[Without Vite](#without-vite)**, start TWD from your entry point: [Angular](#angular), [Create React App and Webpack](#create-react-app-cra), [Vanilla JS](#vanilla-js-cdn-no-bundler), [HTMX](#htmx-cdn-no-bundler).
+
 ## React
 
-TWD works seamlessly with any Vite-based React application. **We recommend using the `twd()` Vite plugin** — it auto-loads the sidebar and discovers test files in dev with no entry-file changes. Manual setup is available for projects that need full control.
+TWD works seamlessly with any Vite-based React application. **We recommend using the `twd()` Vite plugin** — it auto-loads the sidebar and discovers test files in dev with no entry-file changes.
 
 **[View React Examples](https://github.com/BRIKEV/twd/tree/main/examples)** - Multiple React examples available in the repository.
 
@@ -52,6 +55,7 @@ The `twd()` plugin accepts the following options:
 - **`search`** (`boolean`, optional) - Whether to show the search/filter input in the sidebar. Default: `false`
 - **`pace`** (`boolean`, optional) - Whether to show the execution speed selector in the sidebar, which slows a run down so you can watch it. Default: `false`
 - **`mockRules`** (`boolean`, optional) - Whether to show the mock rules button in the sidebar, which counts the triggered mock rules and logs them to the console. Default: `false`
+- **`rootSelector`** (`string`, optional) - Overrides the app root that `screenDom` queries search in. See [Configuring a custom root](/testing-library#configuring-a-custom-root).
 
 **Examples:**
 
@@ -89,48 +93,20 @@ twd({
 Learn more about customizing the TWD sidebar appearance in the [Theming](/theming) guide.
 :::
 
-### Alternative: Manual Bundled Setup
+### Manual setup on Vite
 
-If you need full control, you can call `initTWD` directly in your entry file instead of using the plugin. This is the same code the plugin runs internally:
+The plugin covers almost every Vite project. If you need logic it does not expose, such as starting TWD only under a condition, call [`initTWD`](/api/#initialization) in your entry file instead of adding `twd()`:
 
-```tsx
-// src/main.tsx
+```ts
+// src/main.ts
 if (import.meta.env.DEV) {
   const { initTWD } = await import('twd-js/bundled');
-  const tests = import.meta.glob('./**/*.twd.test.ts');
-
-  initTWD(tests, {
-    open: true,
-    position: 'left',
-    serviceWorker: true,
-    serviceWorkerUrl: '/mock-sw.js',
-  });
+  const tests = import.meta.glob('./**/*.twd.test.{ts,tsx}');
+  initTWD(tests, { open: true });
 }
 ```
 
-`initTWD` accepts the same options as the plugin (minus `testFilePattern`, which is handled by `import.meta.glob` here). Use this approach when you need conditional init, custom test discovery, or any logic the plugin doesn't expose.
-
-### Alternative: Standard Setup (React Only)
-
-The standard setup gives full control over the React root and request-mocking lifecycle. React-only.
-
-```tsx
-// src/main.tsx
-if (import.meta.env.DEV) {
-  const testModules = import.meta.glob("./**/*.twd.test.ts");
-  const { initTests, twd, TWDSidebar } = await import('twd-js');
-  
-  // You need to pass the test modules, the sidebar component, and createRoot function
-  initTests(testModules, <TWDSidebar open={true} position="left" />, createRoot);
-  
-  // Initialize request mocking (optional)
-  twd.initRequestMocking().catch(console.error);
-}
-```
-
-::: tip
-For Vue, Solid.js, and other Vite-based frameworks, use the `twd()` plugin (recommended) or the manual bundled setup. The standard setup above is React-only.
-:::
+If tests appear twice in the sidebar after you edit a test file, add `twdHmr()` from `twd-js/vite-plugin` to your Vite plugins. The `twd()` plugin already does this.
 
 ## Testing shadcn Components
 
@@ -168,23 +144,6 @@ Your `src/main.ts` stays untouched — no `initTWD` import needed:
 // src/main.ts
 import { createApp } from 'vue';
 import App from './App.vue';
-
-createApp(App).mount('#app');
-```
-
-### Alternative: Manual Bundled Setup (Vue)
-
-If you can't use the Vite plugin, fall back to manual `initTWD` in `src/main.ts`:
-
-```ts
-import { createApp } from 'vue';
-import App from './App.vue';
-
-if (import.meta.env.DEV) {
-  const { initTWD } = await import('twd-js/bundled');
-  const tests = import.meta.glob('./**/*.twd.test.ts');
-  initTWD(tests, { open: true, position: 'left' });
-}
 
 createApp(App).mount('#app');
 ```
@@ -234,146 +193,9 @@ render(() => <App />, root);
 - This setup works with **Solid + Vite** applications.
 - Solid Start compatibility has not been tested yet, but may work with similar configuration.
 
-## Angular
-
-Angular CLI uses esbuild, not vanilla Vite, so the `twd()` Vite plugin doesn't apply. Angular projects use the manual bundled setup with `initTWD`. You'll typically need to build the `tests` object explicitly since Angular's build tooling doesn't support `import.meta.glob` the same way.
-
-**[Angular Example Repository](https://github.com/BRIKEV/twd-angular-example)** - Working Angular integration example.
-
-```ts
-// src/main.ts
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
-
-// Replaced at build time by the `define` option in angular.json (see below).
-// Declared as possibly undefined so a missing `define` cannot throw at module scope.
-declare const TWD_ENABLED: boolean | undefined;
-
-if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
-  const { initTWD } = await import('twd-js/bundled');
-
-  // Define your test files manually or use a compatible glob importer
-  const tests = {
-    './twd-tests/helloWorld.twd.test.ts': () => import('./twd-tests/helloWorld.twd.test'),
-    './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
-  };
-
-  // Initialize TWD - request mocking is automatically initialized by default
-  initTWD(tests, { open: true, position: 'left' });
-} else if (typeof TWD_ENABLED === 'undefined') {
-  console.warn('[TWD] TWD_ENABLED is not defined — add the `define` option to angular.json.');
-}
-
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
-```
-
-Then declare `TWD_ENABLED` in `angular.json` — **off by default**, opted into under `development` only:
-
-```jsonc
-"build": {
-  "options": {
-    "define": { "TWD_ENABLED": "false" }
-  },
-  "configurations": {
-    "development": {
-      "define": { "TWD_ENABLED": "true" }
-    }
-  }
-}
-```
-
-::: warning Don't use `isDevMode()` as the guard
-`isDevMode()` works at runtime, but it is a *function call* — esbuild cannot prove the branch is dead, so it keeps the branch and emits every `await import()` inside it as a lazy chunk. In the Angular example that is **+580 K in `dist/` (332 K → 912 K, 2 chunks → 10)**, including a copy of React the app never executes. The chunks are never fetched at runtime, so it is dead weight in the deployed artifact rather than a performance bug — and it is easy to miss, because the *initial* bundle only grows by ~1 kB, so budgets and Lighthouse stay quiet.
-
-A `define` constant is a literal by the time esbuild sees it, so the whole block is dead-code eliminated.
-:::
-
-::: danger Keep the `typeof` check
-A bare `if (TWD_ENABLED)` throws `TWD_ENABLED is not defined` at module scope if the `define` is missing or a new build configuration forgets it — that happens *before* `bootstrapApplication`, so the page renders nothing at all. `typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED` boots normally and warns instead.
-:::
-
-## Create React App (CRA)
-
-Create React App uses Webpack instead of Vite, so there is no `twd()` plugin — you initialize TWD manually with `initTWD` from `twd-js/bundled` and discover test files with Webpack's `require.context`.
-
-**[CRA Example](https://github.com/BRIKEV/twd-create-react-app)** - Complete Create React App integration with react-router loaders/actions, json-server, CI execution, and contract validation.
-
-First, install the mock service worker into your public directory:
-
-```bash
-npx twd-js init public --save
-```
-
-Then initialize TWD in your entry file:
-
-```js
-// src/index.js (or src/index.tsx)
-if (process.env.NODE_ENV === "development") {
-  // Use Webpack's context feature to load all test files
-  const context = require.context("./", true, /\.twd\.test\.ts$/);
-
-  // Build a Vite-like object of async importers
-  const testModules = {};
-  context.keys().forEach((key) => {
-    testModules[key] = async () => {
-      // Webpack requires modules synchronously, so wrap in Promise.resolve
-      return Promise.resolve(context(key));
-    };
-  });
-
-  const { initTWD } = await import('twd-js/bundled');
-
-  initTWD(testModules, {
-    open: true,
-    search: true,
-    serviceWorker: true,
-    serviceWorkerUrl: '/mock-sw.js',
-  });
-}
-```
-
-`initTWD` accepts the same options as the Vite plugin (minus `testFilePattern`, which is handled by the `require.context` regex here).
-
-### Notes for CRA
-
-- **TypeScript test files work in a JavaScript project.** CRA's Babel pipeline strips types from `.twd.test.ts` files even without the `typescript` package installed — you just don't get type checking on them.
-- **Exclude TWD tests from Jest.** CRA's Jest test matcher also picks up `*.twd.test.ts` files, but they only run in the browser. Exclude them in your `test` script:
-
-  ```json
-  "test": "react-scripts test --testPathIgnorePatterns=src/twd-tests"
-  ```
-
-- **Recommended: relax Jest/Testing Library ESLint rules for TWD tests.** CRA's `react-app/jest` ESLint preset treats TWD test files as Jest tests and flags chai-style assertions like `expect(...).to.deep.equal(...)` with `jest/valid-expect`, which breaks dev-server compilation. Add an override to `eslintConfig` in `package.json`:
-
-  ```json
-  "eslintConfig": {
-    "extends": ["react-app", "react-app/jest"],
-    "overrides": [
-      {
-        "files": ["src/twd-tests/**/*", "**/*.twd.test.*"],
-        "settings": {
-          "testing-library/utils-module": "off",
-          "testing-library/custom-renders": "off",
-          "testing-library/custom-queries": "off"
-        },
-        "rules": {
-          "jest/valid-expect": "off",
-          "jest/valid-expect-in-promise": "off"
-        }
-      }
-    ]
-  }
-  ```
-
-- This approach also works for other Webpack-based React setups.
-
 ## Astro
 
 Astro uses Vite under the hood, so you can register the `twd()` plugin via Astro's `vite.plugins` config block.
-
-**[Astro Example](https://github.com/BRIKEV/twd/tree/main/examples/astro-example)** - Astro + React integration example.
 
 ```js
 // astro.config.mjs
@@ -636,6 +458,155 @@ Run `npm run dev` and the sidebar mounts next to your app.
 Nuxt runs `useFetch` and `$fetch` as real browser requests on client navigation, so you can test pages against your real Nitro routes and database instead of mocking them. A dev-only reset endpoint (guarded by `import.meta.dev`) gives each test a clean starting point. The [example repo](https://github.com/BRIKEV/twd-nuxt-example) shows the full pattern.
 :::
 
+## Without Vite
+
+The `twd()` plugin needs Vite. Everywhere else, you call `initTWD` from `twd-js/bundled` in your development entry point and give it your test files. `initTWD` takes the same options as the plugin, except `testFilePattern`.
+
+What changes between tools is how you list the test files and how you keep TWD out of production:
+
+| Project | Test files | Development only |
+|---|---|---|
+| [Angular](#angular) | Listed by hand | `TWD_ENABLED`, a `define` constant in `angular.json` |
+| [Create React App and Webpack](#create-react-app-cra) | `require.context` | `process.env.NODE_ENV` |
+| [Vanilla JS](#vanilla-js-cdn-no-bundler) and [HTMX](#htmx-cdn-no-bundler) | Listed by hand | Your own page or server |
+
+`import.meta.glob` and `import.meta.env.DEV` belong to Vite and do not work in these projects.
+
+## Angular
+
+Angular CLI uses esbuild, not vanilla Vite, so the `twd()` Vite plugin doesn't apply. Angular projects use the manual bundled setup with `initTWD`. You'll typically need to build the `tests` object explicitly since Angular's build tooling doesn't support `import.meta.glob` the same way.
+
+**[Angular Example Repository](https://github.com/BRIKEV/twd-angular-example)** - Working Angular integration example.
+
+```ts
+// src/main.ts
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+// Replaced at build time by the `define` option in angular.json (see below).
+// Declared as possibly undefined so a missing `define` cannot throw at module scope.
+declare const TWD_ENABLED: boolean | undefined;
+
+if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
+  const { initTWD } = await import('twd-js/bundled');
+
+  // Define your test files manually or use a compatible glob importer
+  const tests = {
+    './twd-tests/helloWorld.twd.test.ts': () => import('./twd-tests/helloWorld.twd.test'),
+    './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
+  };
+
+  // Initialize TWD - request mocking is automatically initialized by default
+  initTWD(tests, { open: true, position: 'left' });
+} else if (typeof TWD_ENABLED === 'undefined') {
+  console.warn('[TWD] TWD_ENABLED is not defined — add the `define` option to angular.json.');
+}
+
+bootstrapApplication(App, appConfig)
+  .catch((err) => console.error(err));
+```
+
+Then declare `TWD_ENABLED` in `angular.json` — **off by default**, opted into under `development` only:
+
+```jsonc
+"build": {
+  "options": {
+    "define": { "TWD_ENABLED": "false" }
+  },
+  "configurations": {
+    "development": {
+      "define": { "TWD_ENABLED": "true" }
+    }
+  }
+}
+```
+
+::: warning Don't use `isDevMode()` as the guard
+`isDevMode()` works at runtime, but it is a *function call* — esbuild cannot prove the branch is dead, so it keeps the branch and emits every `await import()` inside it as a lazy chunk. In the Angular example that is **+580 K in `dist/` (332 K → 912 K, 2 chunks → 10)**, including a copy of React the app never executes. The chunks are never fetched at runtime, so it is dead weight in the deployed artifact rather than a performance bug — and it is easy to miss, because the *initial* bundle only grows by ~1 kB, so budgets and Lighthouse stay quiet.
+
+A `define` constant is a literal by the time esbuild sees it, so the whole block is dead-code eliminated.
+:::
+
+::: danger Keep the `typeof` check
+A bare `if (TWD_ENABLED)` throws `TWD_ENABLED is not defined` at module scope if the `define` is missing or a new build configuration forgets it — that happens *before* `bootstrapApplication`, so the page renders nothing at all. `typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED` boots normally and warns instead.
+:::
+
+## Create React App (CRA)
+
+Create React App uses Webpack instead of Vite, so there is no `twd()` plugin — you initialize TWD manually with `initTWD` from `twd-js/bundled` and discover test files with Webpack's `require.context`.
+
+**[CRA Example](https://github.com/BRIKEV/twd-create-react-app)** - Complete Create React App integration with react-router loaders/actions, json-server, CI execution, and contract validation.
+
+First, install the mock service worker into your public directory:
+
+```bash
+npx twd-js init public --save
+```
+
+Then initialize TWD in your entry file:
+
+```js
+// src/index.js (or src/index.tsx)
+if (process.env.NODE_ENV === "development") {
+  // Use Webpack's context feature to load all test files
+  const context = require.context("./", true, /\.twd\.test\.ts$/);
+
+  // Build a Vite-like object of async importers
+  const testModules = {};
+  context.keys().forEach((key) => {
+    testModules[key] = async () => {
+      // Webpack requires modules synchronously, so wrap in Promise.resolve
+      return Promise.resolve(context(key));
+    };
+  });
+
+  const { initTWD } = await import('twd-js/bundled');
+
+  initTWD(testModules, {
+    open: true,
+    search: true,
+    serviceWorker: true,
+    serviceWorkerUrl: '/mock-sw.js',
+  });
+}
+```
+
+`initTWD` accepts the same options as the Vite plugin (minus `testFilePattern`, which is handled by the `require.context` regex here).
+
+### Notes for CRA
+
+- **TypeScript test files work in a JavaScript project.** CRA's Babel pipeline strips types from `.twd.test.ts` files even without the `typescript` package installed — you just don't get type checking on them.
+- **Exclude TWD tests from Jest.** CRA's Jest test matcher also picks up `*.twd.test.ts` files, but they only run in the browser. Exclude them in your `test` script:
+
+  ```json
+  "test": "react-scripts test --testPathIgnorePatterns=src/twd-tests"
+  ```
+
+- **Recommended: relax Jest/Testing Library ESLint rules for TWD tests.** CRA's `react-app/jest` ESLint preset treats TWD test files as Jest tests and flags chai-style assertions like `expect(...).to.deep.equal(...)` with `jest/valid-expect`, which breaks dev-server compilation. Add an override to `eslintConfig` in `package.json`:
+
+  ```json
+  "eslintConfig": {
+    "extends": ["react-app", "react-app/jest"],
+    "overrides": [
+      {
+        "files": ["src/twd-tests/**/*", "**/*.twd.test.*"],
+        "settings": {
+          "testing-library/utils-module": "off",
+          "testing-library/custom-renders": "off",
+          "testing-library/custom-queries": "off"
+        },
+        "rules": {
+          "jest/valid-expect": "off",
+          "jest/valid-expect-in-promise": "off"
+        }
+      }
+    ]
+  }
+  ```
+
+- This approach also works for other Webpack-based React setups.
+
 ## Vanilla JS (CDN, no bundler)
 
 If your project has no build step at all (a plain HTML page, a static site, or anything served as-is), you can load TWD straight from a CDN. No `npm install`, no bundler. TWD's bundled entry is self-contained, so an [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/script/type/importmap) is all you need.
@@ -807,7 +778,7 @@ We plan to add official support and documentation for:
 
 If you're having trouble integrating TWD with your framework:
 
-- 📖 Check the [Getting Started Guide](/getting-started) for the standard setup
+- 📖 Check the [Getting Started Guide](/getting-started) for the Vite setup
 - 📚 Review the [Installation Tutorial](/tutorial/installation) for step-by-step instructions
 - 🐛 [Report issues](https://github.com/BRIKEV/twd/issues) if you encounter problems
 - 💬 [Join discussions](https://github.com/BRIKEV/twd/discussions) to share your setup or ask questions
