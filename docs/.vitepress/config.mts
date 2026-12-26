@@ -108,7 +108,6 @@ export default defineConfig({
           { text: 'Writing & running tests', link: '/twd-ai/writing-tests' },
           { text: 'CI setup', link: '/twd-ai/ci-setup' },
           { text: 'How the skills are tested', link: '/twd-ai/evals' },
-          { text: 'Watch your agent live', link: '/ai-remote-testing' },
           { text: 'Context & prompts', link: '/agents' },
         ]
       },

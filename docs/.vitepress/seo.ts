@@ -8,6 +8,8 @@ export const SITE_URL = 'https://twd.dev'
 // engines are not asked to index a redirect.
 const REDIRECT_STUBS: Record<string, string> = {
   'claude-plugin.md': 'ai-overview',
+  'twd-relay.md': 'ai-overview',
+  'ai-remote-testing.md': 'ai-overview',
 }
 
 // 'index.md' -> '', 'api/index.md' -> 'api/', 'getting-started.md' -> 'getting-started'

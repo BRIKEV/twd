@@ -34,9 +34,6 @@ instead of reading them:
 npx twd-cli run --record --test "<test title>"
 ```
 
-Want to watch the tests run live in your own browser while the agent works? That is
-opt-in with [twd-relay](/ai-remote-testing).
-
 ## Test-First Approach
 
 We recommend running `/twd` **before** implementing a feature. Write the tests first, then build the implementation to make them pass. This gives you:
