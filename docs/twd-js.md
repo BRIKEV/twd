@@ -53,6 +53,8 @@ export default defineConfig({
 })
 ```
 
+On Vite+, the plugin goes in the same place: see the [Vite+ setup](/getting-started#_1-add-the-vite-plugin). Angular, Webpack and CDN projects have [their own setup](/frameworks).
+
 ```ts
 // src/App.twd.test.ts
 import { twd, screenDom } from 'twd-js'
