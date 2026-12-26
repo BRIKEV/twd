@@ -21,7 +21,7 @@ const ORDER = [
   // AI agents
   'ai-overview.md', 'twd-ai/setup.md', 'twd-ai/writing-tests.md', 'twd-ai/ci-setup.md',
   'twd-ai/evals.md',
-  'ai-remote-testing.md', 'agents.md',
+  'agents.md',
   // Philosophy, Community
   'twd-manifesto.md', 'motivation.md', 'testing-trophy.md', 'community.md',
   'videos/index.md', 'videos/test-user-roles-and-permissions.md', 'videos/twd-vs-cypress-vs-playwright-ui-mode.md',
@@ -33,11 +33,11 @@ const ORDER = [
   // API Reference
   'api/index.md', 'api/test-functions.md', 'api/twd-commands.md', 'api/assertions.md',
   // Package landing pages
-  'twd-js.md', 'contract-testing.md', 'twd-relay.md',
+  'twd-js.md', 'contract-testing.md',
 ];
 
 // Pages that are Vue-component landing shells with no prose body, or redirect stubs.
-const SKIP = new Set(['index.md', 'claude-plugin.md']);
+const SKIP = new Set(['index.md', 'claude-plugin.md', 'twd-relay.md', 'ai-remote-testing.md']);
 
 function walk(dir) {
   const out = [];

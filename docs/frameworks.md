@@ -294,29 +294,6 @@ A `define` constant is a literal by the time esbuild sees it, so the whole block
 A bare `if (TWD_ENABLED)` throws `TWD_ENABLED is not defined` at module scope if the `define` is missing or a new build configuration forgets it — that happens *before* `bootstrapApplication`, so the page renders nothing at all. `typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED` boots normally and warns instead.
 :::
 
-### Angular + twd-relay
-
-On Vite, `twdRemote()` attaches the relay WebSocket to the dev server and injects the browser client for you. Angular CLI has no Vite plugin, so nothing serves `/__twd/ws` on the app's port (4200) — you run the relay standalone and point the client at it explicitly.
-
-```ts
-// src/main.ts — inside the TWD_ENABLED block, after initTWD(...)
-const { createBrowserClient } = await import('twd-relay/browser');
-createBrowserClient({ url: 'ws://localhost:9876/__twd/ws' }).connect();
-```
-
-```jsonc
-// package.json
-"scripts": {
-  "relay":       "npx twd-relay run --port 9876",
-  "relay:serve": "npx twd-relay serve --port 9876"
-}
-```
-
-- **Pass `--port 9876` to both commands.** `twd-relay serve` listens on `9876` by default, but `twd-relay run` defaults to `5173` (Vite's port). Left mismatched, `run` connects to nothing.
-- **Use the explicit `ws://localhost:9876/__twd/ws` URL**, not `` `${window.location.origin}/__twd/ws` `` — on Angular the app's own origin does not serve the relay.
-- **A browser tab must be open on the app** for a run to do anything. If none is connected, `twd-relay run` waits until it times out with `Timeout: no run:complete received within 180s`.
-- The tab title is prefixed **`[TWD]`** when the client is connected — the fastest way to confirm it attached.
-
 ## Create React App (CRA)
 
 Create React App uses Webpack instead of Vite, so there is no `twd()` plugin — you initialize TWD manually with `initTWD` from `twd-js/bundled` and discover test files with Webpack's `require.context`.
@@ -422,7 +399,7 @@ The plugin handles test discovery, sidebar mounting, and HMR full-reload — no 
 
 ## React Router (Framework Mode)
 
-TWD works with React Router v7 in framework mode (including SSR), but the setup has one quirk that other Vite-based SPAs don't. The `twd()` and `twdRemote()` plugins inject their bootstrap scripts via Vite's `transformIndexHtml` hook — and that hook never fires for SSR-framework HTML, because React Router's dev middleware renders `app/root.tsx` itself instead of serving a Vite-controlled `index.html`. Plugin auto-injection silently no-ops. The fix is to point at the virtual modules manually from `app/root.tsx`.
+TWD works with React Router v7 in framework mode (including SSR), but the setup has one quirk that other Vite-based SPAs don't. The `twd()` plugin injects its bootstrap script via Vite's `transformIndexHtml` hook — and that hook never fires for SSR-framework HTML, because React Router's dev middleware renders `app/root.tsx` itself instead of serving a Vite-controlled `index.html`. Plugin auto-injection silently no-ops. The fix is to point at the virtual module manually from `app/root.tsx`.
 
 The rest of the testing model is the same as any TWD project: use `createRoutesStub` to mount a route with stubbed loaders/actions, and let your backend tests cover the real loader/action code as plain async functions.
 
@@ -438,10 +415,9 @@ TWD focuses on **client-side UI behavior**. Server-side loaders and actions are 
 
 ```ts
 // vite.config.ts
-import { defineConfig, type PluginOption } from 'vite';
+import { defineConfig } from 'vite';
 import { reactRouter } from '@react-router/dev/vite';
 import { twd } from 'twd-js/vite-plugin';
-import { twdRemote } from 'twd-relay/vite';
 
 export default defineConfig({
   plugins: [
@@ -450,7 +426,6 @@ export default defineConfig({
       testFilePattern: '/**/*.twd.test.{ts,tsx}',
       serviceWorker: false, // unless you actually use API mocking
     }),
-    twdRemote() as PluginOption, // optional, for twd-relay / AI agents
   ],
   server: {
     warmup: {
@@ -461,26 +436,23 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ['twd-js/bundled', 'twd-relay/browser'],
+    include: ['twd-js/bundled'],
   },
 });
 ```
 
-The `server.warmup` and `optimizeDeps` blocks aren't cosmetic — they're a workaround for SSR mode. Vite's dep scanner doesn't walk virtual modules, so it discovers their transitive deps lazily on the first browser request, optimizes them, and triggers an auto-reload to serve the optimized bundle. Locally that's a quick refresh; in headless CI (twd-cli + Puppeteer with a 10s timeout) it's a hard failure — the bootstrap restarts mid-load and `waitForSelector('#twd-sidebar-root')` times out. Warming the client files and pre-bundling the two entries means no first-request optimization fires, so the sidebar mounts on first hit both locally and in CI.
+The `server.warmup` and `optimizeDeps` blocks aren't cosmetic — they're a workaround for SSR mode. Vite's dep scanner doesn't walk virtual modules, so it discovers their transitive deps lazily on the first browser request, optimizes them, and triggers an auto-reload to serve the optimized bundle. Locally that's a quick refresh; in headless CI (twd-cli + Puppeteer with a 10s timeout) it's a hard failure — the bootstrap restarts mid-load and `waitForSelector('#twd-sidebar-root')` times out. Warming the client files and pre-bundling the entry means no first-request optimization fires, so the sidebar mounts on first hit both locally and in CI.
 
-2. **Inject the bootstrap scripts in `app/root.tsx`**, dev-only:
+2. **Inject the bootstrap script in `app/root.tsx`**, dev-only:
 
 ```tsx
 // app/root.tsx — inside <Layout>'s <head>
 {import.meta.env.DEV && (
-  <>
-    <script type="module" src="/@id/virtual:twd/init" />
-    <script type="module" src="/@id/virtual:twd-relay/connect" />
-  </>
+  <script type="module" src="/@id/virtual:twd/init" />
 )}
 ```
 
-The plugins still register the virtual modules and Vite still serves them at `/@id/...` — we just point at them ourselves from the SSR'd root template. The `import.meta.env.DEV` guard keeps the tags out of production. Drop the `twd-relay/connect` line if you're not using `twdRemote()`.
+The plugin still registers the virtual module and Vite still serves it at `/@id/...` — we just point at it ourselves from the SSR'd root template. The `import.meta.env.DEV` guard keeps the tag out of production.
 
 ::: tip
 The `/@id/...` URLs assume Vite `base` is `/`. If you change `base`, prefix accordingly. The same manual-injection pattern applies to other SSR frameworks that don't pipe through `transformIndexHtml` (SvelteKit, Nuxt, …).
@@ -499,7 +471,7 @@ export default [
 ] satisfies RouteConfig;
 ```
 
-4. **Create the testing page** — an empty mount container. No `clientLoader` and no `initTWD` call: the plugin handles initialization through the `<script>` tags from step 2.
+4. **Create the testing page** — an empty mount container. No `clientLoader` and no `initTWD` call: the plugin handles initialization through the `<script>` tag from step 2.
 
 ```tsx
 // app/routes/testing-page.tsx

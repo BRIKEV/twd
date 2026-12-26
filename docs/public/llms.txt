@@ -8,7 +8,6 @@ How it fits together:
 - twd-js: the sidebar and test API. Tests live in your app and run against its real routes, providers and component tree.
 - twd-ai: skills for AI agents. Claude Code plugin (`claude plugin install twd@twd-ai`) or any agent via `npx skills add BRIKEV/twd-ai`. The agent probes the dev server, writes tests, runs them with twd-cli, fixes failures and closes with a full-suite run.
 - twd-cli: the headless runner. The agent loop, CI, sharding, coverage, `--record` video clips and contract validation all use it. It starts the dev server with `webServer` in `twd.config.json`, or uses the one already running. Every run writes `.twd/report/` (`run.json` for agents and scripts, `index.html` for people); add `.twd/` to `.gitignore`.
-- twd-relay (optional): watch an agent's test runs live in your own browser tab.
 
 Key features:
 - In-browser test execution with a sidebar UI, against the real app
@@ -47,7 +46,6 @@ Key features:
 - [Writing & Running Tests](https://twd.dev/twd-ai/writing-tests): The headless loop — probe, scoped run, fix, branch check, full suite, recording offer
 - [CI Setup](https://twd.dev/twd-ai/ci-setup): twd-ci-setup generates GitHub Actions workflows with coverage, contract validation and PR recordings
 - [How the Skills Are Tested](https://twd.dev/twd-ai/evals): Plugin evals per scenario, scores with and without the plugin per model
-- [Watch Your Agent Live](https://twd.dev/ai-remote-testing): Optional twd-relay setup to see the agent's runs in your own browser tab
 - [Context & Prompts](https://twd.dev/agents): A TWD context prompt for tools without skills support
 
 ## Philosophy
@@ -85,4 +83,3 @@ Key features:
 
 - [twd-js](https://twd.dev/twd-js): The sidebar — frontend tests that run in your real browser
 - [Contract Testing](https://twd.dev/contract-testing): Validate every mock against your OpenAPI spec
-- [twd-relay](https://twd.dev/twd-relay): Optional — watch your AI agent's test runs live in your own browser tab

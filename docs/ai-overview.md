@@ -101,13 +101,9 @@ get one video per test the branch added. [CI setup](/twd-ai/ci-setup)
 Every one of them is guarded by an eval that runs it without a human in the loop.
 [How the skills are tested](/twd-ai/evals)
 
-## Want to watch the agent work?
-
-Headless is the default so the agent can run tests while you keep working — on other
-code, or alongside more agents. If you do want to see the tests run inside your own
-browser tab while the agent drives them, add [twd-relay](/ai-remote-testing).
-
 ## No skills support?
 
 Paste the [TWD context prompt](/agents) into your tool's rules file instead. It teaches
 any assistant the TWD API, patterns and pitfalls.
+
+To watch runs in an open browser tab, there is also [twd-relay](https://github.com/BRIKEV/twd-relay).
