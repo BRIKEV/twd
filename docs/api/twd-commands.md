@@ -1,92 +1,11 @@
 ---
 title: TWD Commands
-description: Reference for element selection, navigation, and API mocking commands
+description: Reference for navigation, input, waiting, and API and component mocking commands
 ---
 
 # TWD Commands
 
-Core commands for element selection, navigation, and API mocking in TWD tests.
-
-## Element Selection
-
-### twd.get(selector)
-
-Selects a single DOM element using a CSS selector.
-
-#### Syntax
-
-```ts
-twd.get(selector: string): Promise<TWDElemAPI>
-```
-
-#### Parameters
-
-- **selector** (`string`) - CSS selector to find the element
-
-#### Returns
-
-`Promise<TWDElemAPI>` - Element API with assertion methods
-
-#### Examples
-
-```ts
-// Basic selectors
-const button = await twd.get("button");
-const emailInput = await twd.get("#email");
-const errorMessage = await twd.get(".error-message");
-
-// Complex selectors
-const submitButton = await twd.get("form button[type='submit']");
-const firstItem = await twd.get("ul > li:first-child");
-const dataAttribute = await twd.get("[data-testid='user-card']");
-
-// Use the returned element
-button.should("be.visible");
-emailInput.should("have.value", "test@example.com");
-```
-
----
-
-### twd.getAll(selector)
-
-Selects multiple DOM elements using a CSS selector.
-
-#### Syntax
-
-```ts
-twd.getAll(selector: string): Promise<TWDElemAPI[]>
-```
-
-#### Parameters
-
-- **selector** (`string`) - CSS selector to find elements
-
-#### Returns
-
-`Promise<TWDElemAPI[]>` - Array of element APIs
-
-#### Examples
-
-```ts
-// Get all matching elements
-const buttons = await twd.getAll("button");
-const listItems = await twd.getAll("li");
-const productCards = await twd.getAll(".product-card");
-
-// Access specific elements
-buttons[0].should("be.visible");
-buttons[buttons.length - 1].should("be.enabled");
-
-// Check array length
-expect(productCards).to.have.length(10);
-
-// Iterate through elements
-for (let i = 0; i < listItems.length; i++) {
-  listItems[i].should("be.visible");
-}
-```
-
----
+Core commands for navigation, input, waiting and mocking in TWD tests. To find elements, use the [Testing Library queries](/testing-library).
 
 ## Navigation
 
@@ -140,13 +59,11 @@ describe("Navigation Tests", () => {
   it("should navigate between pages", async () => {
     await twd.visit("/");
 
-    const homeHeading = await twd.get("h1");
-    homeHeading.should("contain.text", "Home");
+    twd.should(await screenDom.findByRole("heading", { name: "Home" }), "be.visible");
 
     await twd.visit("/about");
 
-    const aboutHeading = await twd.get("h1");
-    aboutHeading.should("contain.text", "About");
+    twd.should(await screenDom.findByRole("heading", { name: "About" }), "be.visible");
   });
 });
 ```
@@ -188,8 +105,7 @@ await twd.url().should("not.contain.url", "/admin");
 await twd.visit("/login");
 await twd.url().should("contain.url", "/login");
 
-const loginButton = await twd.get("button[type='submit']");
-await userEvent.click(loginButton.el);
+await userEvent.click(await screenDom.findByRole("button", { name: "Log in" }));
 await twd.url().should("contain.url", "/dashboard");
 ```
 
@@ -204,7 +120,7 @@ The primary and recommended way to interact with form inputs. `userEvent` simula
 #### Import and Setup
 
 ```ts
-import { userEvent } from 'twd-js';
+import { userEvent, screenDom } from 'twd-js';
 
 // In your test
 const user = userEvent.setup();
@@ -218,19 +134,19 @@ describe("Form Input Tests", () => {
     await twd.visit("/contact");
     
     const user = userEvent.setup();
-    const nameInput = await twd.get("input[name='name']");
-    const emailInput = await twd.get("input[name='email']");
-    const messageTextarea = await twd.get("textarea[name='message']");
+    const nameInput = await screenDom.findByLabelText("Name");
+    const emailInput = await screenDom.findByLabelText("Email");
+    const messageTextarea = await screenDom.findByLabelText("Message");
     
     // Type text naturally (with timing and events)
-    await user.type(nameInput.el, "John Doe");
-    await user.type(emailInput.el, "john@example.com");
-    await user.type(messageTextarea.el, "Hello, this is my message!");
+    await user.type(nameInput, "John Doe");
+    await user.type(emailInput, "john@example.com");
+    await user.type(messageTextarea, "Hello, this is my message!");
     
     // Verify values
-    nameInput.should("have.value", "John Doe");
-    emailInput.should("have.value", "john@example.com");
-    messageTextarea.should("have.value", "Hello, this is my message!");
+    twd.should(nameInput, "have.value", "John Doe");
+    twd.should(emailInput, "have.value", "john@example.com");
+    twd.should(messageTextarea, "have.value", "Hello, this is my message!");
   });
 });
 ```
@@ -245,28 +161,27 @@ describe("Complete Form Workflow", () => {
     const user = userEvent.setup();
     
     // Fill text inputs
-    const usernameInput = await twd.get("input[name='username']");
-    const passwordInput = await twd.get("input[name='password']");
-    await user.type(usernameInput.el, "johndoe");
-    await user.type(passwordInput.el, "securepassword123");
+    const usernameInput = await screenDom.findByLabelText("Username");
+    const passwordInput = await screenDom.findByLabelText("Password");
+    await user.type(usernameInput, "johndoe");
+    await user.type(passwordInput, "securepassword123");
     
     // Handle checkboxes
-    const termsCheckbox = await twd.get("input[name='terms']");
-    await user.click(termsCheckbox.el);
-    termsCheckbox.should("be.checked");
+    const termsCheckbox = await screenDom.findByRole("checkbox", { name: "Accept terms" });
+    await user.click(termsCheckbox);
+    twd.should(termsCheckbox, "be.checked");
     
     // Handle select dropdowns
-    const countrySelect = await twd.get("select[name='country']");
-    await user.selectOptions(countrySelect.el, "US");
-    countrySelect.should("have.value", "US");
+    const countrySelect = await screenDom.findByLabelText("Country");
+    await user.selectOptions(countrySelect, "US");
+    twd.should(countrySelect, "have.value", "US");
     
     // Submit form
-    const submitButton = await twd.get("button[type='submit']");
-    await user.click(submitButton.el);
+    const submitButton = await screenDom.findByRole("button", { name: "Submit" });
+    await user.click(submitButton);
     
     // Verify submission
-    const successMessage = await twd.get(".success-message");
-    successMessage.should("contain.text", "Registration successful");
+    twd.should(await screenDom.findByText("Registration successful"), "be.visible");
   });
 });
 ```
@@ -277,21 +192,21 @@ describe("Complete Form Workflow", () => {
 describe("Advanced Input Interactions", () => {
   it("should handle complex user behaviors", async () => {
     const user = userEvent.setup();
-    const searchInput = await twd.get("input[name='search']");
+    const searchInput = await screenDom.findByLabelText("Search");
     
     // Type and then clear
-    await user.type(searchInput.el, "initial search");
-    await user.clear(searchInput.el);
-    searchInput.should("have.value", "");
+    await user.type(searchInput, "initial search");
+    await user.clear(searchInput);
+    twd.should(searchInput, "have.value", "");
     
     // Type with special keys
-    await user.type(searchInput.el, "Hello{backspace}{backspace}lo World");
-    searchInput.should("have.value", "Hello World");
+    await user.type(searchInput, "Hello{backspace}{backspace}lo World");
+    twd.should(searchInput, "have.value", "Hello World");
     
     // Tab navigation
     await user.tab();
-    const nextInput = await twd.get("input[name='email']");
-    nextInput.should("be.focused");
+    const nextInput = await screenDom.findByLabelText("Email");
+    twd.should(nextInput, "be.focused");
   });
 });
 ```
@@ -329,24 +244,24 @@ describe("Special Input Types", () => {
     await twd.visit("/settings");
     
     // ✅ Range inputs - dragging simulation is complex
-    const volumeSlider = await twd.get("input[type='range']");
-    twd.setInputValue(volumeSlider.el, "75");
-    volumeSlider.should("have.value", "75");
+    const volumeSlider = await screenDom.findByLabelText("Volume");
+    twd.setInputValue(volumeSlider, "75");
+    twd.should(volumeSlider, "have.value", "75");
     
     // ✅ Color inputs - color picker doesn't respond to typing
-    const colorPicker = await twd.get("input[type='color']");
-    twd.setInputValue(colorPicker.el, "#ff0000");
-    colorPicker.should("have.value", "#ff0000");
+    const colorPicker = await screenDom.findByLabelText("Theme color");
+    twd.setInputValue(colorPicker, "#ff0000");
+    twd.should(colorPicker, "have.value", "#ff0000");
     
     // ✅ Time inputs - complex time format requirements
-    const timeInput = await twd.get("input[type='time']");
-    twd.setInputValue(timeInput.el, "13:30");
-    timeInput.should("have.value", "13:30");
+    const timeInput = await screenDom.findByLabelText("Reminder");
+    twd.setInputValue(timeInput, "13:30");
+    twd.should(timeInput, "have.value", "13:30");
     
     // ✅ Date inputs - date picker complexity
-    const dateInput = await twd.get("input[type='date']");
-    twd.setInputValue(dateInput.el, "2024-12-25");
-    dateInput.should("have.value", "2024-12-25");
+    const dateInput = await screenDom.findByLabelText("Start date");
+    twd.setInputValue(dateInput, "2024-12-25");
+    twd.should(dateInput, "have.value", "2024-12-25");
   });
 });
 ```
@@ -355,19 +270,19 @@ describe("Special Input Types", () => {
 
 ```ts
 // ❌ BAD - Use userEvent instead for text inputs
-const nameInput = await twd.get("input[type='text']");
-twd.setInputValue(nameInput.el, "John Doe"); // Don't do this
+const nameInput = await screenDom.findByLabelText("Name");
+twd.setInputValue(nameInput, "John Doe"); // Don't do this
 
 // ✅ GOOD - Use userEvent for realistic interaction
 const user = userEvent.setup();
-await user.type(nameInput.el, "John Doe"); // Do this instead
+await user.type(nameInput, "John Doe"); // Do this instead
 
 // ❌ BAD - Use userEvent for checkboxes
-const checkbox = await twd.get("input[type='checkbox']");
-twd.setInputValue(checkbox.el, "true"); // Don't do this
+const checkbox = await screenDom.findByRole("checkbox", { name: "Accept terms" });
+twd.setInputValue(checkbox, "true"); // Don't do this
 
 // ✅ GOOD - Use userEvent for checkboxes
-await user.click(checkbox.el); // Do this instead
+await user.click(checkbox); // Do this instead
 ```
 
 #### Best Practice Pattern
@@ -378,23 +293,23 @@ describe("Mixed Input Form", () => {
     const user = userEvent.setup();
     
     // Use userEvent for standard inputs (RECOMMENDED)
-    const nameInput = await twd.get("input[name='name']");
-    const emailInput = await twd.get("input[name='email']");
-    await user.type(nameInput.el, "John Doe");
-    await user.type(emailInput.el, "john@example.com");
+    const nameInput = await screenDom.findByLabelText("Name");
+    const emailInput = await screenDom.findByLabelText("Email");
+    await user.type(nameInput, "John Doe");
+    await user.type(emailInput, "john@example.com");
     
     // Use setInputValue ONLY for special input types
-    const birthDate = await twd.get("input[type='date']");
-    const favoriteColor = await twd.get("input[type='color']");
-    const volume = await twd.get("input[type='range']");
+    const birthDate = await screenDom.findByLabelText("Birth date");
+    const favoriteColor = await screenDom.findByLabelText("Favorite color");
+    const volume = await screenDom.findByLabelText("Volume");
     
-    twd.setInputValue(birthDate.el, "1990-05-15");
-    twd.setInputValue(favoriteColor.el, "#3366cc");
-    twd.setInputValue(volume.el, "80");
+    twd.setInputValue(birthDate, "1990-05-15");
+    twd.setInputValue(favoriteColor, "#3366cc");
+    twd.setInputValue(volume, "80");
     
     // Back to userEvent for form submission
-    const submitButton = await twd.get("button[type='submit']");
-    await user.click(submitButton.el);
+    const submitButton = await screenDom.findByRole("button", { name: "Submit" });
+    await user.click(submitButton);
   });
 });
 ```
@@ -426,24 +341,61 @@ twd.wait(time: number): Promise<void>
 ```ts
 // Wait for animations
 await twd.wait(500);
-
-// Wait for API calls
-const loadButton = await twd.get("button[data-action='load']");
-await userEvent.click(loadButton.el);
-await twd.wait(2000); // Wait for loading
-
-// Wait for state changes
-const modal = await twd.get(".modal");
-modal.should("not.be.visible");
-
-const showModalButton = await twd.get("button[data-action='show-modal']");
-await userEvent.click(showModalButton.el);
-await twd.wait(300); // Wait for modal animation
-
-modal.should("be.visible");
 ```
 
-#### Best Practices
+#### CSS Selectors
+
+Query elements with [Testing Library](/testing-library), through `screenDom.findBy*`. These commands are the last resort, for elements that no role, label, text or test ID query reaches, such as a third-party widget.
+
+### twd.get(selector)
+
+Selects a single DOM element using a CSS selector. It waits for the element to appear.
+
+#### Syntax
+
+```ts
+twd.get(selector: string): Promise<TWDElemAPI>
+```
+
+#### Returns
+
+`Promise<TWDElemAPI>` - The DOM element in `.el`, and a chainable `.should()` with the same [assertions](/api/assertions) as `twd.should()`
+
+#### Examples
+
+```ts
+const chart = await twd.get(".vendor-chart canvas");
+chart.should("be.visible");
+await userEvent.click(chart.el);
+```
+
+---
+
+### twd.getAll(selector)
+
+Selects multiple DOM elements using a CSS selector.
+
+#### Syntax
+
+```ts
+twd.getAll(selector: string): Promise<TWDElemAPI[]>
+```
+
+#### Returns
+
+`Promise<TWDElemAPI[]>` - One element API per match
+
+#### Examples
+
+```ts
+const cells = await twd.getAll(".vendor-grid .cell");
+expect(cells).to.have.length(10);
+cells[0].should("be.visible");
+```
+
+---
+
+## Best Practices
 
 ```ts
 // ✅ Use twd.wait for intentional fixed delays
@@ -608,7 +560,7 @@ expect(error).to.be.an.instanceOf(Error);
 
 ### twd.should(element, assertion, ...args)
 
-Makes assertions on any DOM element. This is the standalone function version of assertions, useful for elements from Testing Library queries (`screenDom`) or any raw DOM element.
+Makes assertions on any DOM element. This is the way to assert on elements from Testing Library queries (`screenDom`), and it works with any raw DOM element.
 
 #### Syntax
 
@@ -624,12 +576,7 @@ twd.should(element: Element, assertion: string, ...args: any[]): void
 
 #### Returns
 
-`void` - This function doesn't return a value (unlike the `.should()` method on TWD elements)
-
-#### When to Use
-
-- **Use `twd.should()`** for elements from Testing Library queries (`screenDom`)
-- **Use `element.should()`** for elements returned from `twd.get()` or `twd.getAll()`
+`void`
 
 #### Examples
 
@@ -646,11 +593,6 @@ const element = document.querySelector(".my-element");
 twd.should(element, "be.visible");
 twd.should(element, "contain.text", "Hello");
 
-// With TWD elements (alternative to .should() method)
-const input = await twd.get("input#email");
-twd.should(input.el, "have.value", "user@example.com");
-// Or use the method: input.should("have.value", "user@example.com");
-
 // All assertion types are supported
 const heading = await screenDom.findByRole("heading");
 twd.should(heading, "have.text", "Welcome");
@@ -665,22 +607,9 @@ const option = await screenDom.findByRole("option", { selected: true });
 twd.should(option, "be.selected");
 ```
 
-#### Comparison: Method vs Function
-
-```ts
-// Method style (for twd.get() elements)
-const button = await twd.get("button");
-button.should("be.visible").should("have.text", "Click me");
-
-// Function style (for any element, especially screenDom)
-const button = await screenDom.findByRole("button");
-twd.should(button, "be.visible");
-twd.should(button, "have.text", "Click me");
-```
-
 #### Available Assertions
 
-All assertions available on `.should()` method are also available with `twd.should()`:
+The [assertions reference](/api/assertions) has an example of each one:
 
 - `"have.text"` - Exact text match
 - `"contain.text"` - Partial text match
@@ -856,8 +785,7 @@ await twd.mockRequest("getProfile", {
   response: { name: "John Doe" }
 });
 
-const loadButton = await twd.get("button[data-action='load-profile']");
-await userEvent.click(loadButton.el);
+await userEvent.click(await screenDom.findByRole("button", { name: "Load profile" }));
 
 const rule = await twd.waitForRequest("getProfile");
 console.log("Request completed:", rule);
@@ -869,8 +797,7 @@ await twd.mockRequest("submitForm", {
   response: { success: true }
 });
 
-const submitButton = await twd.get("button[type='submit']");
-await userEvent.click(submitButton.el);
+await userEvent.click(await screenDom.findByRole("button", { name: "Submit" }));
 
 const submitRule = await twd.waitForRequest("submitForm");
 // rule.request IS the parsed body directly (not rule.request.body)
@@ -916,8 +843,7 @@ await twd.mockRequest("getUserPosts", {
   response: [{ id: 1, title: "First Post" }]
 });
 
-const loadButton = await twd.get("button[data-action='load-all']");
-await userEvent.click(loadButton.el);
+await userEvent.click(await screenDom.findByRole("button", { name: "Load all" }));
 
 const rules = await twd.waitForRequests(["getUser", "getUserPosts"]);
 expect(rules).to.have.length(2);
@@ -1108,12 +1034,8 @@ twd.mockComponent("Button", ({ onClick, count }: ButtonProps) => (
 
 await twd.visit("/counter");
 
-let button = await twd.get("button");
-button.should("have.text", "Click me 0");
-
-await userEvent.click(button.el);
-button = await twd.get("button");
-button.should("have.text", "Click me 2");
+await userEvent.click(await screenDom.findByRole("button", { name: "Click me 0" }));
+twd.should(await screenDom.findByRole("button", { name: "Click me 2" }), "be.visible");
 ```
 
 ```ts
@@ -1125,8 +1047,8 @@ twd.mockComponent("ComplexChart", () => (
 ));
 
 await twd.visit("/dashboard");
-const mockChart = await twd.get("[data-testid='mock-chart']");
-mockChart.should("be.visible");
+const mockChart = await screenDom.findByTestId("mock-chart");
+twd.should(mockChart, "be.visible");
 ```
 
 ```ts
@@ -1204,8 +1126,8 @@ describe("Component Behavior", () => {
 
 ```ts
 // ✅ Good - Semantic and stable
-const submitButton = await twd.get("button[type='submit']");
-const userCard = await twd.get("[data-testid='user-card']");
+const submitButton = await screenDom.findByRole("button", { name: "Submit" });
+const userCard = await screenDom.findByTestId("user-card");
 
 // ❌ Avoid - Fragile and non-semantic
 const button = await twd.get("div > div:nth-child(3) button");
@@ -1241,7 +1163,7 @@ describe("Component Tests", () => {
 
 ```ts
 // ✅ Best - Use waitFor for condition-based waiting
-await userEvent.click(loadButton.el);
+await userEvent.click(await screenDom.findByRole("button", { name: "Load" }));
 await twd.waitFor(() => {
   const spinner = screenDom.queryByRole("progressbar");
   expect(spinner).not.to.exist;

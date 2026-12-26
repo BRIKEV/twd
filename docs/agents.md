@@ -69,12 +69,12 @@ TWD is an in-browser test runner. Tests run in the browser (not Node.js). Syntax
    twd({ testFilePattern: '/**/*.twd.test.{ts,tsx}' }) or they are skipped silently.
 
 3. Async/Await:
-   - twd.get() and twd.getAll() are async. Always await them.
+   - screenDom.findBy* queries are async. Always await them.
    - userEvent methods (click, type) are async. Always await them.
    - Test functions passed to it() should be async.
 
 4. Assertions:
-   - Use .should(assertion, value) on elements from twd.get().
+   - Use twd.should(element, assertion, value) on elements.
    - Common: "have.text", "contain.text", "be.visible", "have.value", "have.class", "be.disabled", "have.attr".
    - Use Chai expect for non-element assertions.
 
@@ -111,14 +111,12 @@ TWD is an in-browser test runner. Tests run in the browser (not Node.js). Syntax
    2. queryBy* only to assert absence
      expect(screenDom.queryByText("Error")).to.equal(null);
    3. getBy* only inside twd.waitFor(() => ...), never on its own
-   4. twd.get() with CSS selectors, last resort when no query above reaches the element
-     const container = await twd.get(".custom-container");
+   4. twd.get(cssSelector), last resort. Returns a wrapper: use .el for the element
 
 ### Interactions (userEvent)
    const user = userEvent.setup();
    await user.click(btn);
    await user.type(input, "text");
-   // With twd.get(): use .el for raw DOM — await user.click(rawBtn.el);
 
 ### Navigation
    await twd.visit("/path");
@@ -177,7 +175,7 @@ TWD is an in-browser test runner. Tests run in the browser (not Node.js). Syntax
    // Clean up in beforeEach: Sinon.restore();
 
 ## Do's and Don'ts
-   DO: await twd.get(); await userEvent actions; use .el when passing twd.get() result to userEvent.
+   DO: await screenDom.findBy* queries and userEvent actions.
    DO: Clear mocks in beforeEach: twd.clearRequestMockRules(); twd.clearComponentMocks();
    DO: Mock requests BEFORE twd.visit() or triggering the request.
    DON'T: use cy.get or cy.visit (not Cypress); use global describe/it — always import from "twd-js/runner".
