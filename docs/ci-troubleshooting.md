@@ -9,6 +9,7 @@ A suite that passes on your machine and fails in CI is usually not a broken test
 
 | Symptom | Go to |
 |---|---|
+| `"npm run dev" exited with code 1 before http://localhost:5173 answered`, or `did not answer within 60000ms` | [The dev server does not start](#the-dev-server-does-not-start) |
 | The first test of each screen times out, or passes only on a retry | [Warm up the lazy screens](#warm-up-the-lazy-screens) |
 | `Navigation timeout of 30000 ms exceeded` | [The page load times out](#the-page-load-times-out) |
 | `Page loaded but the TWD sidebar (#twd-sidebar-root) did not appear` | [The page load times out](#the-page-load-times-out) |
@@ -28,6 +29,13 @@ Every run says where its time went:
 `App ready` is the time until the TWD sidebar appeared, and `Tests` is the rest. A large `App ready` is a slow dev server, not slow tests.
 
 Each test also has its own `durationMs` in [`run.json`](/ci-execution#run-json), and `index.html` shows it in the "All tests" list. Compare a local run with a CI run: the tests that slow down point at the cause.
+
+## The dev server does not start
+
+The run prints the last lines your server wrote. Start there.
+
+- **`exited with code 1`:** run `webServer.command` yourself to see the full error.
+- **`did not answer within 60000ms`:** check that `url` has the port your server uses. If the server is only slow, raise `webServer.timeout`.
 
 ## Warm up the lazy screens
 

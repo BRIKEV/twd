@@ -95,8 +95,7 @@ Add helpful scripts:
   "scripts": {
     // ...
     "dev": "vite",
-    "dev:ci": "CI=true vite",
-    "test:ci": "twd-cli run",
+    "test:ci": "CI=true twd-cli run",
     "collect:coverage:html": "npx nyc report --reporter=html --report-dir=coverage",
     "collect:coverage:lcov": "npx nyc report --reporter=lcov --report-dir=coverage",
     "collect:coverage:text": "npx nyc report --reporter=text --report-dir=coverage"
@@ -104,13 +103,16 @@ Add helpful scripts:
 }
 ```
 
-Now, run these in two terminals:
+Tell `twd-cli` how to start your app in `twd.config.json`:
 
-```bash
-npm run dev:ci
+```json
+{
+  "url": "http://localhost:5173",
+  "webServer": { "command": "npm run dev" }
+}
 ```
 
-And in another terminal:
+Close any dev server you have open, because it was started without coverage, and run:
 
 ```bash
 npm run test:ci
@@ -137,13 +139,6 @@ You’ll see outputs like:
 The [composite GitHub Action](/ci-execution#github-action-recommended) handles Puppeteer setup, test execution, and optional contract reporting — so you only need to add the coverage step after it:
 
 ```yaml
-      - name: Start Vite dev server
-        run: |
-          nohup npm run dev > /dev/null 2>&1 &
-          npx wait-on http://localhost:5173
-        env:
-          CI: true
-
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
 
@@ -185,13 +180,6 @@ jobs:
 
       - name: Install mock service worker
         run: npx twd-js init public --save
-
-      - name: Start Vite dev server
-        run: |
-          nohup npm run dev > vite.log 2>&1 &
-          npx wait-on http://localhost:5173
-        env:
-          CI: true
 
       - name: Cache Puppeteer browsers
         uses: actions/cache@v4

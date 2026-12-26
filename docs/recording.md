@@ -266,9 +266,8 @@ failure.
 
 The `record` composite action installs a known-good ffmpeg, records, and uploads
 the clips, so a whole recording workflow is one step. It is a sibling of the
-[`run` action](/ci-execution#github-action-recommended) and shares its contract:
-**your app must already be served** at the url in `twd.config.json`. Starting a
-dev server belongs to your workflow, not to the action.
+[`run` action](/ci-execution#github-action-recommended), and it starts your app the
+same way, with [`webServer`](/ci-execution#the-dev-server) in `twd.config.json`.
 
 The shape worth copying is label-triggered — put `record` on a pull request, get
 the clips back as a comment. This is the workflow behind
@@ -313,19 +312,13 @@ jobs:
 
       - run: npm ci
 
-      # Same steps your test workflow uses to get the app serving. Omit the
-      # service worker init if `public/mock-sw.js` is committed.
+      # Omit this step if `public/mock-sw.js` is committed.
       - name: Install mock service worker
         run: npx twd-js init public --save
 
-      - name: Start dev server
-        run: |
-          nohup npm run dev > /dev/null 2>&1 &
-          npx wait-on http://localhost:5173
-
       - name: Record the tests this branch added
         id: rec
-        uses: BRIKEV/twd-cli/.github/actions/record@v1.10.0
+        uses: BRIKEV/twd-cli/.github/actions/record@v1.16.0
         with:
           changed-since: ${{ github.event.pull_request.base.sha }}
           artifact-name: twd-recording-pr-${{ github.event.pull_request.number }}
@@ -355,7 +348,7 @@ produce an unchanged video.
 | Input | Default | Description |
 |-------|---------|-------------|
 | `working-directory` | `.` | Directory where `twd.config.json` lives |
-| `cli-version` | `1.10.0` (pinned per action release) | `twd-cli` version to run, pinned so the same workflow keeps producing the same recording |
+| `cli-version` | `1.16.0` (pinned per action release) | `twd-cli` version to run, pinned so the same workflow keeps producing the same recording |
 | `changed-since` | (empty) | Record only the tests this branch added or changed since this ref. Needs history, so set `fetch-depth: 0`. Mutually exclusive with `tests` |
 | `tests` | (empty) | Newline-separated test titles. Each becomes one `--test` filter, and filters are OR'd. Mutually exclusive with `changed-since` |
 | `pace` | (empty) | Milliseconds held after each command, passed to `--record-pace`. Empty uses the CLI default of 300; `0` disables pacing |

@@ -7,7 +7,7 @@ Full documentation as a single file: https://twd.dev/llms-full.txt
 How it fits together:
 - twd-js: the sidebar and test API. Tests live in your app and run against its real routes, providers and component tree.
 - twd-ai: skills for AI agents. Claude Code plugin (`claude plugin install twd@twd-ai`) or any agent via `npx skills add BRIKEV/twd-ai`. The agent probes the dev server, writes tests, runs them with twd-cli, fixes failures and closes with a full-suite run.
-- twd-cli: the headless runner. The agent loop, CI, sharding, coverage, `--record` video clips and contract validation all use it. Only the dev server has to be running. Every run writes `.twd/report/` (`run.json` for agents and scripts, `index.html` for people); add `.twd/` to `.gitignore`.
+- twd-cli: the headless runner. The agent loop, CI, sharding, coverage, `--record` video clips and contract validation all use it. It starts the dev server with `webServer` in `twd.config.json`, or uses the one already running. Every run writes `.twd/report/` (`run.json` for agents and scripts, `index.html` for people); add `.twd/` to `.gitignore`.
 - twd-relay (optional): watch an agent's test runs live in your own browser tab.
 
 Key features:

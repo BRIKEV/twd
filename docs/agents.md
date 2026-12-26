@@ -80,6 +80,9 @@ TWD is an in-browser test runner. Tests run in the browser (not Node.js). Syntax
 
 5. Running tests headlessly:
    - npx twd-cli run --test "Suite name" runs a subset; npx twd-cli run runs everything.
+   - Do not start the dev server: twd-cli starts it with webServer.command from twd.config.json,
+     or uses the one already running. If the key is missing, add
+     "webServer": { "command": "npm run dev" }.
    - Read .twd/report/run.json for the result, not the console: outcome ("passed" | "failed" |
      "interrupted"), tests[] with path, status, attempts and error. attempts > 1 on a pass = a retry.
    - .twd/ is rewritten on every run and belongs in .gitignore.
