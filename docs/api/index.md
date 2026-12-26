@@ -13,7 +13,7 @@ Complete reference documentation for all TWD functions, methods, and types.
 |---------|-------------|
 | [Initialization](/api/#initialization) | `twd()` Vite plugin (recommended) and `initTWD()` (manual) |
 | [Test Functions](/api/test-functions) | `describe`, `it`, `beforeEach`, `it.only`, `it.skip`, `afterEach` |
-| [TWD Commands](/api/twd-commands) | `twd.get()`, `twd.visit()`, `twd.matchLayout()`, `twd.mockRequest()`, etc. |
+| [TWD Commands](/api/twd-commands) | `twd.visit()`, `twd.should()`, `twd.waitFor()`, `twd.mockRequest()`, etc. |
 | [Assertions](/api/assertions) | All available assertions and their usage |
 
 ## Import Reference
@@ -326,11 +326,7 @@ describe("Test Suite", () => {
 ### Element Selection and Interaction
 
 ```ts
-// TWD native selectors
-const element = await twd.get("selector");
-const elements = await twd.getAll("selector");
-
-// Testing Library queries (also available)
+// Testing Library queries
 // screenDom - for regular content (excludes sidebar)
 const button = await screenDom.findByRole("button", { name: /submit/i });
 const input = await screenDom.findByLabelText("Email:");
@@ -340,12 +336,11 @@ const input = await screenDom.findByLabelText("Email:");
 const modal = await screenDomGlobal.findByRole("dialog", { name: "Confirm" });
 
 // Make assertions
-element.should("assertion", ...args); // For twd.get() elements
-twd.should(button, "be.visible"); // For screenDom elements
+twd.should(button, "be.visible");
 
 // User interactions
 const user = userEvent.setup();
-await user.click(element.el);
+await user.click(button);
 await user.type(input, "text");
 ```
 
@@ -410,9 +405,9 @@ TWD works in all modern browsers that support:
 
 ```ts
 // Log element details
-const element = await twd.get("selector");
-console.log("Element:", element.el);
-console.log("Text content:", element.el.textContent);
+const element = await screenDom.findByRole("heading");
+console.log("Element:", element);
+console.log("Text content:", element.textContent);
 
 // Log mock rules
 console.log("Active mocks:", twd.getRequestMockRules());
@@ -433,10 +428,10 @@ cy.get('[data-testid="button"]').click();
 cy.get('[data-testid="message"]').should('contain', 'Success');
 
 // TWD
-const button = await twd.get('[data-testid="button"]');
-await userEvent.click(button.el);
-const message = await twd.get('[data-testid="message"]');
-message.should('contain.text', 'Success');
+const button = await screenDom.findByTestId('button');
+await userEvent.click(button);
+const message = await screenDom.findByTestId('message');
+twd.should(message, 'contain.text', 'Success');
 ```
 
 #### From Testing Library
@@ -461,12 +456,6 @@ twd.should(message, 'contain.text', 'Success');
 // screenDomGlobal - for portal-rendered elements (modals, dialogs)
 // ⚠️ Use specific queries to avoid matching sidebar elements
 const modal = await screenDomGlobal.findByRole('dialog', { name: 'Confirm' });
-
-// Or use TWD's native selectors
-const button = await twd.get('[data-testid="button"]');
-await userEvent.click(button.el);
-const message = await twd.get('[data-testid="message"]');
-message.should('contain.text', 'Success');
 ```
 
 ## Vite Plugin

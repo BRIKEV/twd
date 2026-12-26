@@ -120,14 +120,14 @@ it(name: string, fn: () => Promise<void> | void): void
 ```ts
 it("should display welcome message", async () => {
   await twd.visit("/");
-  const heading = await twd.get("h1");
-  heading.should("contain.text", "Welcome");
+  const heading = await screenDom.findByRole("heading", { level: 1 });
+  twd.should(heading, "contain.text", "Welcome");
 });
 
 it("should handle button clicks", async () => {
-  const button = await twd.get("button");
+  const button = await screenDom.findByRole("button");
   const user = userEvent.setup();
-  await user.click(button.el);
+  await user.click(button);
   // Assertions...
 });
 ```
@@ -145,8 +145,8 @@ it("should load user data", async () => {
   await twd.visit("/profile");
   await twd.waitForRequest("getUser");
   
-  const userName = await twd.get(".user-name");
-  userName.should("have.text", "John Doe");
+  const userName = await screenDom.findByText("John Doe");
+  twd.should(userName, "be.visible");
 });
 ```
 
@@ -550,8 +550,8 @@ describe("Debug Session", () => {
 describe("Error Handling", () => {
   it("should handle test errors gracefully", async () => {
     try {
-      const element = await twd.get(".non-existent");
-      element.should("be.visible");
+      const element = await screenDom.findByText("Not on the page");
+      twd.should(element, "be.visible");
     } catch (error) {
       // Test will fail with descriptive error
       console.error("Element not found:", error.message);

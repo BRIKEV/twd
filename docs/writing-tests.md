@@ -242,113 +242,35 @@ describe("Login Form", () => {
 
 ### TWD Native Selectors
 
-TWD's native selectors use CSS selectors for direct element access. They are the **last resort**: prefer Testing Library's `findBy*` queries above, and reach for `twd.get()` only when no role, label, text or test ID query reaches the element (for example, a third-party widget that renders only non-semantic markup).
-
-#### Single Element Selection
-
-Use `twd.get()` to select a single element:
+`twd.get()` and `twd.getAll()` take a CSS selector. They are the **last resort**, for when no role, label, text or test ID query reaches the element, such as a third-party widget with only non-semantic markup:
 
 ```ts
-// By tag
-const button = await twd.get("button");
-
-// By ID
-const emailInput = await twd.get("#email");
-
-// By class
-const errorMessage = await twd.get(".error-message");
-
-// By attribute
-const submitButton = await twd.get("button[type='submit']");
-
-// By data attribute
-const userCard = await twd.get("[data-testid='user-card']");
-
-// Complex selectors
-const firstListItem = await twd.get("ul > li:first-child");
+const chart = await twd.get(".vendor-chart canvas");
+chart.should("be.visible");
+await userEvent.click(chart.el); // .el is the DOM element
 ```
 
-#### Multiple Element Selection
-
-Use `twd.getAll()` to select multiple elements:
-
-```ts
-// Get all buttons
-const buttons = await twd.getAll("button");
-
-// Get all list items
-const listItems = await twd.getAll("li");
-
-// Access specific elements
-buttons[0].should("be.visible");
-listItems[2].should("contain.text", "Third item");
-```
+See the [reference](/api/twd-commands#twd-get-selector).
 
 ## Assertions
 
-TWD provides a comprehensive set of assertions for testing element states and content. There are two ways to make assertions:
-
-1. **Method style** (`element.should()`) - For elements from `twd.get()` or `twd.getAll()`
-2. **Function style** (`twd.should(element, ...)`) - For any element, especially from Testing Library queries
-
-### Using Assertions
-
-#### Method Style (TWD Elements)
-
-Elements returned from `twd.get()` and `twd.getAll()` have a `.should()` method:
-
-```ts
-const element = await twd.get("h1");
-element.should("have.text", "Welcome");
-element.should("be.visible");
-```
-
-#### Function Style (Any Element)
-
-Use `twd.should()` for elements from Testing Library queries or any raw DOM element:
-
-```ts
-import { twd, screenDom } from "twd-js";
-
-// With Testing Library queries
-const button = await screenDom.findByRole("button");
-twd.should(button, "be.visible");
-twd.should(button, "have.text", "Submit");
-
-// With raw DOM elements
-const element = document.querySelector(".my-element");
-twd.should(element, "contain.text", "Hello");
-```
+Use `twd.should(element, ...)` for elements and `expect` for data. The [assertions reference](/api/assertions) has the full list.
 
 ### Text Content Assertions
 
 ```ts
-// Method style (TWD elements)
-const element = await twd.get("h1");
-element.should("have.text", "Welcome to TWD");
-element.should("contain.text", "Welcome");
-element.should("be.empty");
-
-// Function style (Testing Library or raw elements)
-const heading = await screenDom.findByRole("heading");
+const heading = await screenDom.findByRole("heading", { level: 1 });
 twd.should(heading, "have.text", "Welcome to TWD");
 twd.should(heading, "contain.text", "Welcome");
 
 // Negated assertions
-element.should("not.have.text", "Goodbye");
+twd.should(heading, "not.have.text", "Goodbye");
 twd.should(heading, "not.be.empty");
 ```
 
 ### Attribute Assertions
 
 ```ts
-// Method style
-const input = await twd.get("input#email");
-input.should("have.attr", "type", "email");
-input.should("have.value", "user@example.com");
-input.should("have.class", "form-control");
-
-// Function style
 const emailInput = await screenDom.findByLabelText("Email:");
 twd.should(emailInput, "have.attr", "type", "email");
 twd.should(emailInput, "have.value", "user@example.com");
@@ -358,12 +280,6 @@ twd.should(emailInput, "have.class", "form-control");
 ### Element State Assertions
 
 ```ts
-// Method style
-const button = await twd.get("button");
-button.should("be.disabled");
-button.should("be.visible");
-
-// Function style
 const submitButton = await screenDom.findByRole("button", { name: /submit/i });
 twd.should(submitButton, "be.enabled");
 twd.should(submitButton, "be.visible");
@@ -378,7 +294,7 @@ twd.should(option, "be.selected");
 
 // Focus state
 const input = await screenDom.findByLabelText("Username:");
-input.focus();
+await userEvent.click(input);
 twd.should(input, "be.focused");
 ```
 
@@ -398,15 +314,12 @@ await twd.url().should("not.contain.url", "/login");
 
 ### chai expect assertions
 
-You can use the `expect` function from the `chai` library to make assertions:
+Use `expect` from Chai for data: lengths, request payloads, counts. It only shows in the sidebar when it fails.
 
 ```ts
-import { expect, twd } from "twd-js";
+import { expect, screenDom } from "twd-js";
 
-// Get all list items
-const listItems = await twd.getAll("li");
-
-// Assert array length. These assertions are not displayed in the sidebar logs.
+const listItems = await screenDom.findAllByRole("listitem");
 expect(listItems).to.have.length(3);
 ```
 
@@ -417,36 +330,36 @@ TWD integrates with `@testing-library/user-event` for realistic user interaction
 ### Click Events
 
 ```ts
-import { userEvent } from "twd-js";
+import { userEvent, screenDom } from "twd-js";
 
 const user = userEvent.setup();
-const button = await twd.get("button");
+const button = await screenDom.findByRole("button", { name: "Open" });
 
 // Single click
-await user.click(button.el);
+await user.click(button);
 
 // Double click
-await user.dblClick(button.el);
+await user.dblClick(button);
 
 // Right click
-await user.pointer({ target: button.el, keys: '[MouseRight]' });
+await user.pointer({ target: button, keys: '[MouseRight]' });
 ```
 
 ### Typing and Input
 
 ```ts
 const user = userEvent.setup();
-const input = await twd.get("input#username");
+const input = await screenDom.findByLabelText("Username:");
 
 // Type text
-await user.type(input.el, "john_doe");
+await user.type(input, "john_doe");
 
 // Clear and type
-await user.clear(input.el);
-await user.type(input.el, "new_username");
+await user.clear(input);
+await user.type(input, "new_username");
 
 // Type special characters (keyboard types into the focused element)
-await user.click(input.el);
+await user.click(input);
 await user.keyboard("Hello{Enter}World{Tab}");
 ```
 
@@ -456,39 +369,40 @@ await user.keyboard("Hello{Enter}World{Tab}");
 const user = userEvent.setup();
 
 // Select dropdown options
-const select = await twd.get("select#country");
-await user.selectOptions(select.el, "US");
+const country = await screenDom.findByLabelText("Country");
+await user.selectOptions(country, "US");
 
-// Multiple selections
-await user.selectOptions(select.el, ["US", "CA", "MX"]);
+// Multiple selections, in a <select multiple>
+const regions = await screenDom.findByLabelText("Regions");
+await user.selectOptions(regions, ["US", "CA", "MX"]);
 
 // Checkbox interactions
-const checkbox = await twd.get("input[type='checkbox']");
-await user.click(checkbox.el); // Toggle
+const checkbox = await screenDom.findByRole("checkbox", { name: "Accept terms" });
+await user.click(checkbox); // Toggle
 
 // Radio button selection
-const radio = await twd.get("input[value='premium']");
-await user.click(radio.el);
+const radio = await screenDom.findByRole("radio", { name: "Premium" });
+await user.click(radio);
 ```
 
 ### File Upload
 
 ```ts
 const user = userEvent.setup();
-const fileInput = await twd.get("input[type='file']");
+const fileInput = await screenDom.findByLabelText("Attachment");
 
 // Create a mock file
 const file = new File(['hello'], 'hello.png', { type: 'image/png' });
 
 // Upload file
-await user.upload(fileInput.el, file);
+await user.upload(fileInput, file);
 
-// Multiple files
+// Multiple files, in an <input type="file" multiple>
 const files = [
   new File(['file1'], 'file1.txt', { type: 'text/plain' }),
   new File(['file2'], 'file2.txt', { type: 'text/plain' })
 ];
-await user.upload(fileInput.el, files);
+await user.upload(fileInput, files);
 ```
 
 ## Navigation
@@ -511,17 +425,15 @@ await twd.visit("/docs#getting-started");
 ### Waiting
 
 ```ts
-// Wait for a specific time
-await twd.wait(1000); // Wait 1 second
+// Wait for an element to appear: findBy* already waits
+const message = await screenDom.findByText("Saved");
+twd.should(message, "be.visible");
 
-// Wait for element to appear
-const element = await twd.get(".loading-spinner");
-element.should("be.visible");
+// Wait for an element to disappear
+await twd.waitFor(() => expect(screenDom.queryByText("Loading...")).to.equal(null));
 
-// Wait for element to disappear
-await twd.wait(500);
-const spinner = await twd.get(".loading-spinner");
-spinner.should("not.be.visible");
+// Wait a fixed time, only when there is nothing to wait for
+await twd.wait(300);
 ```
 
 ## State Management & Test Isolation
@@ -638,21 +550,17 @@ describe("User Registration Flow", () => {
     const user = userEvent.setup();
     
     // Fill registration form
-    const emailInput = await twd.get("#email");
-    const passwordInput = await twd.get("#password");
-    const confirmPasswordInput = await twd.get("#confirmPassword");
-    await user.type(emailInput.el, "user@example.com");
-    await user.type(passwordInput.el, "securePassword123");
-    await user.type(confirmPasswordInput.el, "securePassword123");
+    await user.type(await screenDom.findByLabelText("Email"), "user@example.com");
+    await user.type(await screenDom.findByLabelText("Password"), "securePassword123");
+    await user.type(await screenDom.findByLabelText("Confirm password"), "securePassword123");
 
     // Submit form
-    const submitButton = await twd.get("button[type='submit']");
-    await user.click(submitButton.el);
+    await user.click(await screenDom.findByRole("button", { name: "Create account" }));
 
     // Verify redirect and welcome message
     await twd.url().should("contain.url", "/dashboard");
-    const welcome = await twd.get("h1");
-    welcome.should("contain.text", "Welcome");
+    const welcome = await screenDom.findByRole("heading", { name: /welcome/i });
+    twd.should(welcome, "be.visible");
   });
 });
 ```
