@@ -43,6 +43,7 @@ describe('runner diagnostics', () => {
     const [failed] = events.onFail.mock.calls[0];
     expect(failed.diagnostics).toEqual({
       location: '/t-1/settings/catalog',
+      serviceWorker: 'unsupported',
       mockRules: { registered: 1, triggered: 1, untriggered: [] },
     });
   });
