@@ -190,12 +190,28 @@ You should now see the TWD sidebar in your browser automatically in development 
 ### 5. Run Headlessly (Optional)
 
 The same tests run without a browser tab through [twd-cli](/ci-execution), the runner
-that CI and [AI agents](/ai-overview) use. Keep the dev server running, then:
+that CI and [AI agents](/ai-overview) use. Install it:
 
 ```bash
 npm install --save-dev twd-cli
+```
+
+Create `twd.config.json` with the URL of your app and the command that starts it:
+
+```json
+{
+  "url": "http://localhost:5173",
+  "webServer": { "command": "npm run dev" }
+}
+```
+
+Then run your tests:
+
+```bash
 npx twd-cli run
 ```
+
+If your app is already running, `twd-cli` uses it. If not, it starts it and stops it at the end.
 
 Every run writes a [report folder](/ci-execution#run-report), `.twd/report/`, with a
 `run.json` for scripts and agents and an `index.html` to open in a browser. It is

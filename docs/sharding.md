@@ -72,11 +72,7 @@ jobs:
       - name: Install mock service worker
         run: npx twd-js init public --save
 
-      - name: Start the dev server
-        run: |
-          nohup npm run dev > dev.log 2>&1 &
-          npx wait-on http://localhost:5173 --timeout 60000
-
+      # Starts your app too, with webServer in twd.config.json.
       - name: Run this shard
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:

@@ -5,7 +5,7 @@ description: Run TWD tests in headless CI environments with twd-cli, Puppeteer, 
 
 # CI Execution
 
-Use the `twd-cli` package to run TWD tests in headless CI environments. It wraps Puppeteer, waits for your app, executes all tests, and reports coverage. It exits with a non-zero status code when a test fails, so it integrates directly into any CI/CD pipeline.
+Use the `twd-cli` package to run TWD tests in headless CI environments. It starts your app, opens it in a headless browser, executes all tests, and reports coverage. It exits with a non-zero status code when a test fails, so it integrates directly into any CI/CD pipeline.
 
 You can find the source code, release notes, and issue tracker at [github.com/BRIKEV/twd-cli](https://github.com/BRIKEV/twd-cli).
 
@@ -15,17 +15,33 @@ You can find the source code, release notes, and issue tracker at [github.com/BR
 npm install twd-cli
 ```
 
-or run it directly:
+Create `twd.config.json` with the URL of your app and the command that starts it:
+
+```json
+{
+  "url": "http://localhost:5173",
+  "webServer": { "command": "npm run dev" }
+}
+```
+
+Then run your tests:
 
 ```bash
 npx twd-cli run
 ```
 
+### The dev server
+
+`twd-cli` runs `webServer.command`, waits until `url` answers, and stops the server when the run ends. If your app is already running at `url`, it uses that one and leaves it running.
+
+- **With Vite, add `--strictPort`:** `npm run dev -- --strictPort`. Vite then fails if it cannot use that port, instead of moving to another one.
+- **Environment variables:** the server gets the ones `twd-cli` has. In CI, set them on the step that runs the tests.
+
 ### How It Works
 
 Puppeteer is **not** used as a testing framework — it simply provides a headless browser to load your application. Once the page loads, all test execution happens inside the real browser context through the TWD runner.
 
-1. Launches a headless browser via Puppeteer
+1. Starts your dev server if it is not running, then launches a headless browser via Puppeteer
 2. Navigates to your dev server URL
 3. Waits for the app and TWD sidebar to be ready
 4. TWD's in-browser test runner executes all tests against the real DOM
@@ -36,11 +52,12 @@ Puppeteer is **not** used as a testing framework — it simply provides a headle
 
 ### Configure (optional)
 
-Create `twd.config.json` in your repo to customize the runner:
+Every other key in `twd.config.json` has a default. Add the ones you want to change:
 
 ```json
 {
   "url": "http://localhost:5173",
+  "webServer": { "command": "npm run dev", "timeout": 60000 },
   "timeout": 10000,
   "navigationTimeout": 30000,
   "warmup": false,
@@ -63,6 +80,7 @@ Create `twd.config.json` in your repo to customize the runner:
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `url` | string | `"http://localhost:5173"` | Dev server URL to open before running tests |
+| `webServer` | object | none | `command` starts your dev server, and `timeout` (default `60000`) is how many milliseconds to wait for `url` to answer. See [The dev server](#the-dev-server) |
 | `timeout` | number | `10000` | Milliseconds to wait for the TWD sidebar to appear once the page has loaded |
 | `navigationTimeout` | number | `30000` | Upper limit in ms for the page load itself. `0` means no timeout. See [CI Troubleshooting](/ci-troubleshooting#the-page-load-times-out) |
 | `warmup` | boolean | `false` | Load the app's lazy screens before the tests, so a cold dev server does not time out the first test that visits each one. See [CI Troubleshooting](/ci-troubleshooting#warm-up-the-lazy-screens) |
@@ -160,11 +178,12 @@ An AI agent or a script reads `run.json` rather than parsing the console output.
 A run's duration is split, so a slow dev server is not read as slow tests:
 
 ```
+  Dev server start: 8.2s (not in Duration)
   Duration: 41.7s
   App ready: 20.3s | Tests: 21.4s
 ```
 
-`run.json` has the same numbers as `run.appReadyMs` and `run.testsMs`, plus `run.warmupMs` for a run with a [warm-up](/ci-troubleshooting#warm-up-the-lazy-screens), and each test has its own `durationMs`. A [merged sharded report](/sharding) keeps the startup time per shard, and under `--repeat` tests have no individual duration.
+`run.json` has the same numbers as `run.webServerMs`, `run.appReadyMs` and `run.testsMs`, plus `run.warmupMs` for a run with a [warm-up](/ci-troubleshooting#warm-up-the-lazy-screens), and each test has its own `durationMs`. A [merged sharded report](/sharding) keeps the startup time per shard, and under `--repeat` tests have no individual duration.
 
 ### Printing a saved report
 
@@ -316,11 +335,6 @@ jobs:
 
       - name: Install mock service worker
         run: npx twd-js init public --save
-
-      - name: Start dev server
-        run: |
-          nohup npm run dev > /dev/null 2>&1 &
-          npx wait-on http://localhost:5173
 
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main

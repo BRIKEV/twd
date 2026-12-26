@@ -40,6 +40,7 @@ npm install --save-dev twd-cli
 // twd.config.json
 {
   "url": "http://localhost:5173",
+  "webServer": { "command": "npm run dev" },
   "contracts": [
     {
       "source": "./contracts/users-3.0.json",
