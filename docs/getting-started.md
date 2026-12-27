@@ -126,7 +126,7 @@ The worker is only needed in development, so decide how your project handles the
 
 - **Gitignore it** by adding `public/mock-sw.js` to `.gitignore`. Every clone and CI job then has to run `npx twd-js init public` before starting the app, otherwise request mocks silently do not apply. Make sure your production build does not pick up a local copy, for example by still adding `removeMockServiceWorker()`.
 
-See [Production Builds](/tutorial/production-builds) for framework-specific notes.
+See [Production Builds](/production-builds) for framework-specific notes.
 
 ### 3. Write Your First Test
 

@@ -1,51 +1,66 @@
 ---
 title: Tutorial
-description: Learn TWD step by step with practical examples and real-world scenarios
+description: Learn TWD in 12 short lessons with a real app, from the first test to CI, pull request videos and AI agents
 ---
 
 # Tutorial
 
-Learn TWD step by step with practical examples and real-world scenarios.
+In this tutorial you add TWD to a small order manager, one lesson at a time. At the end the app has tests that you run from the browser, in the terminal and in GitHub Actions, with coverage, a video of each new test in the pull request, and an AI agent that writes tests the same way you do.
 
-## Tutorial Path
+![The order manager with the TWD sidebar open and a test that passed](/images/tutorial/mock-rules.png)
 
-Follow this recommended learning path to master TWD:
+## Before you start
 
-| Step | Topic | Description |
-|------|-------|-------------|
-| 0 | [Introduction](./intro) | Welcome to TWD and what you'll learn |
-| 1 | [Installation](./installation) | Set up TWD in your project |
-| 2 | [First Test](./first-test) | Write and run your first test with selectors and assertions |
-| 3 | [API Mocking](./api-mocking) | Mock HTTP requests and responses |
-| 4 | [CI Integration](./ci-integration) | Run tests in continuous integration |
-| 5 | [Code Coverage](./coverage) | Collect and visualize code coverage |
-| 6 | [Production Builds](./production-builds) | Remove test code from production bundles |
+You need:
 
-## What You'll Learn
+- Node.js 22.18 or later, and git.
+- Basic React and TypeScript. The tests look almost the same in [other frameworks](/frameworks).
 
-By the end of this tutorial, you'll be able to:
+Clone the [tutorial repository](https://github.com/BRIKEV/twd-tutorial):
 
-- Set up TWD in any React project
-- Write comprehensive UI tests with assertions and user interactions
-- Mock API calls for isolated testing
-- Run tests automatically in CI/CD pipelines
-- Collect and report code coverage
-- Build production-ready applications without test code
+```bash
+git clone https://github.com/BRIKEV/twd-tutorial.git
+cd twd-tutorial
+```
 
-## Prerequisites
+## How the lessons work
 
-- Basic knowledge of JavaScript/TypeScript
-- Familiarity with React
-- Understanding of web development concepts (DOM, HTTP requests)
-- Node.js and npm/yarn installed
+Each lesson starts from a git tag, and the next tag has the solution. You can follow them in order or jump to the one you need.
 
-## Getting Help
+```bash
+git checkout 02-first-test   # start lesson 2
+npm install
+```
 
-If you get stuck during the tutorial:
+- **Moving to the next lesson:** put your changes away first with `git stash --include-untracked`, then check out the next tag.
+- **Comparing with the solution:** `git diff 02-first-test 03-headless` shows everything that lesson 2 changes.
 
-- 📖 Check the [API Reference](/api/) for detailed documentation
-- 📚 Review the [Writing Tests Guide](/writing-tests) for best practices
-- 🐛 [Report issues](https://github.com/BRIKEV/twd/issues) if you find bugs
-- 💬 [Join discussions](https://github.com/BRIKEV/twd/discussions) for questions
+## The lessons
 
-Let's get started! [Introduction](./intro)
+| | Lesson | Tag |
+|---|---|---|
+| 1 | [Install TWD and meet the sidebar](./installation) | `01-install` |
+| 2 | [Your first test: find, check and interact](./first-test) | `02-first-test` |
+| 3 | [Run the tests in the terminal](./headless) | `03-headless` |
+| 4 | [Mock the API](./api-mocking) | `04-api-mocking` |
+| 5 | [Catch mistakes with the linter](./linting) | `05-linting` |
+| 6 | [Measure code coverage](./coverage) | `06-coverage` |
+| 7 | [Run the tests in GitHub Actions](./ci-integration) | `07-ci` |
+| 8 | [Review a pull request with video](./record-pr) | `08-record-pr` |
+| 9 | [Test authentication by mocking a module](./module-mocking) | `09-module-mocking` |
+| 10 | [Replace a heavy component](./component-mocking) | `10-component-mocking` |
+| 11 | [Find a memory leak](./memory) | `11-memory` |
+| 12 | [Work with an AI agent](./ai) | `12-ai` |
+
+Lessons 1 to 4 are the base. After them, take the rest in any order.
+
+::: tip Here for the AI agent?
+Go to [lesson 12](./ai). Come back to lessons 2 and 4 when you want to judge the tests it writes.
+:::
+
+## Getting help
+
+- [Report an issue](https://github.com/BRIKEV/twd-tutorial/issues) if a lesson does not work.
+- [Ask in the discussions](https://github.com/BRIKEV/twd/discussions) about TWD in your own project.
+
+Start with [lesson 1](./installation).

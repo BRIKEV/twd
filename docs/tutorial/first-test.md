@@ -1,168 +1,127 @@
 ---
-title: Selectors, Assertions, and User Events
-description: Write meaningful tests using TWD selectors, assertions, and user interactions
+title: "Lesson 2: Your First Test"
+description: Find elements with Testing Library queries, check them, type and click with userEvent, and read a failure in the TWD sidebar
 ---
 
-# Selectors, Assertions, and User Events
+# Lesson 2: Your first test
 
-In the [previous tutorial](./installation), we set up our basic testing configuration and used the `visit` command to load our app.
-Now, we're ready to make our tests a little more meaningful.
+At the end of this lesson three tests check the orders list, its search and the total of a new order.
 
-In this part, we'll focus on three key features:
+**Start from:** `02-first-test`
 
-- Selectors – how we find elements in our UI
-- Assertions – how we verify what's on screen
-- User events – how we simulate real interactions
-
-Let's dive in.
-
-## Before You Start
-
-If you're following along from the installation tutorial, you can continue as is. But if you want to reset your repo or make sure you're on the correct branch:
-
-```
-# Repo git clone git@github.com:BRIKEV/twd-docs-tutorial.git
-git reset --hard
-git clean -d -f
-git checkout 02-assertions
+```bash
+git checkout 02-first-test
+npm install
 npm run serve:dev
 ```
 
----
+## 1. Find elements and check them
 
-## Selectors
-
-TWD uses a simple and familiar approach for selectors.
-It provides two commands — `get` and `getAll` — which are based directly on the native DOM APIs `document.querySelector` and `document.querySelectorAll`.
-
-That means you can use any selector you'd normally use in the browser: class, id, tag, attribute, role, etc.
-We believe this keeps things flexible and intuitive, especially for developers already comfortable with the DOM.
-
-Let's improve our existing test file `src/twd-tests/helloWorld.twd.test.ts`.
-We'll test that our title displays the text "Welcome to TWD" and that our counter button updates as expected.
-
-We'll start by selecting the elements using twd.get:
+Replace the content of the test file:
 
 ```ts
-const title = await twd.get("[data-testid='welcome-title']");
+// src/twd-tests/orders-list.twd.test.ts
+import { expect, screenDom, twd } from 'twd-js'
+import { describe, it } from 'twd-js/runner'
+
+describe('Orders list', () => {
+  it('shows every order', async () => {
+    await twd.visit('/orders')
+
+    twd.should(await screenDom.findByRole('heading', { name: 'Orders' }), 'be.visible')
+
+    const ada = await screenDom.findByRole('row', { name: /Ada Lovelace/ })
+    twd.should(ada, 'contain.text', '3 × Notebook')
+    twd.should(ada, 'contain.text', '€36.00')
+
+    const links = await screenDom.findAllByRole('link', { name: /^#/ })
+    expect(links).to.have.length(4)
+  })
+})
 ```
 
-Here, we're using a `data-testid` attribute — just like in React Testing Library or Cypress.
-Because `get` is based on `querySelector`, you can use any CSS selector you prefer.
+**To find an element**, use the [Testing Library](/testing-library) queries of `screenDom`:
 
-For the counter button, we can do the same:
+- `findByRole` finds it by what it is and its name: a heading, a button, a table row. Try this one first.
+- `findByLabelText` finds a form field by its label.
+- `findByText` finds any other text.
+
+Always use the `findBy*` version, with `await`. It waits for the element to appear, and here the rows only appear once the API answers.
+
+**To check something**, there are two tools:
+
+- `twd.should` for elements on the page. Each check appears in the sidebar.
+- `expect` for plain data, like how many links there are.
+
+Run the test and read the steps:
+
+![The test passed, with each query and assertion in the sidebar](/images/tutorial/assertions.png)
+
+## 2. Use the page
+
+Add a second test, and `userEvent` to the import from `twd-js`:
 
 ```ts
-const counterButton = await twd.get("[data-testid='counter-button']");
+  it('searches by customer', async () => {
+    await twd.visit('/orders')
+
+    await userEvent.type(await screenDom.findByLabelText('Search orders'), 'grace')
+    await userEvent.click(await screenDom.findByRole('button', { name: 'Search' }))
+
+    await twd.waitFor(() => {
+      expect(screenDom.queryByRole('row', { name: /Ada Lovelace/ })).to.equal(null)
+    })
+    twd.should(await screenDom.findByRole('row', { name: /Grace Hopper/ }), 'be.visible')
+    await twd.url().should('contain.url', '/orders?q=grace')
+  })
 ```
 
-> Note: Selectors are async because TWD automatically retries finding the element for up to two seconds.
-> So don't forget to use `await` before them.
+`userEvent` types and clicks like a person. To check that something is **not** there, use `queryBy*`, which returns `null` instead of failing. The row takes a moment to go away, so `twd.waitFor` repeats the check until it passes.
 
----
+Set **Speed** to `Slow (300ms)` and run it again to see each key.
 
-## Assertions
+## 3. A form
 
-Once we've selected our elements, it's time to verify that our UI behaves as expected.
-
-Each selected element returned by `twd.get` includes two useful properties:
-
-- `el` – the raw DOM element
-- `should` – a utility for performing assertions
-
-Here's how we can assert visibility and text content:
+The form for a new order shows a total that depends on two fields. Create a second file:
 
 ```ts
-const title = await twd.get("[data-testid='welcome-title']");
-title.should("be.visible").should("have.text", "Welcome to TWD");
+// src/twd-tests/new-order.twd.test.ts
+import { screenDom, twd, userEvent } from 'twd-js'
+import { describe, it } from 'twd-js/runner'
 
-const counterButton = await twd.get("[data-testid='counter-button']");
-counterButton.should("be.visible").should("have.text", "Count is 0");
+describe('New order', () => {
+  it('updates the total when the product or the quantity changes', async () => {
+    await twd.visit('/orders/new')
+    twd.should(await screenDom.findByText('Total: €12.00'), 'be.visible')
+
+    await userEvent.selectOptions(await screenDom.findByLabelText('Product'), 'Desk lamp')
+    const quantity = await screenDom.findByLabelText('Quantity')
+    await userEvent.clear(quantity)
+    await userEvent.type(quantity, '2')
+
+    twd.should(await screenDom.findByText('Total: €120.00'), 'be.visible')
+  })
+})
 ```
 
-The should command is chainable, so you can stack multiple conditions easily.
-TWD supports several built-in assertions such as:
+## 4. Make it fail
 
-- be.visible
-- have.text
-- have.class
-- have.attribute
-- and even their `not` versions (e.g. `should("not.have.text", "Error")`)
+In `shows every order`, change `€36.00` to `€40.00` and run the test:
 
-Once you run your tests, the sidebar will clearly show what was tested:
+![The test failed, with the expected and the real text in the sidebar](/images/tutorial/failing-test.png)
 
-![Tests running](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/6cpsujkux94p9jzfw1a8.png)
+The error says what it expected and what it found. The page stays as the test left it, so you can look at it or open the browser DevTools. Change the value back before you go on.
 
----
+## Common mistakes
 
-## Interacting with the UI
+- **A missing `await`.** The test goes on before the step ends. The [linter](./linting) finds these for you.
+- **`getBy*` right after a visit.** It does not wait, so it fails if the data is not there yet. Use `findBy*`.
+- **`describe` or `it` from another library.** Your editor may import them from Vitest or `node:test`. They have to come from `twd-js/runner`.
 
-Now that we can find and verify elements, let's make things interactive.
+If an element has no role, label or text to find it by, there is also [`twd.get`](/writing-tests#twd-native-selectors) with a CSS selector. Keep it as the last option.
 
-TWD integrates directly with [user event](https://github.com/testing-library/user-event) from React Testing Library — a well-known tool that handles realistic user interactions such as clicks, typing, and keyboard input.
+## Next
 
-We chose `user-event` because it already supports most common browser interactions and mimics how a real user would use the app.
-TWD also provides a custom `setInputValue` helper for specific inputs that `user-event` doesn't handle perfectly.
+These tests use the real sample API. If somebody creates an order, `shows every order` fails, because now there are five. [Lesson 4](./api-mocking) fixes that. First, [lesson 3](./headless) runs the tests without opening a browser.
 
-To use it, import both `twd` and `userEvent`:
-
-```ts
-import { twd, userEvent } from "twd-js";
-```
-
-Then, to simulate a click:
-
-```ts
-const counterButton = await twd.get("[data-testid='counter-button']");
-await userEvent.click(counterButton.el);
-```
-
-Notice we pass the element itself (`.el`) to `userEvent`, as that's what the library expects.
-
----
-
-## Putting It All Together
-
-Now let's combine selectors, assertions, and events into a single test.
-Our `helloWorld.twd.test.ts` will look like this:
-
-```ts
-import { twd, userEvent } from "twd-js";
-import { describe, it } from "twd-js/runner";
-
-describe("Hello World Page", () => {
-  it("should display the welcome title and counter button", async () => {
-    await twd.visit("/");
-    
-    const title = await twd.get("[data-testid='welcome-title']");
-    title.should("be.visible").should("have.text", "Welcome to TWD");
-    
-    const counterButton = await twd.get("[data-testid='counter-button']");
-    counterButton.should("be.visible").should("have.text", "Count is 0");
-    
-    await userEvent.click(counterButton.el);
-    counterButton.should("have.text", "Count is 1");
-    
-    await userEvent.click(counterButton.el);
-    counterButton.should("have.text", "Count is 2");
-    
-    await userEvent.click(counterButton.el);
-    counterButton.should("have.text", "Count is 3");
-  });
-});
-```
-
-And the test results will look like this:
-
-![test running after three clicks](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/l1e29i5r2cuyjsz2mz6l.png)
-
-As you can see, the UI updates in real time — and since it's your actual app, you can continue using it normally while your tests run.
-
----
-
-## What's Next
-
-In the [next tutorial](./api-mocking), we'll explore one of the most powerful features of TWD: network mocking.
-This will let developers test their frontend independently, without relying on backend integrations — perfect for building and testing features faster.
-
-You can also learn more about selectors, assertions, and user events in our [official API documentation](/api/twd-commands).
+Reference: [Writing Tests](/writing-tests), [Assertions](/api/assertions), [Testing Library](/testing-library).

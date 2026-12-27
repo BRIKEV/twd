@@ -30,7 +30,7 @@ A site that ships the TWD sidebar on purpose, so you can run its tests yourself:
 | [twd-angular-example](https://github.com/BRIKEV/twd-angular-example) | Angular | Angular integration with manual test imports |
 | [twd-auth0](https://github.com/BRIKEV/twd-auth0) | React + Auth0 | Auth session mocking with Sinon stubs |
 | [twd-auth0-pkce](https://github.com/BRIKEV/twd-auth0-pkce) | React + Auth0 PKCE | PKCE flow mocking for SPAs |
-| [twd-docs-tutorial](https://github.com/BRIKEV/twd-docs-tutorial) | React | Step-by-step companion to the [tutorial](/tutorial/) |
+| [twd-tutorial](https://github.com/BRIKEV/twd-tutorial) | React | Step-by-step companion to the [tutorial](/tutorial/) |
 | [twd-create-react-app](https://github.com/BRIKEV/twd-create-react-app) | Create React App (Webpack) | `require.context` test loading, react-router loaders/actions, CI with twd-cli and contract validation |
 | [twd-vanillajs](https://github.com/BRIKEV/twd-vanillajs) | Vanilla JS (no bundler) | TWD loaded from a CDN via an import map, counter + todo list, API mocking, CI with twd-cli and contract validation |
 | [twd-htmx](https://github.com/BRIKEV/twd-htmx) | HTMX (no bundler) | TWD loaded from a CDN, HTMX todo list tested against a real HTML backend with a dev-only reset endpoint |
@@ -43,7 +43,7 @@ The main TWD repository also includes working examples:
 
 - **[twd-test-app](https://github.com/BRIKEV/twd/tree/main/examples/twd-test-app)** — React app with forms, API mocking, and component mocking
 - **[vue-twd-example](https://github.com/BRIKEV/twd/tree/main/examples/vue-twd-example)** — Vue integration
-- **[tutorial-example](https://github.com/BRIKEV/twd/tree/main/examples/tutorial-example)** — React app that follows the [tutorial](/tutorial/)
+- **[tutorial-example](https://github.com/BRIKEV/twd/tree/main/examples/tutorial-example)** — Small React app, used to test every change to TWD
 
 ## Videos
 

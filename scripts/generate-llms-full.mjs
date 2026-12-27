@@ -16,7 +16,7 @@ const ORDER = [
   // Core Concepts
   'getting-started.md', 'writing-tests.md', 'api-mocking.md', 'component-testing.md',
   'component-mocking.md', 'module-mocking.md', 'responsive-testing.md', 'linting.md', 'theming.md', 'ci-execution.md', 'ci-troubleshooting.md',
-  'recording.md', 'coverage.md', 'contract-testing-setup.md', 'frameworks.md',
+  'recording.md', 'coverage.md', 'contract-testing-setup.md', 'production-builds.md', 'frameworks.md',
   'testing-library.md', 'sharding.md', 'layout-snapshots.md',
   // AI agents
   'ai-overview.md', 'twd-ai/setup.md', 'twd-ai/writing-tests.md', 'twd-ai/ci-setup.md',
@@ -27,9 +27,10 @@ const ORDER = [
   'videos/index.md', 'videos/test-user-roles-and-permissions.md', 'videos/twd-vs-cypress-vs-playwright-ui-mode.md',
   'support.md', 'accessibility-statement.md',
   // Tutorial
-  'tutorial/index.md', 'tutorial/intro.md', 'tutorial/installation.md', 'tutorial/first-test.md',
-  'tutorial/api-mocking.md', 'tutorial/ci-integration.md', 'tutorial/coverage.md',
-  'tutorial/production-builds.md', 'tutorial/testing-library-selectors.md',
+  'tutorial/index.md', 'tutorial/installation.md', 'tutorial/first-test.md', 'tutorial/headless.md',
+  'tutorial/api-mocking.md', 'tutorial/linting.md', 'tutorial/coverage.md', 'tutorial/ci-integration.md',
+  'tutorial/record-pr.md', 'tutorial/module-mocking.md', 'tutorial/component-mocking.md',
+  'tutorial/memory.md', 'tutorial/ai.md',
   // API Reference
   'api/index.md', 'api/test-functions.md', 'api/twd-commands.md', 'api/assertions.md',
   // Package landing pages
@@ -37,7 +38,10 @@ const ORDER = [
 ];
 
 // Pages that are Vue-component landing shells with no prose body, or redirect stubs.
-const SKIP = new Set(['index.md', 'claude-plugin.md', 'twd-relay.md', 'ai-remote-testing.md']);
+const SKIP = new Set([
+  'index.md', 'claude-plugin.md', 'twd-relay.md', 'ai-remote-testing.md',
+  'tutorial/intro.md', 'tutorial/testing-library-selectors.md', 'tutorial/production-builds.md',
+]);
 
 function walk(dir) {
   const out = [];
