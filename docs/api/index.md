@@ -71,7 +71,7 @@ TWD provides two ways to initialize the in-browser sidebar and discover tests:
 
 ### twd(options?) — Vite plugin
 
-The recommended setup for any Vite-based project (React, Vue, Solid.js, Astro, etc.). Auto-injects test discovery and sidebar mounting in `vite dev`. No-op in production builds.
+The recommended setup for any Vite-based project (React, Vue, Solid.js, etc.). Auto-injects test discovery and sidebar mounting in `vite dev`. No-op in production builds.
 
 #### Syntax
 

@@ -16,7 +16,7 @@
 
 TWD adds a sidebar to your dev server. Press play on a test and watch it drive your real app, with its real routes and state. The same tests run headlessly in CI.
 
-**[Take the live tour →](https://try.twd.dev)** Run real TWD tests from the sidebar and watch them drive the page, in your browser, with nothing to install. Best on a laptop or desktop.
+**[Take the live tour →](https://try.twd.dev)** Run real TWD tests from the sidebar and watch them drive the page, in your browser, with nothing to install.
 
 ## Quick start
 

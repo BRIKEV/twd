@@ -52,7 +52,7 @@ TWD is an in-browser test runner. Tests run in the browser (not Node.js). Syntax
 
 ## Setup
 On Vite or Vite+, add the twd() plugin from "twd-js/vite-plugin" to vite.config.ts. No entry file changes.
-React Router (framework mode), Nuxt, or no Vite (Angular, Webpack, CDN): https://twd.dev/frameworks
+React Router (framework mode), Redux Waypoint, Nuxt, or no Vite (Angular, Webpack, CDN): https://twd.dev/frameworks
 
 ## Core Rules
 

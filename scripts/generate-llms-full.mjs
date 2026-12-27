@@ -77,7 +77,7 @@ const ordered = [
 
 const header = `# TWD (Test While Developing) - Full Documentation
 
-> Frontend tests that run in the browser you develop in. A sidebar in your dev server runs component and flow tests against your real app; AI agents write, run and fix them headlessly with twd-cli; the same runner handles CI, pull-request recordings and contract validation. React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS on Vite, Webpack or a CDN. This file concatenates the full TWD documentation for LLM ingestion. For a concise index, see ${SITE}/llms.txt.
+> Frontend tests that run in the browser you develop in. A sidebar in your dev server runs component and flow tests against your real app; AI agents write, run and fix them headlessly with twd-cli; the same runner handles CI, pull-request recordings and contract validation. React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS on Vite, Webpack or a CDN. This file concatenates the full TWD documentation for LLM ingestion. For a concise index, see ${SITE}/llms.txt.
 `;
 
 let body = '';
