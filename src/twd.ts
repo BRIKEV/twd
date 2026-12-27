@@ -105,14 +105,15 @@ interface TWDAPI {
    * @param alias The alias of the mock rule to wait for
    * @param retries With `retryDelay`, sets the timeout: `retries * retryDelay` ms (default 30, so 3000ms like findBy*)
    * @param retryDelay With `retries`, sets the timeout (default 100ms)
-   * @return The matched rule (with body if applicable)
+   * @return The matched rule. The request body, when present, is in `rule.request`.
    *
    * @example
    * ```ts
    * const rule = await twd.waitForRequest("aliasId");
-   * console.log(rule.body);
-   * const rule = await twd.waitForRequest("aliasId", 5, 100);
-   * console.log(rule.body);
+   * console.log(rule.request.email);
+   *
+   * const ruleWithCustomTimeout = await twd.waitForRequest("aliasId", 5, 100);
+   * console.log(ruleWithCustomTimeout.request.email);
    *
    * ```
    */
@@ -120,7 +121,7 @@ interface TWDAPI {
   /**
    * wait for a list of mocked requests to be made.
    * @param aliases The aliases of the mock rules to wait for
-   * @returns The matched rules (with body if applicable)
+   * @returns The matched rules. Each request body, when present, is in its `request` field.
    * @example
    * ```ts
    * const rules = await waitForRequests(["getUser", "postComment"]);
