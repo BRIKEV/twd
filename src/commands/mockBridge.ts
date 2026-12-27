@@ -33,6 +33,8 @@ export type Rule = {
    * so a late hit on the old rule cannot mark the new one as executed.
    */
   id?: string;
+  /** True when `mockRequest` ran after `initRequestMocking` started without a controlling service worker. */
+  registeredWithoutController?: boolean;
 };
 
 export interface Options {
@@ -57,6 +59,9 @@ interface MockState {
   counts: Record<string, number>;
   /** Pending `waitForRequest` calls by alias, resolved when the worker reports a hit. */
   waiters?: Map<string, Set<Waiter>>;
+  /** Shared across `twd-js` and `twd-js/bundled` bundles so `mockRequest` sees init progress. */
+  initialized?: boolean;
+  warnedNoController?: boolean;
 }
 
 interface Waiter {
@@ -100,7 +105,6 @@ const newRuleId = () => `${Date.now().toString(36)}-${++ruleSeq}`;
 const OLD_WORKER_TIMEOUT = 100;
 const BUSY_WORKER_TIMEOUT = 2000;
 let workerAcks = false;
-let initialized = false;
 let warnedOutdatedWorker = false;
 let warnedVersionMismatch = false;
 
@@ -154,13 +158,13 @@ const postToWorker = (message: object): Promise<'ack' | 'timeout'> =>
  * Call this once before using `mockRequest` or `waitFor`.
  */
 export const initRequestMocking = async (path?: string) => {
-  if (initialized) {
+  if (state.initialized) {
     console.warn('[TWD] Request mocking already initialized');
     return;
   }
 
   if ('serviceWorker' in navigator) {
-    initialized = true;
+    state.initialized = true;
     // Listen before anything is awaited. `register()` checks the worker script
     // for updates, which on a busy dev server takes seconds, while a worker
     // that already controls the page answers mocked requests from the first
@@ -218,7 +222,23 @@ export const initRequestMocking = async (path?: string) => {
  * ```
  */
 export const mockRequest = async (alias: string, options: Options) => {
-  const rule: Rule = { alias, ...options, executed: false, id: newRuleId() };
+  const hasController = Boolean(
+    typeof navigator !== 'undefined' && navigator.serviceWorker?.controller,
+  );
+  const registeredWithoutController = Boolean(state.initialized && !hasController);
+  if (registeredWithoutController && !state.warnedNoController) {
+    state.warnedNoController = true;
+    console.warn(
+      `[TWD] mockRequest("${alias}") ran before the service worker controlled the page; this rule was not sent to the worker.`,
+    );
+  }
+  const rule: Rule = {
+    alias,
+    ...options,
+    executed: false,
+    id: newRuleId(),
+    ...(registeredWithoutController ? { registeredWithoutController: true } : {}),
+  };
   const idx = rules.findIndex((r) => r.alias === alias);
   if (idx !== -1) rules[idx] = rule;
   else rules.push(rule);
@@ -383,7 +403,8 @@ export const getRequestCounts = (): Record<string, number> => {
  * @internal
  */
 export const resetMockingState = () => {
-  initialized = false;
+  state.initialized = false;
+  state.warnedNoController = false;
   warnedOutdatedWorker = false;
   warnedVersionMismatch = false;
   workerAcks = false;
