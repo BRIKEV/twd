@@ -1,9 +1,37 @@
 import { getRequestCounts, getRequestMockRules } from '../commands/mockBridge';
 
+interface DetourRedirectState {
+  route: string | null;
+}
+
+/**
+ * Kept on `window` rather than module scope because `twd-js/bundled` carries its
+ * own copy of runner.ts and diagnostics.ts (with `visit` tree-shaken out).
+ */
+const detourRedirectState = (): DetourRedirectState =>
+  typeof window !== 'undefined'
+    ? (window.__TWD_DETOUR_REDIRECT__ ??= { route: null })
+    : { route: null };
+
+/** Route whose throwaway detour redirected away without changing the DOM, if any. */
+export const getDetourRedirect = (): string | null => detourRedirectState().route;
+
+/** Record the route whose throwaway detour redirected away without changing the DOM. */
+export const setDetourRedirect = (route: string | null): void => {
+  detourRedirectState().route = route;
+};
+
+/** Clear the per-test redirected-detour signal before a test runs. */
+export const clearDetourRedirect = (): void => {
+  detourRedirectState().route = null;
+};
+
 /** A snapshot of what TWD observed during a test, captured when the test fails. */
 export interface TestDiagnostics {
   /** Path + search at the moment of failure. */
   location: string;
+  /** Route whose throwaway detour redirected away with no DOM change, if any. */
+  detourRedirected?: string;
   /** Omitted entirely when the test registered no mock rules. */
   mockRules?: {
     registered: number;
@@ -14,16 +42,21 @@ export interface TestDiagnostics {
 
 export const collectDiagnostics = (): TestDiagnostics => {
   const location = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  const detourRedirected = getDetourRedirect();
+  const base: TestDiagnostics = {
+    location,
+    ...(detourRedirected ? { detourRedirected } : {}),
+  };
   // `mockRequest` replaces a same-alias rule in place, so aliases are already distinct.
   const aliases = getRequestMockRules().map((rule) => rule.alias);
 
-  if (aliases.length === 0) return { location };
+  if (aliases.length === 0) return base;
 
   const counts = getRequestCounts();
   const untriggered = aliases.filter((alias) => (counts[alias] ?? 0) === 0);
 
   return {
-    location,
+    ...base,
     mockRules: {
       registered: aliases.length,
       triggered: aliases.length - untriggered.length,
@@ -44,6 +77,16 @@ const LIST_CAP = 5;
  */
 export const formatDiagnostics = (diagnostics: TestDiagnostics): string[] => {
   const lines = [HEADER, `location    ${diagnostics.location}`];
+  if (diagnostics.detourRedirected) {
+    const route = diagnostics.detourRedirected;
+    lines.push(
+      `visit       visit("${route}") may have kept the previous screen:`,
+      `${LABEL}the app redirects unknown routes, so TWD could`,
+      `${LABEL}not unmount it. Add an empty route for tests`,
+      `${LABEL}(e.g. /__twd), registered only where TWD runs`,
+      `${LABEL}(dev), and visit it before visit("${route}").`,
+    );
+  }
   const mockRules = diagnostics.mockRules;
 
   if (mockRules) {

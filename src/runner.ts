@@ -1,4 +1,4 @@
-import { collectDiagnostics, type TestDiagnostics } from './utils/diagnostics';
+import { clearDetourRedirect, collectDiagnostics, type TestDiagnostics } from './utils/diagnostics';
 import { hasViewports, isInCurrentViewport, isInViewport, getMatchingViewports } from './viewports';
 
 export interface Handler {
@@ -513,6 +513,7 @@ export class TestRunner {
     for (let attempt = 1; attempt <= this.retryCount; attempt++) {
       let attemptError: Error | null = null;
       try {
+        clearDetourRedirect();
         for (const hook of hooks.before) await hook();
         test.logs = [];
         test.diagnostics = undefined;

@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { twd } from '../..';
 import { resetVisitState } from '../../commands/visit';
+import { getDetourRedirect } from '../../utils/diagnostics';
 
 describe('twd visit command', () => {
   beforeEach(() => {
@@ -325,5 +326,77 @@ describe('twd visit to the URL the page is already on', () => {
     window.removeEventListener('popstate', onPopState);
     expect(visited[0]).toMatch(/^\/__dummy_/);
     expect(visited[1]).toBe('/docs#install');
+  });
+
+  it('records detourRedirected when an unknown route redirects with no DOM change', async () => {
+    window.history.replaceState({}, '', '/');
+    const onPopState = () => {
+      if (window.location.pathname.startsWith('/__dummy_')) {
+        window.history.replaceState({}, '', '/');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(getDetourRedirect()).toBe('/');
+  });
+
+  it('keeps recording detourRedirected after UNANSWERED_LIMIT on a redirecting app', async () => {
+    window.history.replaceState({}, '', '/');
+    const onPopState = () => {
+      if (window.location.pathname.startsWith('/__dummy_')) {
+        window.history.replaceState({}, '', '/');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/');
+    await twd.visit('/');
+    window.__TWD_DETOUR_REDIRECT__ = { route: null };
+    await twd.visit('/');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(getDetourRedirect()).toBe('/');
+  });
+
+  it('does not record detourRedirected when a redirect changes the DOM', async () => {
+    window.history.replaceState({}, '', '/');
+    const screen = document.createElement('div');
+    screen.textContent = 'home';
+    document.body.appendChild(screen);
+    const onPopState = () => {
+      if (window.location.pathname.startsWith('/__dummy_')) {
+        screen.remove();
+        window.history.replaceState({}, '', '/');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(getDetourRedirect()).toBeNull();
+  });
+
+  it('does not record detourRedirected once waiting is skipped for an unresponsive app', async () => {
+    window.history.replaceState({}, '', '/');
+    const silent = mountApp(null);
+    await twd.visit('/');
+    await twd.visit('/');
+    silent.unmount();
+
+    const onPopState = () => {
+      if (window.location.pathname.startsWith('/__dummy_')) {
+        window.history.replaceState({}, '', '/');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+
+    await twd.visit('/');
+
+    window.removeEventListener('popstate', onPopState);
+    expect(getDetourRedirect()).toBeNull();
   });
 });

@@ -17,6 +17,11 @@ declare global {
       viewports: Record<string, { minWidth?: number; maxWidth?: number }>;
       defaultViewport?: string;
     };
+    /**
+     * Route whose throwaway detour redirected away without changing the DOM, shared
+     * across bundles because `twd-js/bundled` carries its own copy of runner/diagnostics.
+     */
+    __TWD_DETOUR_REDIRECT__?: { route: string | null };
     __twdCollectMock?: (mock: {
       alias: string;
       url: string;
