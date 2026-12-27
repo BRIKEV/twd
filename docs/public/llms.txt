@@ -34,6 +34,7 @@ Key features:
 - [Recording Runs](https://twd.dev/recording): Record tests to video with twd-cli, and the record action for pull requests
 - [Coverage](https://twd.dev/coverage): Code coverage reporting
 - [Contract Testing Setup](https://twd.dev/contract-testing-setup): OpenAPI validation setup, contract options, supported validations, PR reports
+- [Production Builds](https://twd.dev/production-builds): Keeping test code and the mock service worker out of production
 - [Framework Integration](https://twd.dev/frameworks): Plugin setup for React, Vue, Solid, React Router, Redux Waypoint and Nuxt, and the setup without Vite for Angular, CRA/Webpack, HTMX and vanilla JS
 - [Testing Library](https://twd.dev/testing-library): Testing Library integration and selectors
 - [Sharding](https://twd.dev/sharding): Split a long run across parallel CI jobs with --shard and twd-cli merge (beta)
@@ -64,13 +65,19 @@ Key features:
 
 ## Tutorial
 
-- [Tutorial Overview](https://twd.dev/tutorial/): Step-by-step, hand-written learning path
-- [Installation](https://twd.dev/tutorial/installation): Project setup
-- [First Test](https://twd.dev/tutorial/first-test): Writing your first test
-- [API Mocking Tutorial](https://twd.dev/tutorial/api-mocking): Learning to mock HTTP requests
-- [CI Integration](https://twd.dev/tutorial/ci-integration): Setting up CI/CD
-- [Code Coverage](https://twd.dev/tutorial/coverage): Collecting coverage
-- [Production Builds](https://twd.dev/tutorial/production-builds): Removing test code from production
+- [Tutorial Overview](https://twd.dev/tutorial/): Step-by-step path of 12 lessons with a real app
+- [Lesson 1: Install TWD](https://twd.dev/tutorial/installation): Vite plugin, first test file and the sidebar
+- [Lesson 2: Your First Test](https://twd.dev/tutorial/first-test): Testing Library queries, assertions and user events
+- [Lesson 3: Run in the Terminal](https://twd.dev/tutorial/headless): twd-cli, filters and the run report
+- [Lesson 4: Mock the API](https://twd.dev/tutorial/api-mocking): Service worker, scenarios and checking requests
+- [Lesson 5: Linter](https://twd.dev/tutorial/linting): twd-lint alone and in ESLint
+- [Lesson 6: Code Coverage](https://twd.dev/tutorial/coverage): Collecting coverage and using it to find a gap
+- [Lesson 7: GitHub Actions](https://twd.dev/tutorial/ci-integration): Tests on every pull request
+- [Lesson 8: Pull Request Videos](https://twd.dev/tutorial/record-pr): Videos of the tests a pull request adds
+- [Lesson 9: Module Mocking](https://twd.dev/tutorial/module-mocking): Testing authentication with Sinon
+- [Lesson 10: Component Mocking](https://twd.dev/tutorial/component-mocking): Replacing a heavy React component
+- [Lesson 11: Memory Leaks](https://twd.dev/tutorial/memory): Finding a leak with the memory report
+- [Lesson 12: AI Agents](https://twd.dev/tutorial/ai): Agent skills, and reviewing what an agent writes
 
 ## API Reference
 

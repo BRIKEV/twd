@@ -10,6 +10,9 @@ const REDIRECT_STUBS: Record<string, string> = {
   'claude-plugin.md': 'ai-overview',
   'twd-relay.md': 'ai-overview',
   'ai-remote-testing.md': 'ai-overview',
+  'tutorial/intro.md': 'tutorial/',
+  'tutorial/testing-library-selectors.md': 'tutorial/first-test',
+  'tutorial/production-builds.md': 'production-builds',
 }
 
 // 'index.md' -> '', 'api/index.md' -> 'api/', 'getting-started.md' -> 'getting-started'

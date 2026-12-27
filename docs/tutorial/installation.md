@@ -1,129 +1,107 @@
 ---
-title: Installation and First Test
-description: Set up TWD in a sample project, configure Vite, and run your first test
+title: "Lesson 1: Install TWD"
+description: Add the TWD Vite plugin to an app, create a first test file and learn what the sidebar does
 ---
 
-# Installation and First Test
+# Lesson 1: Install TWD and meet the sidebar
 
-Let's start our journey learning how to use TWD (Test While Developing)!
+At the end of this lesson the app has the TWD sidebar next to it, with one test that you can run.
 
-In this first part, we'll work with a small finished project that includes two pages:
-
-- A Hello World page (perfect for our first test)
-- A Todo List page that makes requests to an API powered by JSON Server
-
-Our goal in this post is to install TWD and add the sidebar that will host all our tests.
-
-## Setting Up the Project
-
-We'll start by setting up our base project. You can clone the repo here:
+**Start from:** `01-install`
 
 ```bash
-git clone git@github.com:BRIKEV/twd-docs-tutorial.git
-cd twd-docs-tutorial
-git checkout 01-setup
-npm i
-```
-
-This project includes two routes: `/` and `/todos`.
-All components and pages are already in place — ready for us to test.
-
-To run the project locally:
-
-```
+git checkout 01-install
+npm install
 npm run serve:dev
 ```
 
-You should see this:
+## 1. Look at the app
 
-![tutorial homepage](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/8mzcpj8el0qqkc98bfp9.png)
+Open `http://localhost:5173`. It is the order manager of a stationery shop: a list with a search and a filter, a form to create orders, a page for each order with its invoice, and an account page.
 
-## Getting Started with TWD
+![The order manager without TWD](/images/tutorial/order-manager.png)
 
-Now let's install TWD:
+`serve:dev` starts two things: the app, and a small API with sample data. The API keeps its data in memory, so if you change an order, restart the command to get the original data back.
+
+## 2. Install the plugin
 
 ```bash
-# You can use npm, yarn, or pnpm
-npm i --save-dev twd-js
+npm install --save-dev twd-js
 ```
 
-Once installed, open `vite.config.ts` and add the `twd()` plugin alongside the existing plugins:
+Add `twd()` to the plugins:
 
 ```ts
 // vite.config.ts
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { twd } from 'twd-js/vite-plugin';
+import react from '@vitejs/plugin-react'
+import { twd } from 'twd-js/vite-plugin'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [
     react(),
     twd({
-      testFilePattern: '/**/*.twd.test.{ts,tsx}',
-      open: true,
-      position: 'left',
+      testFilePattern: '/src/**/*.twd.test.{ts,tsx}',
+      search: true,
+      pace: true,
+      // Turned on in the API mocking lesson.
+      serviceWorker: false,
     }),
   ],
-});
+  // ...keep the server options as they are
+})
 ```
 
-> The `twd()` plugin only runs in `vite dev` (`apply: 'serve'`) — it's a no-op in production builds, so nothing reaches your prod bundle.
+- `testFilePattern` says which files are tests.
+- `search` adds a box to filter the tests, and `pace` a selector to run them slowly.
+- `serviceWorker: false` turns API mocking off until [lesson 4](./api-mocking).
 
-The `testFilePattern` option tells the plugin which files to discover as tests. The default pattern matches `*.twd.test.{ts,tsx}` files anywhere in your project.
+The plugin only works with the dev server. A production build has no TWD code.
 
-Once that's added, restart your dev server. You'll see the TWD Sidebar, where all your tests will appear:
+::: tip In your own project
+The plugin is the same in Vue, Solid and any other Vite app. In a Vite+ project, see the [Vite+ tab in Getting Started](/getting-started#_1-add-the-vite-plugin). Without Vite, see the [framework guide](/frameworks#without-vite).
+:::
 
-![Tutorial homepage with twd sidebar](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/7xokpi55hwh5hrg58t0s.png)
-
-## Creating Our First Test
-
-The plugin discovers any file matching the `testFilePattern` you configured.
-So let's create our very first test file.
-
-Create a new file at `src/twd-tests/helloWorld.twd.test.ts` and add this code:
+## 3. Create a test file
 
 ```ts
-import { describe, it } from "twd-js/runner";
+// src/twd-tests/orders-list.twd.test.ts
+import { twd } from 'twd-js'
+import { describe, it } from 'twd-js/runner'
 
-describe("Hello World Page", () => {
-  it("should display the welcome title and counter button", async () => {
-    console.log('Executed console.log');
-  });
-});
+describe('Orders list', () => {
+  it('opens the orders page', async () => {
+    await twd.visit('/orders')
+  })
+})
 ```
 
-Now, your test will appear in the **TWD sidebar**.
-You can click the play icon next to it, or press Run All to execute all tests.
-You'll see the `console.log` output in your browser console.
+`describe` and `it` come from `twd-js/runner`, and everything else from `twd-js`. `twd.visit` goes to a page of your app.
 
-![tutorial homepage with tests executed](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/0pch7m88wj5dtxwyhnxp.png)
+## 4. Meet the sidebar
 
-This test passes (green) because it doesn't actually test anything yet.
-In the next post, we'll explore assertions and selectors — the real power of TWD.
+Go back to the browser. The sidebar is on the left, with your test in the list:
 
----
+![The TWD sidebar with one test](/images/tutorial/sidebar.png)
 
-## Bonus: Visiting a Page
+- **The play button** of a test runs that test. **Run All** runs all of them.
+- **The counters** at the top show how many passed and failed.
+- **Speed** slows a run down so that you can watch each step.
+- **Filter tests** finds a test by its name.
 
-Before we move on, let's add one small command: `twd.visit`.
+Press the play button. The test turns green, and below it you see what it did: `visit("/orders")`.
 
-Update your test like this:
+::: info Saving does not run the test
+When you save a test file, TWD reloads the list. You decide when to run a test.
+:::
 
-```ts
-import { twd } from "twd-js";
-import { describe, it } from "twd-js/runner";
+## Common mistakes
 
-describe("Hello World Page", () => {
-  it("should display the welcome title and counter button", async () => {
-    await twd.visit('/');
-  });
-});
-```
+- **The sidebar does not appear.** Check that `twd()` is in `plugins`, and restart the dev server.
+- **The test is not in the list.** The file name has to match `testFilePattern`. The default pattern only finds `.ts` files, which is why we wrote `{ts,tsx}`.
 
-This command visits the page exactly like Cypress's cy.visit() — simple and familiar.
+## Next
 
----
+The test visits a page but checks nothing. In [lesson 2](./first-test) you find elements, check them and use the page like a person would.
 
-In the [next tutorial](./first-test), we'll dive into assertions and selectors, where you'll start interacting with elements and verifying real behavior.
-
-Meanwhile, you can check out the [TWD documentation](/getting-started) for more details.
+Reference: [Getting Started](/getting-started), [plugin options](/frameworks#twd-plugin-options).

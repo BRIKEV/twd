@@ -18,7 +18,7 @@ These apps run against the TWD code in this repository. They are here to develop
 | --- | --- |
 | [twd-test-app](./twd-test-app) | React. The main playground: most features have an example test here |
 | [vue-twd-example](./vue-twd-example) | Vue. Checks the bundled build of the sidebar |
-| [tutorial-example](./tutorial-example) | React. The app of the [tutorial](https://twd.dev/tutorial/) |
+| [tutorial-example](./tutorial-example) | React. A small app that CI runs on every change |
 
 Build TWD once from the root of the repository:
 
