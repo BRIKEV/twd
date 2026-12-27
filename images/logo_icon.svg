@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 353">
+  <title>TWD</title>
+  <rect x="12" y="11.5" width="320" height="330" rx="37" fill="#fff" stroke="#113957" stroke-width="22"/>
+  <path fill="#113957" d="M12 88h320v23H12z"/>
+  <g fill="#259499"><circle cx="61.5" cy="56" r="12.5"/><circle cx="103" cy="56" r="12.5"/><circle cx="145" cy="56" r="12.5"/></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#113957" stroke-width="19"><path d="M105 158.5C92.5 158.5 87.5 163 87.5 174V197C87.5 212 82 218 71 222.5C82 227 87.5 233 87.5 248V271C87.5 282 92.5 286.5 105 286.5"/><path d="M105 158.5C92.5 158.5 87.5 163 87.5 174V197C87.5 212 82 218 71 222.5C82 227 87.5 233 87.5 248V271C87.5 282 92.5 286.5 105 286.5" transform="matrix(-1 0 0 1 342.5 0)"/></g>
+    <path stroke="#259499" stroke-width="23" d="m130 222 28 28 57-58.5"/>
+  </g>
+</svg>
