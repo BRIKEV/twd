@@ -5,9 +5,9 @@ description: Run integration tests in the real browser for React, Vue, Angular, 
 
 # Framework Integration
 
-TWD runs your tests in the real browser, so it works with any frontend that renders there: SPAs like React, Vue, Angular, and Solid; hydrated SSR like React Router and Nuxt; Astro islands; and no-build projects like HTMX and vanilla JS, via a CDN. On Vite, Webpack, or no bundler at all.
+TWD runs your tests in the real browser, so it works with any frontend that renders there: SPAs like React, Vue, Angular, and Solid; hydrated SSR like React Router, Redux Waypoint and Nuxt; and no-build projects like HTMX and vanilla JS, via a CDN. On Vite, Webpack, or no bundler at all.
 
-- **With Vite or Vite+**, add the `twd()` plugin: [React](#react), [Vue](#vue), [Solid](#solid), [Astro](#astro), [React Router](#react-router-framework-mode), [Nuxt](#nuxt).
+- **With Vite or Vite+**, add the `twd()` plugin: [React](#react), [Vue](#vue), [Solid](#solid), [React Router](#react-router-framework-mode), [Redux Waypoint](#redux-waypoint), [Nuxt](#nuxt).
 - **[Without Vite](#without-vite)**, start TWD from your entry point: [Angular](#angular), [Create React App and Webpack](#create-react-app-cra), [Vanilla JS](#vanilla-js-cdn-no-bundler), [HTMX](#htmx-cdn-no-bundler).
 
 ## React
@@ -193,32 +193,6 @@ render(() => <App />, root);
 - This setup works with **Solid + Vite** applications.
 - Solid Start compatibility has not been tested yet, but may work with similar configuration.
 
-## Astro
-
-Astro uses Vite under the hood, so you can register the `twd()` plugin via Astro's `vite.plugins` config block.
-
-```js
-// astro.config.mjs
-import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import { twd } from 'twd-js/vite-plugin';
-
-export default defineConfig({
-  integrations: [react()],
-  vite: {
-    plugins: [
-      twd({
-        testFilePattern: '/**/*.twd.test.{ts,tsx}',
-        open: true,
-        position: 'left',
-      }),
-    ],
-  },
-});
-```
-
-The plugin handles test discovery, sidebar mounting, and HMR full-reload — no per-page component or `useEffect` boilerplate required.
-
 ## React Router (Framework Mode)
 
 TWD works with React Router v7 in framework mode (including SSR), but the setup has one quirk that other Vite-based SPAs don't. The `twd()` plugin injects its bootstrap script via Vite's `transformIndexHtml` hook — and that hook never fires for SSR-framework HTML, because React Router's dev middleware renders `app/root.tsx` itself instead of serving a Vite-controlled `index.html`. Plugin auto-injection silently no-ops. The fix is to point at the virtual module manually from `app/root.tsx`.
@@ -377,6 +351,110 @@ describe("Home Page Test", () => {
 ```
 
 This approach validates React Router routes at the frontend boundary — loaders and actions are mocked, so you're testing how your UI responds to data, not whether the backend returns it correctly.
+
+## Redux Waypoint
+
+TWD works with [Redux Waypoint](https://waypoint.reduxjs.org/), and the tests can use your real loaders, actions, middleware and sessions with no mocked requests. Waypoint renders its own HTML, so the `twd()` plugin has no `index.html` to add its script to. You load it from the root layout instead.
+
+**[Redux Waypoint + TWD Example](https://github.com/BRIKEV/twd-redux-waypoint)**: an outdoor store tested from the catalog to a confirmed order, with CI, video recordings and one coverage report for browser and server code.
+
+### Setup
+
+1. **Add the plugins to `vite.config.ts`**. The service worker is off because loaders run on the server, where it cannot intercept their requests:
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+import { waypoint } from '@reduxjs/waypoint-vite';
+import { twd, twdHmr } from 'twd-js/vite-plugin';
+
+export default defineConfig({
+  plugins: [
+    waypoint(),
+    twd({ testFilePattern: '/twd-tests/**/*.twd.test.ts', serviceWorker: false }),
+    twdHmr(),
+  ],
+});
+```
+
+2. **Create `TwdSetup`**. It loads the sidebar after hydration, because the sidebar changes the margins of `<html>` and React would report a mismatch. It also gives the tests access to Waypoint's router:
+
+```tsx
+// twd-tests/TwdSetup.tsx
+import { useEffect } from 'react';
+import { useNavigate } from '@reduxjs/waypoint';
+
+declare global {
+  interface Window {
+    waypointNavigate?: (url: string) => void;
+  }
+}
+
+export default function TwdSetup() {
+  const navigate = useNavigate();
+
+  // Lets the tests navigate with Waypoint's router
+  useEffect(() => {
+    window.waypointNavigate = (url) => navigate(url);
+  }, [navigate]);
+
+  // Load the sidebar after hydration
+  useEffect(() => {
+    if (document.querySelector('script[data-twd]')) return;
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/@id/virtual:twd/init';
+    script.dataset.twd = '';
+    document.head.append(script);
+  }, []);
+
+  return null;
+}
+```
+
+3. **Render it in your root layout**, in development only, and wrap the app in `#root` so TWD knows where to search:
+
+```tsx
+// routes/layout.tsx
+{import.meta.env.DEV && <TwdSetup />}
+<div id="root">
+  {/* header and children */}
+</div>
+```
+
+4. **Add a `visit()` helper** and use it instead of `twd.visit()`, which makes Waypoint 0.9 reload the document and stops the run:
+
+```ts
+// twd-tests/app.ts
+import { expect, twd } from 'twd-js';
+
+export async function visit(url: string) {
+  const { href } = new URL(url, location.href);
+  window.waypointNavigate!(url);
+  await twd.waitFor(() => expect(location.href).to.equal(href), { timeout: 5000 });
+}
+```
+
+### Example Test
+
+```ts
+// twd-tests/storefront.twd.test.ts
+import { screenDom, twd, userEvent } from 'twd-js';
+import { describe, it } from 'twd-js/runner';
+import { visit } from './app';
+
+describe('Storefront', () => {
+  it('opens the catalog from the homepage', async () => {
+    await visit('/');
+    await userEvent.click(await screenDom.findByRole('link', { name: 'Browse gear' }));
+    twd.should(await screenDom.findByRole('heading', { name: 'Gear catalog' }), 'be.visible');
+  });
+});
+```
+
+::: tip Start every test clean
+The session on the server, the Redux store and the state of a page that is already open all survive between tests. The [example repo](https://github.com/BRIKEV/twd-redux-waypoint#4-reset-state-between-tests) shows how to reset all three.
+:::
 
 ## Nuxt
 
@@ -749,14 +827,14 @@ TWD is designed for **deterministic frontend boundary validation**. It focuses o
 - **Deterministic behavior** - Predictable rendering and state management
 - **Fast feedback loops** - Quick test execution and hot module replacement
 
-TWD works with any frontend that renders in the browser and exposes an explicit, testable boundary. This includes SPAs, hydrated SSR frameworks like **React Router** and **Nuxt** where loaders and data fetching are explicit, Astro islands, and no-build projects served from a CDN. The one setup TWD does not target is where the server owns rendering and data-loading together (**React Server Components**, as in the **Next.js App Router**), since there is no explicit browser boundary to test there yet.
+TWD works with any frontend that renders in the browser and exposes an explicit, testable boundary. This includes SPAs, hydrated SSR frameworks like **React Router**, **Redux Waypoint** and **Nuxt** where loaders and data fetching are explicit, and no-build projects served from a CDN. The one setup TWD does not target is the **Next.js App Router**, where the server owns rendering and data-loading together, since there is no explicit browser boundary to test there yet.
 
 TWD officially supports:
 - **React (SPA)** - Standard Vite-based React applications
 - **React Router (Framework Mode)** - Including SSR mode, with explicit loaders and `createRoutesStub`
+- **Redux Waypoint (SSR)** - Tested against the real loaders, actions and sessions
 - **Nuxt (SSR)** - Nuxt 4 with client-side `useFetch`/`$fetch`, testable against the real backend
 - **Vue, Angular, Solid.js** - Other SPA frameworks
-- **Astro** - When used with client-driven components
 - **Vanilla JS and HTMX** - Any no-build project, loaded from a CDN with an import map
 
 ## Other Frameworks

@@ -95,7 +95,7 @@ const faqs = [
   },
   {
     q: 'What frameworks are supported?',
-    a: 'Any frontend that renders in the browser: SPAs like React, Vue, Angular and Solid; hydrated SSR like React Router and Nuxt; Astro islands; and no-build projects like HTMX and vanilla JS via a CDN. On Vite, Webpack, or no bundler at all. The one setup TWD does not target is where the server owns rendering, as with React Server Components in the Next.js App Router, since there is no explicit browser boundary to test there yet.'
+    a: 'Any frontend that renders in the browser: SPAs like React, Vue, Angular and Solid; hydrated SSR like React Router, Redux Waypoint and Nuxt; and no-build projects like HTMX and vanilla JS via a CDN. On Vite, Webpack, or no bundler at all. The one setup TWD does not target is the Next.js App Router, where the server owns rendering, since there is no explicit browser boundary to test there yet.'
   },
   {
     q: 'Can AI actually write good tests?',
@@ -312,7 +312,7 @@ describe(<span class="hl-string">'Order form'</span>, () => {
               code. If you work with an AI agent, it can do the setup for you.
             </p>
             <p class="quick-start-frameworks">
-              Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS. Angular,
+              Works with React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS. Angular,
               Webpack and CDN projects have their own setup.
             </p>
             <ul class="link-list">

@@ -1,6 +1,6 @@
 # TWD (Test While Developing)
 
-> TWD runs frontend tests in the browser you develop in: a sidebar in your dev server runs component and flow tests against your real app, with API boundaries mocked by a service worker. AI agents write, run and fix those tests headlessly with twd-cli, and the same runner handles CI, pull-request video recordings and OpenAPI contract validation. Works with React, Vue, Angular, Solid, Astro, Nuxt, HTMX and vanilla JS, on Vite, Webpack or a CDN.
+> TWD runs frontend tests in the browser you develop in: a sidebar in your dev server runs component and flow tests against your real app, with API boundaries mocked by a service worker. AI agents write, run and fix those tests headlessly with twd-cli, and the same runner handles CI, pull-request video recordings and OpenAPI contract validation. Works with React, Vue, Angular, Solid, Nuxt, HTMX and vanilla JS, on Vite, Webpack or a CDN.
 
 Full documentation as a single file: https://twd.dev/llms-full.txt
 
@@ -34,7 +34,7 @@ Key features:
 - [Recording Runs](https://twd.dev/recording): Record tests to video with twd-cli, and the record action for pull requests
 - [Coverage](https://twd.dev/coverage): Code coverage reporting
 - [Contract Testing Setup](https://twd.dev/contract-testing-setup): OpenAPI validation setup, contract options, supported validations, PR reports
-- [Framework Integration](https://twd.dev/frameworks): Plugin setup for React, Vue, Solid, Astro, React Router and Nuxt, and the setup without Vite for Angular, CRA/Webpack, HTMX and vanilla JS
+- [Framework Integration](https://twd.dev/frameworks): Plugin setup for React, Vue, Solid, React Router, Redux Waypoint and Nuxt, and the setup without Vite for Angular, CRA/Webpack, HTMX and vanilla JS
 - [Testing Library](https://twd.dev/testing-library): Testing Library integration and selectors
 - [Sharding](https://twd.dev/sharding): Split a long run across parallel CI jobs with --shard and twd-cli merge (beta)
 - [Layout Snapshots](https://twd.dev/layout-snapshots): Catch layout regressions with twd.matchLayout, an in-browser geometry snapshot (beta)
