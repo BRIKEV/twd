@@ -1,5 +1,6 @@
 import { settle, wait } from '../utils/wait';
 import { log } from '../utils/log';
+import { clearDetourRedirect, setDetourRedirect } from '../utils/diagnostics';
 import { pace } from '../pace';
 
 const DELAY = 100;
@@ -21,11 +22,14 @@ const UNANSWERED_LIMIT = 2;
 
 let appHasReacted = false;
 let unansweredWaits = 0;
+let redirectedWithoutDom = false;
 
 /** For tests: forget what earlier visits learned about the app. */
 export const resetVisitState = (): void => {
   appHasReacted = false;
   unansweredWaits = 0;
+  redirectedWithoutDom = false;
+  clearDetourRedirect();
 };
 
 /** Path, query string and hash of `url`, resolved against the page. */
@@ -92,15 +96,28 @@ export const visit = async (url: string, reload?: boolean): Promise<void> => {
   const target = resolveUrl(url);
   const needsDetour = routeOf(target) === routeOf(window.location.href) || reload;
   if (needsDetour) {
-    window.history.pushState({}, '', throwawayRoute(target));
+    const detour = throwawayRoute(target);
+    const detourRoute = routeOf(detour);
+    // Start observing before dispatching popstate so a synchronous redirect or
+    // unmount inside the listener is not missed as "no DOM change".
+    const reaction =
+      appHasReacted || unansweredWaits < UNANSWERED_LIMIT
+        ? waitForAppReaction(APP_REACTION_TIMEOUT)
+        : null;
+    window.history.pushState({}, '', detour);
     window.dispatchEvent(new PopStateEvent('popstate'));
-    // Until the app has actually left the screen. If the second navigation
-    // arrives first, the two cancel out and nothing is unmounted.
-    if (appHasReacted || unansweredWaits < UNANSWERED_LIMIT) {
-      if (await waitForAppReaction(APP_REACTION_TIMEOUT)) appHasReacted = true;
+    let reacted = false;
+    if (reaction) {
+      reacted = await reaction;
+      if (reacted) appHasReacted = true;
       else unansweredWaits += 1;
     }
     await settle();
+    const redirected = routeOf(window.location.href) !== detourRoute;
+    if (redirected && ((reaction && !reacted) || redirectedWithoutDom)) {
+      redirectedWithoutDom = true;
+      setDetourRedirect(routeOf(target));
+    }
   }
 
   // Then navigate to the target route

@@ -8,7 +8,12 @@ vi.mock('../../commands/mockBridge', () => ({
 }));
 
 import { getRequestCounts, getRequestMockRules } from '../../commands/mockBridge';
-import { collectDiagnostics, formatDiagnostics } from '../../utils/diagnostics';
+import {
+  clearDetourRedirect,
+  collectDiagnostics,
+  formatDiagnostics,
+  setDetourRedirect,
+} from '../../utils/diagnostics';
 
 const setMockState = (aliases: string[], counts: Record<string, number>) => {
   vi.mocked(getRequestMockRules).mockReturnValue(aliases.map((alias) => ({ alias })) as never);
@@ -17,6 +22,7 @@ const setMockState = (aliases: string[], counts: Record<string, number>) => {
 
 describe('collectDiagnostics', () => {
   beforeEach(() => {
+    clearDetourRedirect();
     setMockState([], {});
     window.history.replaceState({}, '', '/t-1/settings/catalog');
   });
@@ -71,6 +77,12 @@ describe('collectDiagnostics', () => {
       triggered: 0,
       untriggered: ['catalog'],
     });
+  });
+
+  it('should include detourRedirected when set on window', () => {
+    setDetourRedirect('/');
+
+    expect(collectDiagnostics().detourRedirected).toBe('/');
   });
 });
 
@@ -141,6 +153,19 @@ describe('formatDiagnostics', () => {
       '            ✗ d',
       '            ✗ e',
       '            +2 more',
+    ]);
+  });
+
+  it('should render a visit line when a detour redirected with no DOM change', () => {
+    const lines = formatDiagnostics({ location: '/', detourRedirected: '/' });
+
+    expect(body(lines)).toEqual([
+      'location    /',
+      'visit       visit("/") may have kept the previous screen:',
+      '            the app redirects unknown routes, so TWD could',
+      '            not unmount it. Add an empty route for tests',
+      '            (e.g. /__twd), registered only where TWD runs',
+      '            (dev), and visit it before visit("/").',
     ]);
   });
 });

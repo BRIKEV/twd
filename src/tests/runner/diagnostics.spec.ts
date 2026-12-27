@@ -8,6 +8,7 @@ vi.mock('../../commands/mockBridge', () => ({
 
 import { getRequestCounts, getRequestMockRules } from '../../commands/mockBridge';
 import * as twd from '../../runner';
+import { clearDetourRedirect, getDetourRedirect, setDetourRedirect } from '../../utils/diagnostics';
 
 const setMockState = (aliases: string[], counts: Record<string, number>) => {
   vi.mocked(getRequestMockRules).mockReturnValue(aliases.map((alias) => ({ alias })) as never);
@@ -26,6 +27,7 @@ const mockEvents = () => ({
 describe('runner diagnostics', () => {
   beforeEach(() => {
     twd.clearTests();
+    clearDetourRedirect();
     setMockState(['catalog'], { catalog: 1 });
     window.history.replaceState({}, '', '/t-1/settings/catalog');
   });
@@ -93,5 +95,46 @@ describe('runner diagnostics', () => {
 
     const [passed] = events.onPass.mock.calls[0];
     expect(passed.diagnostics).toBeUndefined();
+  });
+
+  it('should preserve a detour redirect recorded inside beforeEach', async () => {
+    twd.describe('Suite', () => {
+      twd.beforeEach(() => setDetourRedirect('/'));
+      twd.it('failing', () => {
+        throw new Error('boom');
+      });
+    });
+
+    const events = mockEvents();
+    await new twd.TestRunner(events).runAll();
+
+    const [failed] = events.onFail.mock.calls[0];
+    expect(failed.diagnostics.detourRedirected).toBe('/');
+  });
+
+  it('should clear a stale detour redirect before the next test or retry attempt', async () => {
+    setDetourRedirect('/');
+    let observedInBeforeEach: string | null = 'unset';
+    let callCount = 0;
+    twd.describe('Suite', () => {
+      twd.beforeEach(() => {
+        observedInBeforeEach = getDetourRedirect();
+      });
+      twd.it('flaky', () => {
+        callCount++;
+        if (callCount === 1) {
+          setDetourRedirect('/stale');
+          throw new Error('boom');
+        }
+        throw new Error('still failing');
+      });
+    });
+
+    const events = mockEvents();
+    await new twd.TestRunner(events, { retryCount: 2 }).runAll();
+
+    expect(observedInBeforeEach).toBeNull();
+    const [failed] = events.onFail.mock.calls[0];
+    expect(failed.diagnostics.detourRedirected).toBeUndefined();
   });
 });
