@@ -4,7 +4,13 @@ import { settle } from '../utils/wait';
 export type Rule = {
   /** HTTP method to match (e.g. `"GET"`, `"POST"`). */
   method: string;
-  /** URL string or RegExp to match against the request URL. */
+  /**
+   * URL string or RegExp to match against the request URL. A string matches
+   * where it appears and ends at the URL end or before `?`, `#` or `&`:
+   * `/api/stock` also answers `/api/stock?warehouseId=1`, while `/users`
+   * does not answer `/users-settings`. A match reaching into the query
+   * string is always valid, so `/shows?q=` answers `/shows?q=friends`.
+   */
   url: string | RegExp;
   /** The mocked response body returned to the client. */
   response: unknown;
@@ -22,7 +28,7 @@ export type Rule = {
   status?: number;
   /** Headers to include in the mocked response. */
   responseHeaders?: Record<string, string>;
-  /** Whether the `url` field should be treated as a regex pattern. */
+  /** When true, `url` is used as a regular expression pattern. */
   urlRegex?: boolean;
   /** Delay in milliseconds before returning the mocked response. */
   delay?: number;
@@ -40,7 +46,13 @@ export type Rule = {
 export interface Options {
   /** HTTP method to match (e.g. `"GET"`, `"POST"`). */
   method: string;
-  /** URL string or RegExp to match against the request URL. */
+  /**
+   * URL string or RegExp to match against the request URL. A string matches
+   * where it appears and ends at the URL end or before `?`, `#` or `&`:
+   * `/api/stock` also answers `/api/stock?warehouseId=1`, while `/users`
+   * does not answer `/users-settings`. A match reaching into the query
+   * string is always valid, so `/shows?q=` answers `/shows?q=friends`.
+   */
   url: string | RegExp;
   /** The mocked response body returned to the client. */
   response: unknown;
@@ -48,7 +60,7 @@ export interface Options {
   status?: number;
   /** Headers to include in the mocked response. */
   responseHeaders?: Record<string, string>;
-  /** Whether the `url` field should be treated as a regex pattern. */
+  /** When true, `url` is used as a regular expression pattern. */
   urlRegex?: boolean;
   /** Delay in milliseconds before returning the mocked response. */
   delay?: number;
@@ -209,6 +221,9 @@ export const initRequestMocking = async (path?: string) => {
  *  - `responseHeaders`: (optional) Response headers
  *  - `urlRegex`: (optional) Whether the URL is a regex (default: false)
  *  - `delay`: (optional) Delay in ms before returning the response
+ *
+ * The first matching rule wins, so register the more specific mock first.
+ * Registering a mock with an alias already in use replaces that rule.
  *
  * @example
  * ```ts
