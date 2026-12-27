@@ -220,7 +220,7 @@ export const initRequestMocking = async (path?: string) => {
  *  - `status`: (optional) HTTP status code (default: 200)
  *  - `responseHeaders`: (optional) Response headers
  *  - `urlRegex`: (optional) Whether the URL is a regex (default: false)
-* - `delay`: (optional) Delay in ms before returning the response
+ *  - `delay`: (optional) Delay in ms before returning the response
  *
  * The first matching rule wins, so register the more specific mock first.
  * Registering a mock with an alias already in use replaces that rule.
