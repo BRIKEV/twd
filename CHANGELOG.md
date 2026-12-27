@@ -1,3 +1,24 @@
+## <small>1.18.0 (2026-12-27)</small>
+
+* feat(diagnostics): report mock rules registered before SW controls page (#548) ([4071ce1](https://github.com/BRIKEV/twd/commit/4071ce10ce70646c30b431befbe0100fc0ff3a02)), closes [#548](https://github.com/BRIKEV/twd/issues/548)
+* docs: add Redux Waypoint, drop Astro and polish the setup pages (#556) ([ef29df6](https://github.com/BRIKEV/twd/commit/ef29df6248d15a343239e10d2dfd969604788e1a)), closes [#556](https://github.com/BRIKEV/twd/issues/556)
+* docs: remove the outdated TWD_PROMPT.md (#554) ([9d1269c](https://github.com/BRIKEV/twd/commit/9d1269c6c4468c922ef333f025d31efc04966247)), closes [#554](https://github.com/BRIKEV/twd/issues/554)
+* docs: put the Vite plugin first in the README, home and llms.txt (#553) ([28702f2](https://github.com/BRIKEV/twd/commit/28702f2005752e67c281b9e2a15dea1717dc8c0c)), closes [#553](https://github.com/BRIKEV/twd/issues/553)
+* docs: lead the setup with the Vite plugin (#551) ([d7cde0f](https://github.com/BRIKEV/twd/commit/d7cde0fadac505e27eb24dad0159455fc646d8b1)), closes [#551](https://github.com/BRIKEV/twd/issues/551)
+* docs: use Testing Library queries in every example (#552) ([bea05d3](https://github.com/BRIKEV/twd/commit/bea05d3436029bd5401d071f0e0ff9f7e61c3f93)), closes [#552](https://github.com/BRIKEV/twd/issues/552)
+* docs: retire twd-relay from the docs (#550) ([de548cc](https://github.com/BRIKEV/twd/commit/de548ccd36eb7859b5a5787859b91b47742fd76e)), closes [#550](https://github.com/BRIKEV/twd/issues/550)
+* docs: let twd-cli start the dev server (#549) ([09a3710](https://github.com/BRIKEV/twd/commit/09a3710107319bc3573c73458018de578fb7799a)), closes [#549](https://github.com/BRIKEV/twd/issues/549)
+* chore(deps-dev): bump jsdom from 31.0.1 to 31.3.0 (#503) ([cdfaf73](https://github.com/BRIKEV/twd/commit/cdfaf730a47f435fc98f51f9cfa9a8943233bba4)), closes [#503](https://github.com/BRIKEV/twd/issues/503)
+
+**A mock registered too early is now visible.** In a fresh browser, which is every CI run, the first test can call `twd.mockRequest` before the service worker controls the page. The rule never reaches the worker, and the failure only said `getMe never requested`, which points at the app. Now:
+
+- the failure diagnostics say whether a service worker controlled the page, and which rules were registered before it did;
+- the console warns once when it happens.
+
+To see it in the terminal with `twd-cli`, use `twd-cli` 1.17.0 or newer. Thanks to @gaminbhoot.
+
+**Nothing else changes.** This only reports the problem: `mockRequest` does not wait or retry, and its timing is the same. No runtime dependency changes, and the service worker script is the same apart from its version number.
+
 ## <small>1.17.1 (2026-12-25)</small>
 
 * fix(visit): reset the screen when only the query string or hash changes (#546) ([36d7aa5](https://github.com/BRIKEV/twd/commit/36d7aa5c3f07a8534fe4fe461697ad5e058f955f)), closes [#546](https://github.com/BRIKEV/twd/issues/546)
