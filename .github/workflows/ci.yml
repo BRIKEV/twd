@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write # Required for OIDC
 
 jobs:
   test:
@@ -154,6 +153,9 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write # Qlty authenticates the upload with OIDC
     steps:
       - name: Checkout repo
         uses: actions/checkout@v5
