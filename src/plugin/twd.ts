@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { init, parse } from 'es-module-lexer';
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
+import { readMockServiceWorker } from '../mockServiceWorkerFile';
 import type { TWDTheme } from '../ui/utils/theme';
 
 /**
@@ -263,6 +264,15 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
         response.setHeader('Content-Type', 'application/json');
         response.setHeader('Cache-Control', 'no-store');
         response.end(JSON.stringify({ entries: [...entries].sort() }));
+      });
+
+      if (initOptions.serviceWorker === false) return;
+      // Runs before Vite serves `public/`, so an old copy there never wins.
+      const workerUrl = initOptions.serviceWorkerUrl ?? DEFAULT_INIT_OPTIONS.serviceWorkerUrl;
+      server.middlewares.use(workerUrl, (_request: IncomingMessage, response: ServerResponse) => {
+        response.setHeader('Content-Type', 'text/javascript');
+        response.setHeader('Cache-Control', 'no-cache');
+        response.end(readMockServiceWorker());
       });
     },
     transformIndexHtml() {

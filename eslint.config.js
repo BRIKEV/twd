@@ -62,6 +62,7 @@ export default defineConfig(
       'src/ui/utils/formatLogs.ts',
       'src/ui/utils/screenReaderMessages.ts',
       'src/utils/waitFor.ts',
+      'src/mockServiceWorkerFile.ts',
       'src/plugin/removeMockServiceWorker.ts',
       'src/plugin/twd.ts',
       'src/plugin/twdHmr.ts',
