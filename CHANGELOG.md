@@ -1,3 +1,35 @@
+## <small>1.19.0 (2026-12-28)</small>
+
+* feat(plugin): serve the mock service worker from the Vite plugin (#572) ([76ce036](https://github.com/BRIKEV/twd/commit/76ce0365cba5034c7a66fc1be54e55915059c4b4)), closes [#572](https://github.com/BRIKEV/twd/issues/572)
+* docs: rewrite the tutorial as 12 lessons with a new repo (#566) ([585ca46](https://github.com/BRIKEV/twd/commit/585ca46368dc7ccaf4ba5e396cc92d400ae55cee)), closes [#566](https://github.com/BRIKEV/twd/issues/566)
+* docs: add sapeya-dev as a contributor for doc (#565) ([a952ab7](https://github.com/BRIKEV/twd/commit/a952ab73a1405266c5c0313ccaa98a21fdd73eb1)), closes [#565](https://github.com/BRIKEV/twd/issues/565)
+* docs: document how mock url matching works (#562) ([5bf7f02](https://github.com/BRIKEV/twd/commit/5bf7f02e0d9b3d0a60ef609ec8247dd938bc02c0)), closes [#562](https://github.com/BRIKEV/twd/issues/562)
+* docs: add Lazorisnotgood as a contributor for doc (#564) ([f715cac](https://github.com/BRIKEV/twd/commit/f715cacade8c43b748c14657ef050289551917e6)), closes [#564](https://github.com/BRIKEV/twd/issues/564)
+* docs: correct waitForRequest request body example (#561) ([4836b03](https://github.com/BRIKEV/twd/commit/4836b03fd022f7c0fb887d8bf0f5a3c26ba120f2)), closes [#561](https://github.com/BRIKEV/twd/issues/561)
+* chore: add the Node types (#571) ([772367d](https://github.com/BRIKEV/twd/commit/772367d150b7b4f6830fa031fa016feb77c4f88c)), closes [#571](https://github.com/BRIKEV/twd/issues/571)
+* chore(deps-dev): bump lint-staged from 17.7.0 to 17.7.1 (#569) ([346298b](https://github.com/BRIKEV/twd/commit/346298bf620e8b237b4fcdb21f3b0937610dca19)), closes [#569](https://github.com/BRIKEV/twd/issues/569)
+* chore(deps-dev): bump prettier from 3.10.2 to 3.10.3 (#568) ([19fbd6a](https://github.com/BRIKEV/twd/commit/19fbd6ab714766e399f04ee2d2efc75732f6c626)), closes [#568](https://github.com/BRIKEV/twd/issues/568)
+* chore(deps-dev): bump @microsoft/api-extractor from 7.61.0 to 7.61.1 (#567) ([81f6e1c](https://github.com/BRIKEV/twd/commit/81f6e1c9e0a2646ea173141cc0167ab196e2ec6d)), closes [#567](https://github.com/BRIKEV/twd/issues/567)
+* chore: add the logo and file icons as SVG (#563) ([0bd2387](https://github.com/BRIKEV/twd/commit/0bd2387e2f88659f74dc2558f0b064f05504f8c9)), closes [#563](https://github.com/BRIKEV/twd/issues/563)
+
+**With the `twd()` plugin there is no service worker to install.** The plugin serves the `mock-sw.js` of the installed `twd-js` in development, so it is always the right version. There is no `npx twd-js init public` step, in a new project or after an upgrade, and the terminal says what is running:
+
+```
+➜  TWD:     mocking worker at /mock-sw.js (dev only, v1.19.0)
+➜  TWD:     public/mock-sw.js is not used, you can delete it
+```
+
+The second line shows only when there is an old copy in `public/`. Nothing breaks if you keep it, but it is no longer used, so changes made to it by hand have no effect. A step in your CI that runs `twd-js init` can go too. It works with Vite's `base` and with `serviceWorkerUrl`, and `serviceWorker: false` turns it off.
+
+**Without the plugin nothing changes.** Angular, webpack, htmx, plain HTML and any setup that calls `initTWD` by hand still need `npx twd-js init public`, also after upgrading to this version.
+
+**Also:**
+
+- `removeMockServiceWorker()` no longer warns when there was no worker to remove. It still warns when `public/` has one and the build output does not.
+- `twd-js init` has no `--save` flag. It only printed a reminder. Commands that still pass it keep working.
+
+No runtime dependency changes.
+
 ## <small>1.18.0 (2026-12-27)</small>
 
 * feat(diagnostics): report mock rules registered before SW controls page (#548) ([4071ce1](https://github.com/BRIKEV/twd/commit/4071ce10ce70646c30b431befbe0100fc0ff3a02)), closes [#548](https://github.com/BRIKEV/twd/issues/548)
