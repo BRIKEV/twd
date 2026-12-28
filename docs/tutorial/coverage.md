@@ -28,7 +28,6 @@ Add the plugin at the end of the list in `vite.config.ts`:
 import istanbul from 'vite-plugin-istanbul'
 
 // ...
-    removeMockServiceWorker(),
     // Counts which lines run. Only with CI=true, because it slows the app down.
     istanbul({
       include: 'src/**/*',

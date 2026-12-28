@@ -50,7 +50,7 @@ The `twd()` plugin accepts the following options:
 - **`open`** (`boolean`, optional) - Whether the sidebar is open by default. Default: `true`
 - **`position`** (`"left" | "right"`, optional) - Sidebar position. Default: `"left"`
 - **`serviceWorker`** (`boolean`, optional) - Whether to initialize request mocking. Default: `true`
-- **`serviceWorkerUrl`** (`string`, optional) - Custom path to the service worker file. Default: `'/mock-sw.js'`
+- **`serviceWorkerUrl`** (`string`, optional) - URL where the dev server serves the service worker. Default: `'/mock-sw.js'`, under Vite's `base`
 - **`theme`** (`Partial<TWDTheme>`, optional) - Custom theme configuration. See [Theming](/theming) for details.
 - **`search`** (`boolean`, optional) - Whether to show the search/filter input in the sidebar. Default: `false`
 - **`pace`** (`boolean`, optional) - Whether to show the execution speed selector in the sidebar, which slows a run down so you can watch it. Default: `false`
@@ -503,7 +503,10 @@ function twdTestHmr(): Plugin {
 export default defineNuxtConfig({
   vite: {
     plugins: [
-      twd({ testFilePattern: '/**/*.twd.test.{ts,tsx}' }),
+      twd({
+        testFilePattern: '/**/*.twd.test.{ts,tsx}',
+        serviceWorkerUrl: '/mock-sw.js', // needed for request mocking, see below
+      }),
       twdTestHmr(),
     ],
   },
@@ -532,13 +535,17 @@ The plugin still registers the virtual module and Vite still serves it at `/@id/
 
 Run `npm run dev` and the sidebar mounts next to your app.
 
+::: warning Set `serviceWorkerUrl` to mock requests
+By default the worker is served under that same `/_nuxt/` base. A service worker only controls the pages under its own path, so your pages would never use it. With `serviceWorkerUrl: '/mock-sw.js'` it controls the whole site. Nuxt does not print the `TWD: mocking worker at` line in the terminal.
+:::
+
 ::: tip Testing against a real backend
 Nuxt runs `useFetch` and `$fetch` as real browser requests on client navigation, so you can test pages against your real Nitro routes and database instead of mocking them. A dev-only reset endpoint (guarded by `import.meta.dev`) gives each test a clean starting point. The [example repo](https://github.com/BRIKEV/twd-nuxt-example) shows the full pattern.
 :::
 
 ## Without Vite
 
-The `twd()` plugin needs Vite. Everywhere else, you call `initTWD` from `twd-js/bundled` in your development entry point and give it your test files. `initTWD` takes the same options as the plugin, except `testFilePattern`.
+The `twd()` plugin needs Vite. Everywhere else, you call `initTWD` from `twd-js/bundled` in your development entry point and give it your test files. `initTWD` takes the same options as the plugin, except `testFilePattern`. To mock requests, run `npx twd-js init public` too: it copies the service worker that the plugin serves for you.
 
 What changes between tools is how you list the test files and how you keep TWD out of production:
 
@@ -619,7 +626,7 @@ Create React App uses Webpack instead of Vite, so there is no `twd()` plugin —
 First, install the mock service worker into your public directory:
 
 ```bash
-npx twd-js init public --save
+npx twd-js init public
 ```
 
 Then initialize TWD in your entry file:
@@ -775,7 +782,7 @@ Some environments run classic scripts but block import maps and `<script type="m
 ### Notes for Vanilla JS
 
 - **Use esm.sh.** It resolves TWD's internal React dependency automatically, so the import map stays to three lines. Pin the version (`twd-js@1.8.2`) so loads stay deterministic.
-- **The service worker is served from your own origin.** Browsers only register same-origin service workers, so the library loads from the CDN but `mock-sw.js` must sit on your domain. Run `npx twd-js init public --save` (or download it from the CDN) and point `serviceWorkerUrl` at it. Request mocking then works exactly like a bundled setup.
+- **The service worker is served from your own origin.** Browsers only register same-origin service workers, so the library loads from the CDN but `mock-sw.js` must sit on your domain. Run `npx twd-js init public` (or download it from the CDN) and point `serviceWorkerUrl` at it. Request mocking then works exactly like a bundled setup.
 - **Give TWD an app root.** With no framework root element, wrap your app in a known root such as `<div id="app">` (or pass `rootSelector` to `initTWD`) so `screenDom` queries stay scoped.
 - **Tests survive a migration.** These are plain Testing Library queries and TWD commands. If you later move this app to React, Vue, or Solid, the same test files keep working, only the setup changes.
 

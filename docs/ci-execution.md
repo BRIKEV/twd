@@ -333,14 +333,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install mock service worker
-        run: npx twd-js init public --save
-
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: 'true'
 ```
+
+::: tip Without the Vite plugin
+If your app calls `initTWD` and `public/mock-sw.js` is not committed, run `npx twd-js init public` after installing the dependencies.
+:::
 
 ### Action Inputs
 
@@ -371,9 +372,6 @@ If you prefer full control over each CI step, or your CI isn't GitHub Actions, s
 ```yaml
 - name: Install dependencies
   run: npm ci
-
-- name: Install mock service worker
-  run: npx twd-js init public --save
 
 - name: Cache Puppeteer browsers
   uses: actions/cache@v4

@@ -105,7 +105,6 @@ That runs one test 20 times on a processor four times slower. [CI Troubleshootin
 ## Common mistakes
 
 - **`npm ci` fails.** `package-lock.json` is not up to date. Run `npm install` and commit it.
-- **All the tests with mocks fail.** `public/mock-sw.js` is not in the repository. Commit it.
 
 ## Next
 

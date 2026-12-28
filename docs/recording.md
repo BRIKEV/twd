@@ -310,10 +310,6 @@ jobs:
 
       - run: npm ci
 
-      # Omit this step if `public/mock-sw.js` is committed.
-      - name: Install mock service worker
-        run: npx twd-js init public --save
-
       - name: Record the tests this branch added
         id: rec
         uses: BRIKEV/twd-cli/.github/actions/record@v1.16.0

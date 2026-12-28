@@ -22,59 +22,35 @@ The mock service worker intercepts **all** requests made from the page, includin
 
 ## Setup
 
-### 1. Install the service worker
+### With the Vite plugin
 
-First, set up the mock service worker in your project:
+There is nothing to install. The [`twd()` plugin](/getting-started#_1-add-the-vite-plugin) turns request mocking on, and serves the service worker of your `twd-js` version from the dev server. The terminal shows where:
 
-```bash
-npx twd-js init public --save
+```
+➜  TWD:     mocking worker at /mock-sw.js (dev only, v1.19.0)
 ```
 
-This command copies the required `mock-sw.js` file to your public directory.
+- To turn it off, set `serviceWorker: false`.
+- To serve it at another URL, set `serviceWorkerUrl`. [Nuxt](/frameworks#nuxt) needs this option.
+- It is not part of your production build.
 
-### 2. Remove Service Worker from Production Builds
-
-The service worker file (`mock-sw.js`) is only needed during development for API mocking. To automatically remove it from production builds, add the `removeMockServiceWorker` Vite plugin to your configuration:
-
-```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
-import { twd, removeMockServiceWorker } from 'twd-js/vite-plugin';
-
-export default defineConfig({
-  plugins: [
-    twd(), // dev: discovery + sidebar + request mocking
-    removeMockServiceWorker(), // build: strip mock-sw.js from prod dist
-  ],
-});
-```
-
-This plugin will automatically remove `mock-sw.js` from your `dist` folder during production builds.
-
-::: tip
-The plugin only runs during build time (`apply: 'build'`) and will not affect your development workflow.
+::: tip Upgrading from a version before 1.19
+The worker used to be a file in your project. Delete `public/mock-sw.js`, and remove `npx twd-js init` from your scripts and your CI. Without that file you do not need `removeMockServiceWorker()` either.
 :::
 
-### 3. Initialize Mocking
+### Without the plugin
 
-The `twd()` Vite plugin (recommended) initializes request mocking automatically — no entry-file changes required. Mocking is enabled by default (`serviceWorker: true`).
+Angular, Webpack, a CDN and any other setup that calls `initTWD` need the worker in the public folder:
 
-```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
-import { twd } from 'twd-js/vite-plugin';
-
-export default defineConfig({
-  plugins: [
-    twd({
-      serviceWorker: true,             // default — request mocking enabled
-      serviceWorkerUrl: '/mock-sw.js', // default
-    }),
-  ],
-});
+```bash
+npx twd-js init public
 ```
 
-Without Vite, `initTWD` registers the service worker too. See [Without Vite](/frameworks#without-vite) for the setup.
+Commit `public/mock-sw.js`, and run the command again when you upgrade `twd-js`. To keep the file out of production, see [Production Builds](/production-builds#removing-the-service-worker). For the rest of the setup, see [Without Vite](/frameworks#without-vite).
+
+### What the worker does to your requests
+
+It answers only the requests that match a `twd.mockRequest` rule, and logs each one in the console as `[TWD] Mock hit:`. Every other request goes to the network as usual.
 
 ::: tip
 You only need to register request mocking once (the plugin and `initTWD` do it for you), not per test.
@@ -931,8 +907,8 @@ await twd.mockRequest("flexibleMatch", {
 
 ### Service Worker Issues
 
-1. **Reinstall service worker**: Run `npx twd-js init public --save` again
-2. **Check public directory**: Ensure `mock-sw.js` exists
+1. **With the plugin**: Look for the `TWD: mocking worker at` line in the terminal of the dev server
+2. **Without the plugin**: Run `npx twd-js init public` again, and check that `mock-sw.js` is in your public directory
 3. **Browser cache**: Try hard refresh (Ctrl+Shift+R)
 
 ## Next Steps
