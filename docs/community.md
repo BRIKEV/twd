@@ -27,6 +27,9 @@ A site that ships the TWD sidebar on purpose, so you can run its tests yourself:
 | [twd-vue-example](https://github.com/BRIKEV/twd-vue-example) | Vue | Vue integration with bundled setup |
 | [twd-nuxt-example](https://github.com/BRIKEV/twd-nuxt-example) | Nuxt 4 (SSR) | Pages tested in the browser against a real SQLite backend, with a dev-only reset endpoint |
 | [twd-solid-example](https://github.com/BRIKEV/twd-solid-example) | Solid | A todo app with Solid Router and API mocking |
+| [twd-gea-example](https://github.com/BRIKEV/twd-gea-example) | [Gea](https://geajs.com/) | A mini TWD tutorial: sidebar, contract testing, coverage, CI and [a recorded PR](https://github.com/BRIKEV/twd-gea-example/pull/1) |
+| [twd-hybrids-example](https://github.com/BRIKEV/twd-hybrids-example) | [Hybrids](https://hybrids.js.org/) | The same mini tutorial on web components, with [a recorded PR](https://github.com/BRIKEV/twd-hybrids-example/pull/1) |
+| [twd-vanjs-example](https://github.com/BRIKEV/twd-vanjs-example) | [VanJS](https://vanjs.org/) | The same mini tutorial with no framework plugin and a small History API router, with [a recorded PR](https://github.com/BRIKEV/twd-vanjs-example/pull/1) |
 | [twd-angular-example](https://github.com/BRIKEV/twd-angular-example) | Angular | Angular integration with manual test imports |
 | [twd-auth0](https://github.com/BRIKEV/twd-auth0) | React + Auth0 | Auth session mocking with Sinon stubs |
 | [twd-auth0-pkce](https://github.com/BRIKEV/twd-auth0-pkce) | React + Auth0 PKCE | PKCE flow mocking for SPAs |
