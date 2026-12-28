@@ -109,13 +109,16 @@ behavior, update it in the first step too, before touching the code.
 
 ## Development Workflow
 
-For testing changes in a real app context, use `examples/twd-test-app/`:
+For testing changes in a real app context, use `examples/twd-test-app/`. Run `npm run build` once from the repo root first, because the app takes the mock service worker and the sidebar from `dist/`:
 
 ```bash
+npm run build
 cd examples/twd-test-app
 npm install
 npm run dev
 ```
+
+There is no worker to copy: the `twd()` plugin serves `dist/mock-sw.js`. After a new build, start the app once with `npx vite --force`. Vite caches the sidebar bundle and would keep loading the old one.
 
 Test files in that app import directly from source (`../../../../src/`), so changes are immediately reflected.
 
