@@ -4,6 +4,7 @@
     "module": "ESNext",
     "lib": ["DOM", "ESNext"],
     "jsx": "react-jsx",
+    "types": ["node"],
 
     // Output types for consumers
     "declaration": true,
