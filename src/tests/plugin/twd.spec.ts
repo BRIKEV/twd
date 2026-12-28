@@ -212,7 +212,10 @@ describe('twd vite plugin: lazy entries', () => {
     const routes = new Map<string, Middleware>();
     (plugin.configureServer as (server: unknown) => void).call(
       {},
-      { middlewares: { use: (route: string, handler: Middleware) => routes.set(route, handler) } },
+      {
+        middlewares: { use: (route: string, handler: Middleware) => routes.set(route, handler) },
+        printUrls: () => {},
+      },
     );
 
     const transform = plugin.transform as { order: string; handler: TransformHandler };

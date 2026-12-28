@@ -1,6 +1,9 @@
+import { existsSync } from 'fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { join, relative } from 'path';
 import { init, parse } from 'es-module-lexer';
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
+import { TWD_VERSION } from '../constants/version';
 import { readMockServiceWorker } from '../mockServiceWorkerFile';
 import type { TWDTheme } from '../ui/utils/theme';
 
@@ -179,6 +182,7 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
   let resolvedBase = '/';
   // Set in configResolved; Vite always resolves a root.
   let resolvedRoot = '';
+  let resolvedConfig: ResolvedConfig;
 
   // The app's lazy entries, by the module that imports them. A module that
   // is transformed again replaces its own set, so an edit that removes a lazy
@@ -200,6 +204,7 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
       return { optimizeDeps: { include: [...SCANNER_BLIND_SPOTS] } };
     },
     configResolved(config: ResolvedConfig) {
+      resolvedConfig = config;
       resolvedBase = config.base;
       if (config.root) resolvedRoot = toPosix(config.root).replace(/\/$/, '');
       // If the user didn't override serviceWorkerUrl, prefix the default
@@ -274,6 +279,26 @@ export function twd(options: TwdPluginOptions = {}): Plugin {
         response.setHeader('Cache-Control', 'no-cache');
         response.end(readMockServiceWorker());
       });
+
+      // Printed with Vite's own URLs, because Vite clears the screen before them.
+      const printUrls = server.printUrls.bind(server);
+      server.printUrls = () => {
+        printUrls();
+        const { logger, publicDir, root } = resolvedConfig;
+        const print = (message: string) => logger.info(`  ➜  TWD:     ${message}`);
+
+        print(`mocking worker at ${workerUrl} (dev only, v${TWD_VERSION})`);
+
+        // An empty publicDir means that the project has none.
+        if (!publicDir) return;
+        const pathInPublic = workerUrl.startsWith(resolvedBase)
+          ? workerUrl.slice(resolvedBase.length)
+          : workerUrl;
+        const copy = join(publicDir, pathInPublic);
+        if (existsSync(copy)) {
+          print(`${toPosix(relative(root, copy))} is not used, you can delete it`);
+        }
+      };
     },
     transformIndexHtml() {
       return [
