@@ -48,11 +48,11 @@ describe('installsw.js CLI', () => {
     ).toBeTruthy();
   });
 
-  it('logs registration tip if --save', async () => {
+  it('still copies the file with the removed --save flag, and prints nothing else', async () => {
     process.argv = ['node', 'installsw.js', 'init', 'public', '--save'];
     await import(CLI_PATH);
-    expect(
-      consoleLogStub.mock.calls.some((call) => call[0].includes('Remember to register')),
-    ).toBeTruthy();
+    expect(copyFileStub).toHaveBeenCalled();
+    expect(consoleLogStub).toHaveBeenCalledTimes(1);
+    expect(consoleLogStub).toHaveBeenCalledWith(expect.stringContaining('mock-sw.js copied'));
   });
 });
