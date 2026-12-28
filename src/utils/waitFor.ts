@@ -34,7 +34,7 @@ export const waitFor = <T>(
           return;
         }
 
-        setTimeout(attempt, interval);
+        setTimeout(() => void attempt(), interval);
       }
     };
 
