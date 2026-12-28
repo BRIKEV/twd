@@ -5,10 +5,10 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const [, , command, targetDir, ...flags] = process.argv;
+const [, , command, targetDir] = process.argv;
 
 if (command !== 'init') {
-  console.error('Usage: npx twd-js init <public-dir> [--save]');
+  console.error('Usage: npx twd-js init <public-dir>');
   process.exit(1);
 }
 
@@ -17,7 +17,6 @@ if (!targetDir) {
   process.exit(1);
 }
 
-const save = flags.includes('--save');
 const src = path.join(__dirname, '../dist/mock-sw.js');
 const dest = path.resolve(process.cwd(), targetDir, 'mock-sw.js');
 
@@ -25,11 +24,3 @@ fs.mkdirSync(path.dirname(dest), { recursive: true });
 fs.copyFileSync(src, dest);
 
 console.log(`✅ mock-sw.js copied to ${dest}`);
-if (save) {
-  console.log('💡 Remember to register it in your app:');
-  console.log(`
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/mock-sw.js");
-}
-  `);
-}

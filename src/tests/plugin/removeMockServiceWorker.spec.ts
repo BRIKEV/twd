@@ -75,16 +75,57 @@ describe('removeMockServiceWorker', () => {
     expect(existsSync(join(outDir, 'workers', 'custom-sw.js'))).toBe(false);
   });
 
-  it('should warn instead of reporting success when the client build has no worker', () => {
-    const outDir = join(tmp, 'dist');
-    mkdirSync(outDir, { recursive: true });
+  describe('when the client build has no worker', () => {
+    /** Runs a build whose output has no worker, with Vite's root at `root`. */
+    const runEmptyBuild = (root: string, publicDir = join(root, 'public')) => {
+      const outDir = join(tmp, 'dist');
+      mkdirSync(outDir, { recursive: true });
+      const plugin = removeMockServiceWorker();
+      (plugin.configResolved as (config: unknown) => void).call({}, { publicDir, build: {} });
+      runWriteBundle(plugin, outDir);
+    };
 
-    runWriteBundle(removeMockServiceWorker(), outDir);
+    const addWorkerToPublic = () => {
+      mkdirSync(join(tmp, 'public'), { recursive: true });
+      writeFileSync(join(tmp, 'public', 'mock-sw.js'), '// worker');
+    };
 
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('mock-sw.js was not found'),
-    );
-    expect(consoleLogSpy).not.toHaveBeenCalledWith('🧹 No mock-sw.js found in build');
+    beforeEach(() => {
+      vi.spyOn(process, 'cwd').mockReturnValue(tmp);
+    });
+
+    it('should stay silent when public/ has none either', () => {
+      runEmptyBuild(tmp);
+
+      expect(consoleWarnSpy).not.toHaveBeenCalled();
+      expect(consoleLogSpy).not.toHaveBeenCalled();
+    });
+
+    it('should warn when public/ has it, because something else may copy it', () => {
+      addWorkerToPublic();
+      runEmptyBuild(tmp);
+
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('mock-sw.js was not found'),
+      );
+      expect(consoleLogSpy).not.toHaveBeenCalled();
+    });
+
+    it("should warn when the root of Vite is a subfolder, like Nuxt 4's app/", () => {
+      addWorkerToPublic();
+      runEmptyBuild(join(tmp, 'app'));
+
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('mock-sw.js was not found'),
+      );
+    });
+
+    it('should stay silent when the project has no public dir', () => {
+      // Vite resolves `publicDir: false` to an empty string.
+      runEmptyBuild(tmp, '');
+
+      expect(consoleWarnSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('should stay silent when a server build has no worker', () => {

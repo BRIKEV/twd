@@ -1,5 +1,5 @@
 import { existsSync, rmSync } from 'fs';
-import { dirname, isAbsolute, relative, resolve } from 'path';
+import { dirname, isAbsolute, join, relative, resolve } from 'path';
 import type { Plugin } from 'vite';
 
 /**
@@ -38,12 +38,14 @@ export interface RemoveMockServiceWorkerOptions {
 export function removeMockServiceWorker(options: RemoveMockServiceWorkerOptions = {}): Plugin {
   const fileName = (options.fileName ?? 'mock-sw.js').replace(/^\/+/, '');
   let isSsrBuild = false;
+  let publicDir = '';
 
   return {
     name: 'remove-mock-sw',
     apply: 'build',
     configResolved(config) {
       isSsrBuild = Boolean(config.build.ssr);
+      publicDir = config.publicDir;
     },
     writeBundle(outputOptions) {
       // `this.environment` exists on Vite 6+; older versions only expose build.ssr.
@@ -68,6 +70,12 @@ export function removeMockServiceWorker(options: RemoveMockServiceWorkerOptions 
       }
 
       if (isServer) return;
+
+      // With no copy in public/ there was nothing to remove. The project's own
+      // public/ counts too: in Nuxt 4 the root of Vite is app/, not the project.
+      const publicDirs = [publicDir, join(process.cwd(), 'public')].filter(Boolean);
+      if (!publicDirs.some((dir) => existsSync(join(dir, fileName)))) return;
+
       console.warn(
         `⚠️  twd: ${fileName} was not found in ${shownDir}, nothing was removed. ` +
           'If your framework copies public/ outside the Vite build (e.g. Nuxt), remove it from that output instead.',

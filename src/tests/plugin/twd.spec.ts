@@ -212,7 +212,10 @@ describe('twd vite plugin: lazy entries', () => {
     const routes = new Map<string, Middleware>();
     (plugin.configureServer as (server: unknown) => void).call(
       {},
-      { middlewares: { use: (route: string, handler: Middleware) => routes.set(route, handler) } },
+      {
+        middlewares: { use: (route: string, handler: Middleware) => routes.set(route, handler) },
+        printUrls: () => {},
+      },
     );
 
     const transform = plugin.transform as { order: string; handler: TransformHandler };
@@ -358,7 +361,7 @@ describe('twd vite plugin: lazy entries', () => {
 
     await scan(`import('./orders.tsx');`, `${root}/src/pages/routes.tsx`);
 
-    expect([...routes.keys()]).toEqual(['/admin/__twd/lazy-entries']);
+    expect([...routes.keys()]).toEqual(['/admin/__twd/lazy-entries', '/admin/mock-sw.js']);
     expect(request('/admin/__twd/lazy-entries').body.entries).toEqual([
       '/admin/src/pages/orders.tsx',
     ]);

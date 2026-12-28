@@ -70,11 +70,10 @@ TWD has two build modes that behave differently, so **UI changes should be check
 
 #### Testing with twd-test-app (React / dev mode)
 
-1. Build the library and sync the mock service worker to all example apps (run once from the repo root):
+1. Build the library, which includes the mock service worker that the example apps serve (run once from the repo root):
    ```bash
    npm install
    npm run build
-   npm run copy:mock-sw
    ```
 
 2. Install and start the test app:

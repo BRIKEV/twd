@@ -90,7 +90,7 @@ This may lead to unexpected behavior.
 Please unregister the Service Worker and reload the page to ensure compatibility.
 
 To reinstall:
-  npx twd-js init public --save
+  npx twd-js init public
 
 Docs: https://brikev.github.io/twd/api-mocking.html#_1-install-mock-service-worker`,
     );

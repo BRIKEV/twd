@@ -74,7 +74,7 @@ When adding a public export to `src/index.ts`, also export it from `src/browser-
 - **TWD Native**: `twd.get(selector)` returns TWDElemAPI with chainable `.should()` method
 
 ### Mocking Patterns
-- **API Mocking**: `twd.mockRequest()` with TWD's built-in service worker. Must call `npx twd-js init public` to set up the service worker.
+- **API Mocking**: `twd.mockRequest()` with TWD's built-in service worker. The `twd()` Vite plugin serves the worker in development. Without the plugin, `npx twd-js init public` copies it.
 - **Component Mocking**: Wrap with `MockedComponent` from `twd-js/ui`, then mock with `twd.mockComponent()`
 - **Module Mocking**: Use Sinon library. Hooks must be exported as object properties (not named exports) due to ESM limitations.
 
@@ -109,13 +109,16 @@ behavior, update it in the first step too, before touching the code.
 
 ## Development Workflow
 
-For testing changes in a real app context, use `examples/twd-test-app/`:
+For testing changes in a real app context, use `examples/twd-test-app/`. Run `npm run build` once from the repo root first, because the app takes the mock service worker and the sidebar from `dist/`:
 
 ```bash
+npm run build
 cd examples/twd-test-app
 npm install
 npm run dev
 ```
+
+There is no worker to copy: the `twd()` plugin serves `dist/mock-sw.js`. After a new build, start the app once with `npx vite --force`. Vite caches the sidebar bundle and would keep loading the old one.
 
 Test files in that app import directly from source (`../../../../src/`), so changes are immediately reflected.
 
@@ -140,8 +143,7 @@ When releasing a new version, update the following files:
 2. **`src/constants/version.ts`** - Update `TWD_VERSION` constant
 3. **`src/constants/version_cli.js`** - Update `TWD_VERSION` constant
 4. **Run `npm install`** - Updates `package-lock.json`
-5. **Run `npm run build && npm run copy:mock-sw`** - Updates `public/mock-sw.js` in the three examples, which has the version in it
-6. **`CHANGELOG.md`** - Add new version entry at the top with changes since the previous version
+5. **`CHANGELOG.md`** - Add new version entry at the top with changes since the previous version
 
 Use `git log v<previous-version>..HEAD --oneline` to see commits since the last release.
 

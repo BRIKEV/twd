@@ -64,7 +64,7 @@ describe('Service Worker', () => {
       ),
     );
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('npx twd-js init public --save'),
+      expect.stringContaining('npx twd-js init public\n'),
     );
   });
 
