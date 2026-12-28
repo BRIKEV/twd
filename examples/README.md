@@ -25,7 +25,6 @@ Build TWD once from the root of the repository:
 ```bash
 npm install
 npm run build
-npm run copy:mock-sw
 npm run copy:dist:examples
 ```
 
