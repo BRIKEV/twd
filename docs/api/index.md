@@ -475,7 +475,7 @@ const modal = await screenDomGlobal.findByRole('dialog', { name: 'Confirm' });
 
 ### removeMockServiceWorker()
 
-Vite plugin that removes the mock service worker file from production builds. This ensures your production bundle doesn't include testing infrastructure.
+Vite plugin that removes the mock service worker file from production builds. You need it only if your project has `mock-sw.js` in `public/`: the [`twd()` plugin](/frameworks#twd-plugin-options) serves the worker in development with no file.
 
 #### Syntax
 
@@ -509,7 +509,7 @@ export default defineConfig({
 - **Build-time cleanup**: Removes `mock-sw.js` from the output directory of each build, so a custom `build.outDir` or React Router's `build/client` works without extra configuration
 - **Production-safe**: Only runs during build (`apply: 'build'`)
 - **Server builds**: Skipped silently, since Vite only copies `public/` into the client output
-- **Logging**: Reports the removal, and warns when the client build did not contain the worker
+- **Logging**: Reports the removal. Warns when `public/` has the worker but the client build does not, and says nothing when there is no worker at all
 
 #### Example Output
 
@@ -517,7 +517,7 @@ export default defineConfig({
 # Worker removed
 🧹 twd: removed mock-sw.js from build/client
 
-# Worker not found in the client build
+# Worker in public/, but not in the client build
 ⚠️  twd: mock-sw.js was not found in dist, nothing was removed. If your framework copies public/ outside the Vite build (e.g. Nuxt), remove it from that output instead.
 ```
 

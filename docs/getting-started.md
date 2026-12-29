@@ -83,52 +83,13 @@ The plugin only runs in `vite dev` (`apply: 'serve'`), so production builds neve
 
 The other pages show the Vite setup. In Vite+, the `twd()` options are the same: search box, speed selector, theme and the rest are in the [plugin options](/frameworks#twd-plugin-options).
 
+[API mocking](/api-mocking) works from the start: in development, the plugin also serves the service worker that answers the mocked requests.
+
 ::: tip Using Angular, Webpack or a CDN?
 Those projects have their own setup. See [Without Vite](/frameworks#without-vite) in the framework guide.
 :::
 
-### 2. Set Up the Service Worker (Optional but recommended)
-
-If you plan to use API mocking, set up the mock service worker:
-
-::: code-group
-
-```bash [Vite]
-npx twd-js init public --save
-```
-
-```bash [Vite+]
-vp exec twd-js init public --save
-```
-
-:::
-
-This copies the required `mock-sw.js` file to your public directory.
-
-The worker is only needed in development, so decide how your project handles the file. Pick one:
-
-- **Commit it (recommended)** so every clone and CI run has it, and strip it from production builds with `removeMockServiceWorker()`:
-
-  ```ts
-  // vite.config.ts
-  import { twd, removeMockServiceWorker } from 'twd-js/vite-plugin';
-
-  export default defineConfig({
-    plugins: [
-      react(),
-      twd(),                     // dev: sidebar, tests, service worker registration
-      removeMockServiceWorker(), // build: removes mock-sw.js from the build output
-    ],
-  });
-  ```
-
-  Re-run `npx twd-js init public` after upgrading `twd-js` so the committed worker stays current.
-
-- **Gitignore it** by adding `public/mock-sw.js` to `.gitignore`. Every clone and CI job then has to run `npx twd-js init public` before starting the app, otherwise request mocks silently do not apply. Make sure your production build does not pick up a local copy, for example by still adding `removeMockServiceWorker()`.
-
-See [Production Builds](/production-builds) for framework-specific notes.
-
-### 3. Write Your First Test
+### 2. Write Your First Test
 
 Create your first test file:
 
@@ -161,7 +122,7 @@ describe("App Component", () => {
 });
 ```
 
-### 4. Run Your App
+### 3. Run Your App
 
 Start your development server as usual:
 
@@ -183,7 +144,7 @@ You should now see the TWD sidebar in your browser automatically in development 
   <img src="/images/twd_side_bar_success.png" alt="TWD Sidebar showing test execution" width="800">
 </p>
 
-### 5. Run Headlessly (Optional)
+### 4. Run Headlessly (Optional)
 
 The same tests run without a browser tab through [twd-cli](/ci-execution), the runner
 that CI and [AI agents](/ai-overview) use. Install it:
@@ -297,7 +258,7 @@ Make sure you:
 ### Service Worker Issues
 
 If API mocking isn't working:
-1. Run `npx twd-js init public --save` to install the service worker
+1. Look for the `TWD: mocking worker at` line in the terminal of the dev server. Without the plugin, run `npx twd-js init public`
 2. Make sure request mocking is enabled (`serviceWorker: true` is the default in the plugin)
 3. Check the browser console for service worker registration errors
 

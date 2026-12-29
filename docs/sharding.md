@@ -69,9 +69,6 @@ jobs:
 
       - run: npm ci
 
-      - name: Install mock service worker
-        run: npx twd-js init public --save
-
       # Starts your app too, with webServer in twd.config.json.
       - name: Run this shard
         uses: BRIKEV/twd-cli/.github/actions/run@main

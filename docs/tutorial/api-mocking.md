@@ -18,19 +18,11 @@ This is the longest lesson. It has four parts: turn mocking on, write the first 
 
 ## 1. Turn mocking on
 
-TWD answers the requests of your app from a [service worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), a script that sits between the page and the network. Copy it to the public folder:
+TWD answers the requests of your app from a [service worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), a script that sits between the page and the network. The plugin serves it, so there is nothing to install.
 
-```bash
-npx twd-js init public
-```
-
-It creates `public/mock-sw.js`. Commit that file, and run the command again when you update `twd-js`.
-
-In `vite.config.ts`, delete `serviceWorker: false` and add two things:
+In `vite.config.ts`, delete `serviceWorker: false` and add `mockRules`:
 
 ```ts
-import { removeMockServiceWorker, twd } from 'twd-js/vite-plugin'
-
 // ...
   plugins: [
     react(),
@@ -40,12 +32,18 @@ import { removeMockServiceWorker, twd } from 'twd-js/vite-plugin'
       pace: true,
       mockRules: true,
     }),
-    removeMockServiceWorker(),
   ],
 ```
 
-- `mockRules` adds a button to the sidebar that shows which mocks were used.
-- `removeMockServiceWorker()` keeps `mock-sw.js` out of the [production build](/production-builds).
+`mockRules` adds a button to the sidebar that shows which mocks were used.
+
+When you start the app, the terminal shows that mocking is on:
+
+```
+➜  TWD:     mocking worker at /mock-sw.js (dev only, v1.19.0)
+```
+
+The worker answers only the requests that you mock, and it is never in the production build.
 
 From now on the tests do not need the sample API, so start the app without it. That way, a request that you forgot to mock fails instead of finding real data. Change the command in `twd.config.json`:
 
@@ -297,7 +295,7 @@ git show 05-linting:src/twd-tests/order.twd.test.ts
 
 - **The mock comes after the visit.** The page already made the request.
 - **`rule.request.body` is undefined.** `rule.request` already is the body.
-- **No mock works.** `public/mock-sw.js` is missing, or it is from an older version. Run `npx twd-js init public` again.
+- **No mock works.** `serviceWorker: false` is still in `vite.config.ts`. Delete it, and look for the `TWD: mocking worker at` line in the terminal.
 
 ## Next
 

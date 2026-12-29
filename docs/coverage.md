@@ -178,9 +178,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install mock service worker
-        run: npx twd-js init public --save
-
       - name: Cache Puppeteer browsers
         uses: actions/cache@v4
         with:

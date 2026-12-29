@@ -38,28 +38,27 @@ Test files (`.twd.test.ts` or `.twd.test.js`) are automatically excluded from yo
 
 ## Removing the Service Worker
 
-The mock service worker file (`mock-sw.js`) needs to be manually removed from production builds.
+With the `twd()` plugin there is nothing to remove: the dev server serves the mock service worker, and it is never part of the build.
 
-### Using the Vite Plugin (Recommended)
+You need this section only if your project has a `mock-sw.js` file in `public/`, because Vite copies that folder into the build.
 
-Add `removeMockServiceWorker()` alongside the `twd()` plugin you already configured for development:
+### Using the Vite Plugin
 
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { twd, removeMockServiceWorker } from 'twd-js/vite-plugin';
+import { removeMockServiceWorker } from 'twd-js/vite-plugin';
 
 export default defineConfig({
   plugins: [
     react(),
-    twd(),                     // dev: sidebar + tests + service worker registration
     removeMockServiceWorker(), // build: removes mock-sw.js from the build output
   ],
 });
 ```
 
-If you serve the worker from a custom `serviceWorkerUrl`, pass the same path: `removeMockServiceWorker({ fileName: 'workers/mock-sw.js' })`.
+If the worker has a custom path, pass it: `removeMockServiceWorker({ fileName: 'workers/mock-sw.js' })`.
 
 ### What the Plugin Does
 
@@ -70,7 +69,7 @@ npm run build
 # Plugin output
 🧹 twd: removed mock-sw.js from dist
 
-# Or, if the client build did not contain the worker
+# Or, if public/ has the worker but the client build does not
 ⚠️  twd: mock-sw.js was not found in dist, nothing was removed. ...
 ```
 
@@ -78,11 +77,12 @@ The plugin:
 - Only runs during build (`apply: 'build'`)
 - Removes the worker from the output directory of each build, so a custom `build.outDir` or React Router v7's `build/client` works without extra configuration
 - Skips server builds silently, since Vite only copies `public/` into the client output
-- Warns when the client build did not contain the worker, instead of reporting success
+- Warns when `public/` has the worker but the client build does not, because something else may copy it
+- Says nothing when there is no worker at all
 
 ### Nuxt
 
-Nuxt copies `public/` into `.output/public` outside the Vite build, so the plugin cannot see the file there and prints the warning above. Remove it after the build instead:
+If you have a `mock-sw.js` in `public/`, Nuxt copies it into `.output/public` outside the Vite build, so the plugin cannot see the file there and prints the warning above. Remove it after the build instead:
 
 ```json
 {
@@ -94,13 +94,13 @@ Nuxt copies `public/` into `.output/public` outside the Vite build, so the plugi
 
 ### Manual Removal (Alternative)
 
-If you can't use the Vite plugin, remove the file manually from your build output:
+If you do not use Vite, remove the file manually from your build output:
 
 ```json
 {
   "scripts": {
-    "build": "vite build && rm -f dist/mock-sw.js",
-    "build:win": "vite build && del dist\\mock-sw.js"
+    "build": "react-scripts build && rm -f build/mock-sw.js",
+    "build:win": "react-scripts build && del build\\mock-sw.js"
   }
 }
 ```
@@ -111,7 +111,7 @@ If you can't use the Vite plugin, remove the file manually from your build outpu
 
 If `mock-sw.js` appears in your production build:
 
-1. **Check Vite plugin configuration**:
+1. **Check for a file in `public/`**: with the `twd()` plugin you can delete it. If you need to keep it, check the plugin configuration:
    ```ts
    // Make sure plugin is added correctly
    import { removeMockServiceWorker } from 'twd-js/vite-plugin';
@@ -137,19 +137,3 @@ If `mock-sw.js` appears in your production build:
    npm run build
    # Should see: 🧹 twd: removed mock-sw.js from dist
    ```
-
-## Best Practices
-
-### 1. Always Use the Vite Plugin
-
-```ts
-// ✅ Recommended approach
-import { removeMockServiceWorker } from 'twd-js/vite-plugin';
-
-export default defineConfig({
-  plugins: [
-    react(),
-    removeMockServiceWorker()
-  ]
-});
-```
